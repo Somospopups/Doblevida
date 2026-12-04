@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+node_modules/
+actualizacion-*/
+publicacion-*/
+cambio-v*.bundle
+*.zip

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Fresh Store Argentina — indumentaria urbana." />
+  <title>DOBLEVIDA — Tienda Oficial</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="intro-loader" id="introLoader" aria-label="Cargando tienda Doblevida">
+    <div class="intro-mark">
+      <img class="intro-outline" src="assets/doblevida-logo-black.png" alt="">
+      <div class="intro-fill"><img src="assets/doblevida-logo-black.png" alt=""></div>
+    </div>
+  </div>
+  <section class="flash-sale" id="flashSale" aria-label="Oferta por tiempo limitado">
+    <div class="flash-content">
+      <strong>OFERTAS <span>🔥</span></strong>
+      <div class="countdown" aria-label="Cuenta regresiva">
+        <div><b id="hours">03</b><small>HRS</small></div><i>:</i>
+        <div><b id="minutes">00</b><small>MIN</small></div><i>:</i>
+        <div><b id="seconds">00</b><small>SEG</small></div>
+      </div>
+      <em>POR TIEMPO LIMITADO</em>
+    </div>
+    <button class="flash-close" id="flashClose" aria-label="Cerrar oferta">×</button>
+  </section>
+  <div class="sale-ticker" aria-hidden="true"><div>MERCH OFICIAL <span>•</span> EDICIÓN LIMITADA <span>•</span> MERCH OFICIAL <span>•</span> EDICIÓN LIMITADA <span>•</span> MERCH OFICIAL <span>•</span> EDICIÓN LIMITADA</div></div>
+
+  <header class="header">
+    <button class="icon mobile-only" id="menuBtn" aria-label="Abrir menú">☰</button>
+    <a class="brand-logo" href="#inicio" aria-label="Doblevida"><img src="assets/doblevida-logo-black.png" alt="Doblevida"></a>
+    <nav id="nav">
+      <a href="#productos">MERCH</a><a href="#envios">ENVÍOS</a>
+    </nav>
+    <div class="actions"><button class="icon" id="searchBtn" aria-label="Buscar">⌕</button><button class="icon cart-button" id="cartBtn" aria-label="Carrito">BOLSA <b id="cartCount">0</b></button></div>
+  </header>
+  <div class="searchbar" id="searchbar"><input id="searchInput" placeholder="¿Qué estás buscando?"/><button id="closeSearch">×</button></div>
+
+  <main id="inicio">
+    <section class="benefits">
+      <article><b>ENVÍOS A TODO EL PAÍS</b><span>Recibí tu pedido donde quieras</span></article>
+      <article><b>3 CUOTAS SIN INTERÉS</b><span>Con todas las tarjetas</span></article>
+      <article><b>COMPRA 100% SEGURA</b><span>Protegemos tus datos</span></article>
+    </section>
+
+    <section class="collection" id="productos">
+      <div class="section-head"><div><p>MERCH OFICIAL</p><h2>COLECCIÓN DOBLEVIDA</h2></div><a href="#productos">VER TODOS →</a></div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section class="editorial" id="nosotros"><div><p>MERCH OFICIAL · CÓRDOBA, ARGENTINA</p><h2>DV*®2026<br/>EDICIÓN LIMITADA.</h2><p class="body">La colección oficial de Doblevida. Seis diseños por encargo, disponibles en talles S a 3XL. Elegí tu remera, realizá el pedido y asegurá tu diseño antes de que cierre la edición.</p><a class="btn dark" href="#productos">VER TODA LA COLECCIÓN</a></div><img class="editorial-product" src="assets/mockup-reflejo.png" alt="Remera Reflejo Doblevida"></section>
+
+    <section class="newsletter"><p>DOBLEVIDA NEWS</p><h2>10% OFF EN TU PRIMERA COMPRA</h2><span>Suscribite y enterate antes que nadie de lanzamientos y promos.</span><form id="newsletter"><input type="email" required placeholder="Tu email"/><button>QUIERO MI DESCUENTO</button></form><div id="newsMsg"></div></section>
+  </main>
+
+  <footer id="envios"><a class="brand-logo footer-logo" href="#inicio" aria-label="Doblevida"><img src="assets/doblevida-logo-black.png" alt="Doblevida"></a><div><b>AYUDA</b><a href="#">Preguntas frecuentes</a><a href="#">Envíos y devoluciones</a><a href="#">Guía de talles</a></div><div><b>SEGUINOS</b><a href="#">Instagram</a><a href="#">TikTok</a></div><div><b>CONTACTO</b><span>WhatsApp: +54 9 3541 33-5468</span><span>Argentina</span></div><small>© 2026 DOBLEVIDA. MERCH OFICIAL.</small></footer>
+
+  <aside class="drawer" id="drawer"><div class="drawer-head"><h2>TU CARRITO</h2><button id="closeCart">×</button></div><div id="cartItems"></div><div class="cart-empty" id="cartEmpty">Tu carrito está vacío.</div><div class="cart-bottom" id="cartBottom"><div><span>SUBTOTAL</span><b id="subtotal">$0</b></div><small>El envío se calcula al finalizar la compra.</small><button id="checkout">INICIAR COMPRA</button></div></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Vista ampliada del producto">
+    <button class="modal-close" id="modalClose" aria-label="Cerrar">×</button>
+    <div class="modal-product-preview" id="modalProductPreview"><img id="modalProductImage" src="" alt=""></div>
+    <div class="modal-gallery">
+      <div class="design-controls"><button class="back-to-shirt" id="backToShirt">← VOLVER A LA REMERA</button><button class="zoom-toggle" id="zoomToggle">AMPLIAR +</button></div>
+      <div class="stamp-heading"><b>ESTAMPA</b><span>HACÉ CLIC PARA AMPLIAR</span></div>
+      <div class="modal-image-wrap" id="modalImageWrap">
+        <img id="modalImage" src="" alt="">
+        <div class="zoom-lens" id="zoomLens"></div>
+      </div>
+      <div class="modal-thumbs" id="modalThumbs" aria-label="Vistas del diseño"></div>
+    </div>
+    <div class="modal-detail">
+      <span>MERCH OFICIAL · EDICIÓN LIMITADA</span>
+      <h2 id="modalTitle"></h2>
+      <strong>$26.000</strong>
+      <div class="modal-size-title">TALLE</div>
+      <div class="modal-sizes" role="group" aria-label="Seleccionar talle"><button class="selected">S</button><button>M</button><button>L</button><button>XL</button><button>2XL</button><button>3XL</button></div>
+      <button class="modal-buy" id="modalBuy">COMPRAR</button>
+      <button id="modalAdd">AGREGAR AL CARRITO</button>
+      <p>Merch oficial Doblevida. Producto realizado por encargo, sin cambios ni devoluciones.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast">Producto agregado al carrito</div>
+  <script src="app.js"></script>
+</body></html>

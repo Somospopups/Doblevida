@@ -1,0 +1,65 @@
+const products = [
+  {id:1,name:'A LA MIERDA EL RESTO — Remera blanca',price:26000,img:'assets/oficial-a-la-mierda-el-resto.png',tag:'OFICIAL'},
+  {id:4,name:'MINIVAN — Remera negra',price:26000,img:'assets/oficial-minivan.png',tag:'OFICIAL'},
+  {id:5,name:'PESADILLAS — Remera negra',price:26000,img:'assets/oficial-pesadillas.png',tag:'OFICIAL'},
+  {id:6,name:'REFLEJO — Remera negra',price:26000,img:'assets/oficial-reflejo.png',tag:'OFICIAL'},
+  {id:7,name:'RESPIRAR — Remera negra',price:26000,img:'assets/oficial-respirar.png',tag:'OFICIAL'},
+  {id:8,name:'DONDE TODO — Remera blanca',price:26000,img:'assets/oficial-donde-todo.png',tag:'OFICIAL'},
+  {id:2,name:'ICON DARK — Remera negra',price:26000,img:'assets/oficial-icon-dark.png',tag:'OFICIAL'},
+  {id:3,name:'ICON WHITE — Remera blanca',price:26000,img:'assets/oficial-icon-white.png',tag:'OFICIAL'}
+];
+
+const $ = s => document.querySelector(s);
+const money = n => '$' + n.toLocaleString('es-AR');
+const validIds = new Set(products.map(p => String(p.id)));
+let cart = {};
+try {
+  const saved = JSON.parse(localStorage.getItem('doblevida-cart-v3') || '{}');
+  Object.entries(saved).forEach(([id,q]) => { if(validIds.has(id) && Number(q)>0) cart[id]=Number(q); });
+} catch (_) {}
+let selectedProduct = null;
+
+const grid=$('#productGrid'), drawer=$('#drawer'), overlay=$('#overlay'), modal=$('#productModal');
+
+function renderProducts(list=products){
+  grid.innerHTML=list.map(p=>`<article class="card" data-id="${p.id}">
+    <button class="product-image" type="button" data-action="details" aria-label="Ver ${p.name}"><img src="${p.img}" alt="${p.name}"><span class="badge">${p.tag}</span></button>
+    <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><div class="installments">3 cuotas sin interés de ${money(Math.round(p.price/3))}</div><button class="buy-button" type="button" data-action="buy">COMPRAR</button></div>
+  </article>`).join('');
+}
+function persist(){localStorage.setItem('doblevida-cart-v3',JSON.stringify(cart));renderCart();}
+function renderCart(){
+  const entries=Object.entries(cart).filter(([id,q])=>validIds.has(id)&&q>0);
+  $('#cartCount').textContent=entries.reduce((n,[,q])=>n+q,0);
+  $('#cartItems').innerHTML=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);return `<div class="cart-row"><img src="${p.img}" alt=""><div><h4>${p.name}</h4><span>${money(p.price)}</span><div class="qty"><button type="button" data-cart="minus" data-id="${id}">−</button><b>${q}</b><button type="button" data-cart="plus" data-id="${id}">+</button></div></div><button type="button" data-cart="remove" data-id="${id}">Quitar</button></div>`}).join('');
+  const total=entries.reduce((n,[id,q])=>n+products.find(p=>p.id==id).price*q,0);
+  $('#subtotal').textContent=money(total); $('#cartEmpty').style.display=entries.length?'none':'block'; $('#cartBottom').style.display=entries.length?'block':'none';
+}
+function toast(){const t=$('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500);}
+function add(id){cart[id]=(cart[id]||0)+1;persist();toast();}
+function openCart(){drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
+function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';}
+function openProduct(id){
+  const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;
+  $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name;
+  modal.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden';
+}
+
+grid.addEventListener('click',e=>{
+  const card=e.target.closest('.card'); if(!card)return; const id=Number(card.dataset.id);
+  if(e.target.closest('[data-action="buy"]')){e.preventDefault();add(id);openCart();return;}
+  if(e.target.closest('[data-action="details"]')) openProduct(id);
+});
+$('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeLayers); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
+$('#modalAdd').addEventListener('click',()=>{if(selectedProduct)add(selectedProduct.id);});
+$('#modalBuy').addEventListener('click',()=>{if(selectedProduct){add(selectedProduct.id);modal.classList.remove('open');openCart();}});
+$('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart;if(act==='plus')cart[id]=(cart[id]||0)+1;if(act==='minus'){cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];}if(act==='remove')delete cart[id];persist();});
+$('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.modal-sizes button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');});
+$('#menuBtn').addEventListener('click',()=>{$('#nav').classList.toggle('open');overlay.classList.toggle('open');});
+$('#searchBtn').addEventListener('click',()=>$('#searchbar').classList.add('open')); $('#closeSearch').addEventListener('click',()=>$('#searchbar').classList.remove('open'));
+$('#searchInput').addEventListener('input',e=>renderProducts(products.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))));
+$('#checkout').addEventListener('click',()=>alert('El pago con Mercado Pago se conectará en la próxima etapa.'));
+const news=$('#newsletter'); if(news)news.addEventListener('submit',e=>{e.preventDefault();$('#newsMsg').textContent='¡Listo! Revisá tu email.';});
+
+renderProducts();renderCart();
+setTimeout(()=>$('#introLoader')?.remove(),2800);
