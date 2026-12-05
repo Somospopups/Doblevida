@@ -277,7 +277,7 @@ $('#checkoutTransfer').addEventListener('click',()=>{
 });
 document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventListener('click',async e=>{
   const value=$('#'+e.currentTarget.dataset.copyTarget).textContent.trim();
-  try{await navigator.clipboard.writeText(value);e.currentTarget.textContent='COPIADO ✓';setTimeout(()=>e.currentTarget.textContent='COPIAR',1200);}
+  try{await navigator.clipboard.writeText(value);const btn=e.currentTarget,row=btn.closest('.transfer-copy-row');btn.textContent='COPIADO ✓';btn.classList.add('copied');row.classList.add('copy-success');setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1600);}
   catch(_){const r=document.createRange();r.selectNodeContents($('#'+e.currentTarget.dataset.copyTarget));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
 }));
 

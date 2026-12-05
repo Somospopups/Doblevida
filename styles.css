@@ -549,3 +549,12 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 /* v069: datos bancarios completos y verificables. */
 .transfer-account{margin:12px 0 4px;padding:0}.transfer-account>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid #ddd}.transfer-account dt{font-size:9px;font-weight:900;color:#666}.transfer-account dd{margin:0;font-size:11px;font-weight:700;text-align:right}.transfer-copy-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-top:10px!important;padding:11px 12px!important;border:1px solid #ccc;background:#fff}.transfer-copy-row>span{display:grid;gap:3px;min-width:0}.transfer-copy-row small{font-size:7px;font-weight:900;letter-spacing:1px;color:#777}.transfer-copy-row strong{font-size:15px!important;word-break:break-all}.transfer-copy-row button{margin:0!important}.transfer-details p b{color:#111}
 @media(max-width:480px){.transfer-account>div{grid-template-columns:72px minmax(0,1fr)}.transfer-copy-row strong{font-size:12px!important}.transfer-copy-row{padding:10px 9px!important}}
+
+/* v070: confirmación animada al copiar datos bancarios. */
+.transfer-copy-row{position:relative;overflow:hidden;transition:border-color .22s,background .22s,transform .22s}
+.transfer-copy-row::after{content:'COPIADO';position:absolute;inset:0;display:grid;place-items:center;background:#111;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.5px;opacity:0;visibility:hidden;transform:translateY(100%);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.transfer-copy-row.copy-success{border-color:#111;animation:copyRowPulse .46s ease-out}
+.transfer-copy-row.copy-success::after{opacity:.08;visibility:visible;transform:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.transfer-copy-row .copy-bank-data.copied{background:#111!important;color:#fff!important;min-width:86px;animation:copyButtonConfirm .52s cubic-bezier(.2,.9,.2,1)}
+@keyframes copyButtonConfirm{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes copyRowPulse{0%{transform:scale(1)}45%{transform:scale(1.012);background:#ededeb}100%{transform:scale(1)}}
