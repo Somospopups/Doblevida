@@ -758,3 +758,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .header #nav .mobile-social-links a::after{content:attr(aria-label)!important;display:block!important;text-transform:uppercase!important;font-weight:900!important}
   .header #nav .mobile-social-links svg{flex:0 0 18px!important;width:18px!important;height:18px!important}
 }
+
+/* v104: firma secundaria POPUPS más legible. */
+@media(min-width:851px){.final-footer-bar .popups-seal__copy>span{font-size:6.5px!important;letter-spacing:.55px!important}}
