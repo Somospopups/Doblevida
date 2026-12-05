@@ -406,3 +406,8 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 @keyframes checkoutConfirm{0%{background:#111;color:#fff}45%{background:#333;color:#fff;box-shadow:0 0 0 3px #ddd}100%{background:#111;color:#fff;box-shadow:none}}
 @keyframes subtotalConfirm{0%{opacity:.25;transform:translateY(-3px)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.action-confirm,#cartCount.cart-change,#checkout.cart-change,#subtotal.cart-change{animation-duration:.01ms!important}}
+
+/* v055: acceso discreto al panel local desde el pie. */
+.final-footer-bar .admin-access svg{fill:none!important;stroke:#111!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.final-footer-bar .admin-access:hover{background:#111!important}
+.final-footer-bar .admin-access:hover svg{stroke:#fff!important}
