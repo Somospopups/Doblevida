@@ -80,7 +80,7 @@ document.querySelectorAll('.intro-loader').forEach(el => el.remove());
 const zoomPreview=$('#modalPreview'), zoomImg=$('#modalProductImage'), zoomLens=$('#zoomLens');
 const ZOOM=2.4;
 const touchDevice=window.matchMedia('(hover: none)').matches;
-$('#zoomHint').textContent=touchDevice?'Mantené presionado y deslizá para ampliar':'Pasá el cursor para ver el estampado';
+$('#zoomHint').textContent=touchDevice?'Mantené presionado: la lupa queda fija a la derecha':'Pasá el cursor para ver el estampado';
 function imageBox(){
   const r=zoomImg.getBoundingClientRect(), nw=zoomImg.naturalWidth||1, nh=zoomImg.naturalHeight||1;
   const s=Math.min(r.width/nw,r.height/nh), w=nw*s, h=nh*s;
@@ -94,12 +94,9 @@ function moveZoom(e){
   const pr=zoomPreview.getBoundingClientRect(), lensW=zoomLens.offsetWidth, lensH=zoomLens.offsetHeight, half=lensW/2;
   let lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
   if(e.pointerType!=='mouse'){
-    // En táctil la lupa aparece arriba y al costado, nunca debajo del dedo.
-    lensLeft=e.clientX-pr.left+24;
-    if(lensLeft+lensW>pr.width-8)lensLeft=e.clientX-pr.left-lensW-24;
-    lensTop=e.clientY-pr.top-lensH-34;
-    lensLeft=Math.max(8,Math.min(pr.width-lensW-8,lensLeft));
-    lensTop=Math.max(8,Math.min(pr.height-lensH-8,lensTop));
+    // En táctil la lupa queda fija arriba a la derecha; solo se mueve el detalle ampliado.
+    lensLeft=pr.width-lensW-14;
+    lensTop=14;
   }
   zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   zoomLens.style.backgroundImage=`url("${zoomImg.currentSrc||zoomImg.src}")`;

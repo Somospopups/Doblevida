@@ -96,3 +96,8 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
   .modal-close{position:fixed;right:14px;top:10px;z-index:10}
   .zoom-lens{width:145px;height:145px;box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 0 0 4px #fff}
 }
+
+/* v022: interacción táctil limpia, sin destello azul del navegador. */
+html{-webkit-tap-highlight-color:transparent}
+a,button,input,.card,.product-image,.modal-product-preview{-webkit-tap-highlight-color:transparent}
+@media(hover:none){a:focus,button:focus,input:focus,.card:focus{outline:none!important;box-shadow:none}.zoom-lens{right:14px;top:14px}}
