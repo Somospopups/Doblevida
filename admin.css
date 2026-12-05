@@ -63,3 +63,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}.app,.top,.app main,.panel
 @media(max-width:1000px){.admin-product>img{height:250px!important}}
 @media(max-width:720px){.product-grid{gap:12px!important}.admin-product{padding:0 10px 12px!important;border-radius:13px!important}.admin-product>img{width:calc(100% + 20px)!important;height:42vw!important;margin:0 -10px 12px;padding:10px 5px}.admin-product h3{font-size:10px}.admin-product>strong{font-size:14px}.card-stock{padding:10px 8px!important}.card-stock-grid{grid-template-columns:repeat(3,1fr)!important}.admin-product footer button{min-height:36px!important}}
 @media(max-width:390px){.admin-product>img{height:65vw!important}}
+
+/* v092: el inventario solo aparece en modo STOCK, siempre animado. */
+.card-stock{transform-origin:top;animation:stockPanelIn .38s cubic-bezier(.2,.8,.2,1) both;overflow:hidden;max-height:150px;opacity:1;transition:max-height .26s cubic-bezier(.4,0,.2,1),opacity .18s ease,transform .26s ease,margin .26s ease,padding .26s ease,border-width .26s ease}
+.card-stock.is-hiding{max-height:0!important;opacity:0!important;transform:translateY(-8px) scaleY(.94)!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important}
+@keyframes stockPanelIn{from{max-height:0;opacity:0;transform:translateY(-8px) scaleY(.94);margin-bottom:0}to{max-height:150px;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card-stock{animation:none;transition:none}}
