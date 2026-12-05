@@ -573,3 +573,10 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .header .brand-wordmark img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center}
 @media(max-width:850px){.header .brand-wordmark{width:176px!important;height:50px!important}.header .brand-wordmark img{object-position:center!important}}
 @media(max-width:390px){.header .brand-wordmark{width:150px!important}}
+
+/* v075: wordmark construido en HTML, perfectamente horizontal y sin recortes. */
+.header .brand-built{width:auto!important;height:60px!important;display:inline-flex!important;align-items:center!important;gap:11px!important;text-decoration:none!important;overflow:visible!important}
+.header .brand-built img{display:block!important;width:56px!important;height:56px!important;object-fit:contain!important;flex:0 0 56px!important;transform:none!important;clip-path:none!important}
+.header .brand-built strong{display:block;color:#111;font-family:Impact,'Arial Black',Arial,sans-serif;font-size:29px;font-weight:900;line-height:1;letter-spacing:-.4px;white-space:nowrap;transform:none!important}
+@media(max-width:850px){.header .brand-built{width:auto!important;height:54px!important;gap:8px!important}.header .brand-built img{width:46px!important;height:46px!important;flex-basis:46px!important}.header .brand-built strong{font-size:23px!important;letter-spacing:-.2px}}
+@media(max-width:390px){.header .brand-built img{width:42px!important;height:42px!important;flex-basis:42px!important}.header .brand-built strong{font-size:20px!important}}
