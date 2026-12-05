@@ -59,7 +59,7 @@ $('#menuBtn').addEventListener('click',()=>{$('#nav').classList.toggle('open');o
 $('#searchBtn').addEventListener('click',()=>$('#searchbar').classList.add('open')); $('#closeSearch').addEventListener('click',()=>$('#searchbar').classList.remove('open'));
 $('#searchInput').addEventListener('input',e=>renderProducts(products.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))));
 $('#checkout').addEventListener('click',()=>alert('El pago con Mercado Pago se conectará en la próxima etapa.'));
-const news=$('#newsletter'); if(news)news.addEventListener('submit',e=>{e.preventDefault();$('#newsMsg').textContent='¡Listo! Revisá tu email.';});
-
-renderProducts();renderCart();
-setTimeout(()=>$('#introLoader')?.remove(),2800);
+renderProducts();
+renderCart();
+// Failsafe: no invisible layer may intercept storefront clicks.
+document.querySelectorAll('.intro-loader').forEach(el => el.remove());

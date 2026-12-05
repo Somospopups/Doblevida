@@ -105,3 +105,13 @@ html,body{margin:0!important;padding:0!important;border:0!important}body{overflo
 .card .buy-button{display:block!important;width:100%!important;height:38px!important;margin-top:10px!important;background:#111!important;color:#fff!important;border:1px solid #111!important;font:800 9px Inter,Arial,sans-serif!important;letter-spacing:.8px!important;cursor:pointer!important}.card .buy-button:hover{background:#333!important}.card .add-button,.card .sizes,.card .size-label{display:none!important}
 /* Limpieza final estable */
 .header .brand-logo{opacity:1!important}.product-image{display:block;width:100%;padding:0;border:0;text-align:inherit}.modal-gallery{display:none!important}.modal-product-preview{display:flex!important;opacity:1!important;visibility:visible!important;transform:none!important}.product-modal:before{display:none!important}.card .buy-button{display:block!important;pointer-events:auto!important;position:relative!important;z-index:5!important}.modal-detail .modal-buy,.modal-detail #modalAdd{display:block!important;pointer-events:auto!important;position:relative!important;z-index:5!important}
+
+/* v002 interaction hardening: invisible UI never captures storefront clicks. */
+.intro-loader,.flash-sale,.sale-ticker,.editorial,.newsletter{display:none!important;pointer-events:none!important}
+.product-image,.buy-button,.cart-button,#searchBtn,#menuBtn{pointer-events:auto!important;cursor:pointer!important}
+.overlay{visibility:hidden;pointer-events:none!important}
+.overlay.open{visibility:visible;pointer-events:auto!important}
+.product-modal{visibility:hidden;pointer-events:none!important}
+.product-modal.open{visibility:visible;pointer-events:auto!important}
+.drawer{visibility:hidden;pointer-events:none!important}
+.drawer.open{visibility:visible;pointer-events:auto!important}
