@@ -42,3 +42,11 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .modal-sizes button.selected{background:#fff;color:#111;border:2px solid #111}
 .modal-sizes button.selected::before{content:'';position:absolute;z-index:-1;inset:-5px;background:url('assets/size-laurels.png') center/contain no-repeat;opacity:.9;pointer-events:none}
 .modal-sizes button.selected::after{content:'';position:absolute;z-index:-2;inset:3px;background:#fff}
+
+/* v013: selector limpio; el talle elegido vive dentro de los laureles, sin caja. */
+.modal-sizes{align-items:center;gap:8px}
+.modal-sizes button{width:42px;height:38px;min-width:42px;padding:0;border:1px solid #bbb;background:#fff;color:#111;position:relative;z-index:0;overflow:visible;transition:border-color .18s,transform .18s;font-weight:700}
+.modal-sizes button:hover:not(.selected){border-color:#111}
+.modal-sizes button.selected{width:46px;height:42px;min-width:46px;padding:0;border:0!important;outline:0!important;background:transparent!important;color:#111!important;box-shadow:none!important;transform:none}
+.modal-sizes button.selected::before{content:'';position:absolute;z-index:-1;inset:-5px;background:url('assets/size-laurels.png') center/contain no-repeat;opacity:1;pointer-events:none}
+.modal-sizes button.selected::after{display:none!important;content:none!important}
