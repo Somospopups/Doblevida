@@ -31,7 +31,7 @@ function renderProducts(list=products){
     <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><button class="buy-button" type="button" data-action="buy">COMPRAR</button></div>
   </article>`).join('');
 }
-function persist(){localStorage.setItem('doblevida-cart-v3',JSON.stringify(cart));localStorage.setItem('doblevida-cart-sizes-v1',JSON.stringify(cartSizes));localStorage.setItem('doblevida-cart-variants-v1',JSON.stringify(cartVariants));renderCart();}
+function persist(){localStorage.setItem('doblevida-cart-v3',JSON.stringify(cart));localStorage.setItem('doblevida-cart-sizes-v1',JSON.stringify(cartSizes));localStorage.setItem('doblevida-cart-variants-v1',JSON.stringify(cartVariants));renderCart();animateCartState();}
 function renderCart(){
   const entries=Object.entries(cart).filter(([id,q])=>validIds.has(id)&&q>0);
   drawer.classList.toggle('cart-many',entries.length>3);
@@ -46,8 +46,9 @@ function renderCart(){
   const total=entries.reduce((n,[id,q])=>n+products.find(p=>p.id==id).price*q,0);
   $('#subtotal').textContent=money(total); $('#cartEmpty').style.display=entries.length?'none':'block'; $('#cartBottom').style.display=entries.length?'block':'none';
 }
-function toast(){const t=$('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500);}
-function add(id,size){const chosen=size||cartSizes[id]||'S';cart[id]=(cart[id]||0)+1;cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);persist();toast();}
+function buttonConfirm(button,label='AGREGADO ✓'){if(!button)return;const original=button.dataset.originalText||button.textContent;button.dataset.originalText=original;button.textContent=label;button.classList.remove('action-confirm');void button.offsetWidth;button.classList.add('action-confirm');button.disabled=true;setTimeout(()=>{button.textContent=original;button.classList.remove('action-confirm');button.disabled=false;},900);}
+function animateCartState(){const count=$('#cartCount'),checkout=$('#checkout'),subtotal=$('#subtotal');[count,checkout,subtotal].forEach(el=>{if(!el)return;el.classList.remove('cart-change');void el.offsetWidth;el.classList.add('cart-change');setTimeout(()=>el.classList.remove('cart-change'),500);});}
+function add(id,size){const chosen=size||cartSizes[id]||'S';cart[id]=(cart[id]||0)+1;cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);persist();}
 function openCart(){$('#nav').classList.remove('open');drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
 function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';}
 function openProduct(id){
@@ -65,7 +66,7 @@ function activateCard(e){
   const card=e.target.closest('.card');
   if(!card)return;
   const id=Number(card.dataset.id);
-  if(e.target.closest('[data-action="buy"]')){e.preventDefault();e.stopPropagation();add(id);openCart();return;}
+  if(e.target.closest('[data-action="buy"]')){e.preventDefault();e.stopPropagation();const b=e.target.closest('[data-action="buy"]');buttonConfirm(b);add(id);setTimeout(openCart,320);return;}
   // Toda la tarjeta abre la misma ficha, no solamente una zona de la imagen.
   openProduct(id);
 }
@@ -74,9 +75,9 @@ grid.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
 $('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeLayers); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
-$('#modalAdd').addEventListener('click',()=>{if(selectedProduct)add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');});
-$('#modalBuy').addEventListener('click',()=>{if(selectedProduct){add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');modal.classList.remove('open');openCart();}});
-$('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart,row=b.closest('.cart-row');const toggle=picker=>{document.querySelectorAll('.cart-size-picker.open').forEach(x=>{if(x!==picker)x.classList.remove('open')});picker.classList.toggle('open');};const refresh=()=>{persist();const next=document.querySelector(`.cart-row [data-id="${id}"]`)?.closest('.cart-row');if(next){next.classList.add('item-updated');setTimeout(()=>next.classList.remove('item-updated'),380);}};if(act==='plus'){toggle(row.querySelector('.add-picker'));return;}if(act==='size-add'){const size=b.dataset.size;cartSizes[id]=size;cart[id]=(cart[id]||0)+1;(cartVariants[id]||(cartVariants[id]=[])).push(size);refresh();toast();return;}if(act==='minus'){if((cart[id]||0)>1){toggle(row.querySelector('.remove-picker'));return;}row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);return;}if(act==='size-remove'){row.classList.add('item-removing');setTimeout(()=>{const list=cartVariants[id]||[],index=list.indexOf(b.dataset.size);if(index>=0)list.splice(index,1);cart[id]=Math.max(0,(cart[id]||0)-1);if(!cart[id]){delete cart[id];delete cartSizes[id];delete cartVariants[id];}else{cartSizes[id]=list[list.length-1]||'S';}refresh();},250);return;}if(act==='remove'){row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);}});
+$('#modalAdd').addEventListener('click',e=>{if(selectedProduct){add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');buttonConfirm(e.currentTarget);}});
+$('#modalBuy').addEventListener('click',e=>{if(selectedProduct){buttonConfirm(e.currentTarget,'LISTO ✓');add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');setTimeout(()=>{modal.classList.remove('open');openCart();},280);}});
+$('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart,row=b.closest('.cart-row');const toggle=picker=>{document.querySelectorAll('.cart-size-picker.open').forEach(x=>{if(x!==picker)x.classList.remove('open')});picker.classList.toggle('open');};const refresh=()=>{persist();const next=document.querySelector(`.cart-row [data-id="${id}"]`)?.closest('.cart-row');if(next){next.classList.add('item-updated');setTimeout(()=>next.classList.remove('item-updated'),380);}};if(act==='plus'){toggle(row.querySelector('.add-picker'));return;}if(act==='size-add'){const size=b.dataset.size;cartSizes[id]=size;cart[id]=(cart[id]||0)+1;(cartVariants[id]||(cartVariants[id]=[])).push(size);refresh();return;}if(act==='minus'){if((cart[id]||0)>1){toggle(row.querySelector('.remove-picker'));return;}row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);return;}if(act==='size-remove'){row.classList.add('item-removing');setTimeout(()=>{const list=cartVariants[id]||[],index=list.indexOf(b.dataset.size);if(index>=0)list.splice(index,1);cart[id]=Math.max(0,(cart[id]||0)-1);if(!cart[id]){delete cart[id];delete cartSizes[id];delete cartVariants[id];}else{cartSizes[id]=list[list.length-1]||'S';}refresh();},250);return;}if(act==='remove'){row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);}});
 $('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));});
 $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.classList.contains('open');drawer.classList.remove('open');nav.classList.toggle('open',willOpen);overlay.classList.toggle('open',willOpen);document.body.style.overflow=willOpen?'hidden':'';});
 $('#checkout').addEventListener('click',()=>alert('El pago con Mercado Pago se conectará en la próxima etapa.'));

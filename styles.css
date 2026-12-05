@@ -393,3 +393,16 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 @keyframes itemUpdateStable{0%{background:#fff}45%{background:#ededed}100%{background:#fff}}
 @keyframes itemRemoveStable{from{opacity:1;transform:translateZ(0)}to{opacity:0;transform:translate3d(20px,0,0)}}
 @media(max-width:850px){.toast{top:78px!important;right:12px!important;left:12px!important;min-width:0;text-align:center}}
+
+/* v052: confirmaciones dentro de los controles; sin avisos flotantes. */
+.toast{display:none!important}
+.action-confirm{background:#fff!important;color:#111!important;border-color:#111!important;animation:buttonConfirm .55s cubic-bezier(.2,.8,.2,1)!important}
+#cartCount.cart-change{animation:countConfirm .45s cubic-bezier(.2,.9,.2,1)!important}
+#checkout.cart-change{animation:checkoutConfirm .48s ease-out!important}
+#subtotal.cart-change{animation:subtotalConfirm .4s ease-out!important}
+.qty b{transition:transform .22s,opacity .22s}
+@keyframes buttonConfirm{0%{transform:scale(1)}35%{transform:scale(.96)}70%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes countConfirm{0%{transform:scale(1)}45%{transform:scale(1.35);background:#fff;color:#111;box-shadow:0 0 0 1px #111}100%{transform:scale(1)}}
+@keyframes checkoutConfirm{0%{background:#111;color:#fff}45%{background:#333;color:#fff;box-shadow:0 0 0 3px #ddd}100%{background:#111;color:#fff;box-shadow:none}}
+@keyframes subtotalConfirm{0%{opacity:.25;transform:translateY(-3px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.action-confirm,#cartCount.cart-change,#checkout.cart-change,#subtotal.cart-change{animation-duration:.01ms!important}}
