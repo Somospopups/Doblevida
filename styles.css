@@ -142,3 +142,15 @@ footer.music-footer{position:relative!important;height:250px!important;padding:2
   .header>.brand-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2}
   .header>.menu-button,.header>.actions{position:relative;z-index:3}
 }
+
+/* v027: render robusto del footer musical sobre la versión actual. */
+footer.music-footer{visibility:visible!important;opacity:1!important;min-height:250px!important}
+.music-lines{visibility:visible!important;opacity:1!important;z-index:2!important;pointer-events:auto}
+.music-row{display:block!important;height:42px!important;visibility:visible!important;opacity:1!important;position:relative}
+.music-track{display:inline-flex!important;min-width:max-content!important;visibility:visible!important;opacity:1!important;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.song-set{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+.song-set a{display:inline-block!important;visibility:visible!important;opacity:1!important;color:#0a0a0a!important;pointer-events:auto!important}
+.music-logo{z-index:5!important}.music-footer::after{z-index:4!important}
+@keyframes musicLeft{from{transform:translate(0,-50%)}to{transform:translate(-50%,-50%)}}
+@keyframes musicRight{from{transform:translate(-50%,-50%)}to{transform:translate(0,-50%)}}
+@media(max-width:850px){.header>.brand-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2}.header>.menu-button,.header>.actions{position:relative;z-index:3}footer.music-footer{min-height:210px!important}.music-row{height:36px!important}}
