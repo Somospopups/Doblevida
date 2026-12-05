@@ -159,3 +159,17 @@ footer.music-footer{visibility:visible!important;opacity:1!important;min-height:
 .reveal-ready .section-head,.reveal-ready .card,.reveal-ready .music-footer{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .75s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms)}
 .reveal-ready .section-head.is-visible,.reveal-ready .card.is-visible,.reveal-ready .music-footer.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.section-head,.card,.music-footer{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* v029: motor simple y compatible para las cinco cintas musicales. */
+.reveal-ready footer.music-footer{opacity:1!important;transform:none!important}
+footer.music-footer{position:relative!important;height:250px!important;min-height:250px!important;overflow:hidden!important;background:#fff!important}
+.music-lines{position:absolute!important;z-index:2!important;inset:20px 0!important;display:flex!important;flex-direction:column!important;justify-content:space-around!important;overflow:hidden!important;visibility:visible!important;opacity:1!important}
+.music-row{display:block!important;position:relative!important;width:100%!important;height:auto!important;overflow:hidden!important;white-space:nowrap!important;visibility:visible!important;opacity:1!important}
+.music-track{display:flex!important;position:relative!important;left:auto!important;top:auto!important;width:max-content!important;min-width:max-content!important;visibility:visible!important;opacity:1!important;transform:none;animation:dvSongsLeft 46s linear infinite!important;will-change:transform}
+.music-row:nth-child(even) .music-track{animation:dvSongsRight 55s linear infinite!important}
+.music-row:nth-child(3) .music-track{animation-duration:40s!important}
+.song-set{display:flex!important;align-items:center!important;flex:none!important;visibility:visible!important;opacity:1!important;padding-right:26px!important}
+.song-set a{display:inline-block!important;color:#111!important;visibility:visible!important;opacity:1!important;text-decoration:none!important}
+@keyframes dvSongsLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes dvSongsRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:850px){footer.music-footer{height:210px!important;min-height:210px!important}.music-lines{inset:14px 0!important}}
