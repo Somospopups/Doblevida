@@ -842,10 +842,9 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @media(prefers-reduced-motion:reduce){.salesperson-overlay.open .salesperson-circle{animation:salespersonCircleIn .01ms linear forwards}}
 
 /* Ayuda para escuchar canciones */
-.music-listen-hint{position:absolute;z-index:40;top:8px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#111;color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap;animation:musicHintPulse 2.4s ease-in-out 2}
-.music-listen-hint span{color:#c5f711;margin-right:5px}.always-music-row a{cursor:pointer}.always-music-row a:hover{text-decoration:underline;text-underline-offset:4px}
-@keyframes musicHintPulse{0%,100%{opacity:.78;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.025)}}
-@media(max-width:850px){.music-listen-hint{top:5px;max-width:calc(100% - 24px);font-size:7px;white-space:normal;text-align:center;padding:6px 9px}}
+.music-listen-hint{position:absolute;z-index:40;top:7px;left:160px;padding:0;background:transparent;color:#777;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+.music-listen-hint span{color:#111;margin-right:5px}.always-music-row a{cursor:pointer}.always-music-row a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px){.music-listen-hint{top:5px;left:106px;font-size:7px;letter-spacing:.7px}}
 
 /* Legibilidad de escritorio sin alterar el diseño móvil */
 @media(min-width:901px){
