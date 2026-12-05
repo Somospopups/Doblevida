@@ -609,3 +609,24 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @keyframes introMarkAppear{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 @media(max-width:520px){.intro-loader-original .intro-mark{width:180px}}
 @media(prefers-reduced-motion:reduce){.intro-loader.intro-loader-original{display:none!important}}
+
+/* v080: carrito a la derecha y menú social exclusivo para celulares. */
+.header #nav>span,.header #nav .mobile-social-links{display:none}
+@media(max-width:850px){
+  .header{display:flex!important;justify-content:space-between!important}
+  .header .menu-button{display:block!important;position:relative!important;order:1!important;margin:0!important;width:40px;height:40px;padding:0;background:#fff!important;font-size:0!important}
+  .header .menu-button::before{content:'☰';font-size:22px;line-height:40px;color:#111}
+  .header>.brand-logo{order:2!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+  .header>.actions{order:3!important;margin-left:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;position:relative!important;right:0!important}
+  .header .cart-button{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;text-align:right!important}
+  .header #nav{display:flex!important;position:fixed!important;z-index:56!important;top:0!important;left:0!important;right:auto!important;bottom:0!important;width:min(330px,86vw)!important;height:100dvh!important;padding:94px 28px 30px!important;background:#fff!important;flex-direction:column!important;gap:18px!important;transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s!important}
+  .header #nav.open{transform:none!important;visibility:visible!important;pointer-events:auto!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
+  .header #nav>span{display:block!important;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#777}
+  .header #nav .mobile-social-links{display:flex!important;flex-direction:row!important;gap:12px!important}
+  .header #nav .mobile-social-links a{display:grid!important;place-items:center!important;width:44px;height:44px;padding:0!important;border:1px solid #111!important;border-radius:50%!important}
+  .header #nav .mobile-social-links svg{width:19px;height:19px;fill:none;stroke:#111;stroke-width:1.7}
+  .header #nav .mobile-social-links a[aria-label="YouTube"] svg,.header #nav .mobile-social-links a[aria-label="Spotify"] svg{fill:#111;stroke:none}
+  .header #nav .mobile-social-links .play{fill:#fff}.header #nav .mobile-social-links .waves{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round}.header #nav .mobile-social-links .dot{fill:#111;stroke:none}
+  .header:has(#nav.open) .menu-button{position:fixed!important;z-index:57!important;top:13px!important;left:18px!important;right:auto!important}
+  .header:has(#nav.open) .menu-button::before{content:'×';font-family:Arial,sans-serif;font-size:30px;font-weight:300}
+}
