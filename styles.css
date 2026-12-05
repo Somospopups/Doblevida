@@ -360,3 +360,24 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
   .header:has(#nav.open) .menu-button::before{transform:rotate(45deg)}
   .header:has(#nav.open) .menu-button::after{transform:rotate(-45deg)}
 }
+
+/* v049: menú izquierdo, paneles exclusivos y microanimaciones del carrito. */
+@media(max-width:850px){
+ .header #nav{left:0!important;right:auto!important;transform:translateX(-105%)!important;transform-origin:left center!important}
+ .header #nav.open{transform:none!important}
+ .header:has(#nav.open) .menu-button{left:22px!important;right:auto!important}
+}
+.drawer,.header #nav{will-change:transform}
+.drawer.open{animation:panelSettle .38s cubic-bezier(.16,.9,.25,1)}
+.drawer.drawer-arrive{animation:panelSettle .38s cubic-bezier(.16,.9,.25,1)}
+.cart-row{animation:itemEnter .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:center top}
+.cart-row.item-updated{animation:itemUpdate .36s cubic-bezier(.2,.8,.2,1)}
+.cart-row.item-removing{pointer-events:none;animation:itemRemove .28s ease forwards}
+.cart-size-picker button,.trash-button,.qty button,.cart-bottom>button,.header nav a,.menu-button,.cart-button{transition:transform .2s ease,background-color .2s,color .2s,border-color .2s,opacity .2s!important}
+.cart-size-picker button:active,.trash-button:active,.qty button:active,.cart-bottom>button:active,.menu-button:active,.cart-button:active{transform:scale(.92)!important}
+#cartCount{display:inline-block;transition:transform .25s}
+@keyframes panelSettle{0%{transform:translateX(100%)}75%{transform:translateX(-5px)}100%{transform:none}}
+@keyframes itemEnter{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes itemUpdate{0%{transform:none}45%{transform:scale(1.018);background:#f6f6f6}100%{transform:none;background:#fff}}
+@keyframes itemRemove{to{opacity:0;transform:translateX(28px) scale(.96);max-height:0;padding-top:0;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.drawer.open,.drawer.drawer-arrive,.cart-row,.cart-row.item-updated,.cart-row.item-removing{animation-duration:.01ms!important}}
