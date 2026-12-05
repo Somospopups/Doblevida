@@ -86,3 +86,13 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .card-title{display:flex;align-items:center;justify-content:center;min-height:30px;line-height:1.25;text-align:center}
 .card-info .price{margin:7px 0 14px;text-align:center;line-height:1.2}
 .card-info .buy-button{margin-top:0}
+
+/* v021: ficha móvil compacta, sin gran bloque vacío inferior. */
+@media(max-width:850px){
+  .product-modal{height:auto!important;max-height:calc(100dvh - 16px)!important;grid-template-rows:minmax(210px,43dvh) auto!important;overflow:hidden!important}
+  .modal-product-preview{height:43dvh!important;min-height:210px!important;max-height:390px!important;padding:22px 10px 30px!important}
+  .modal-detail{height:auto!important;min-height:0!important;padding:12px 18px 18px!important;overflow:visible!important}
+  .modal-detail h2{font-size:clamp(22px,7vw,30px)!important}
+  .modal-close{position:fixed;right:14px;top:10px;z-index:10}
+  .zoom-lens{width:145px;height:145px;box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 0 0 4px #fff}
+}

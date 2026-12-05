@@ -91,11 +91,20 @@ function moveZoom(e){
   if(!zoomImg.complete||!zoomImg.naturalWidth)return;
   const b=imageBox(), x=e.clientX-b.left, y=e.clientY-b.top;
   if(x<0||y<0||x>b.width||y>b.height){hideZoom();return;}
-  const pr=zoomPreview.getBoundingClientRect(), half=zoomLens.offsetWidth/2;
-  zoomLens.style.transform=`translate(${e.clientX-pr.left-half}px,${e.clientY-pr.top-half}px)`;
+  const pr=zoomPreview.getBoundingClientRect(), lensW=zoomLens.offsetWidth, lensH=zoomLens.offsetHeight, half=lensW/2;
+  let lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
+  if(e.pointerType!=='mouse'){
+    // En táctil la lupa aparece arriba y al costado, nunca debajo del dedo.
+    lensLeft=e.clientX-pr.left+24;
+    if(lensLeft+lensW>pr.width-8)lensLeft=e.clientX-pr.left-lensW-24;
+    lensTop=e.clientY-pr.top-lensH-34;
+    lensLeft=Math.max(8,Math.min(pr.width-lensW-8,lensLeft));
+    lensTop=Math.max(8,Math.min(pr.height-lensH-8,lensTop));
+  }
+  zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   zoomLens.style.backgroundImage=`url("${zoomImg.currentSrc||zoomImg.src}")`;
   zoomLens.style.backgroundSize=`${b.width*ZOOM}px ${b.height*ZOOM}px`;
-  zoomLens.style.backgroundPosition=`${half-x*ZOOM}px ${half-y*ZOOM}px`;
+  zoomLens.style.backgroundPosition=`${half-x*ZOOM}px ${lensH/2-y*ZOOM}px`;
   zoomPreview.classList.add('zooming');
 }
 zoomPreview.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||zoomPreview.dataset.touching)moveZoom(e);});
