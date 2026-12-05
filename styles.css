@@ -264,3 +264,9 @@ footer.always-music-footer{position:relative!important;display:block!important;h
 @keyframes alwaysDrift{from{transform:translate3d(-140px,0,0)}to{transform:translate3d(-560px,0,0)}}
 @media(max-width:850px){@keyframes alwaysDrift{from{transform:translate3d(-90px,0,0)}to{transform:translate3d(-360px,0,0)}}}
 @media(prefers-reduced-motion:reduce){.always-music-row{animation-duration:60s!important}}
+
+/* v039: cierre final en tres renglones. */
+footer.always-music-footer{height:112px!important;min-height:112px!important;padding:6px 0!important}
+.always-music-lines{inset:6px 0!important}
+.always-music-logo{width:96px!important;height:96px!important}
+@media(max-width:850px){footer.always-music-footer{height:98px!important;min-height:98px!important;padding:4px 0!important}.always-music-lines{inset:4px 0!important}.always-music-logo{width:82px!important;height:82px!important}}
