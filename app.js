@@ -290,10 +290,24 @@ $('#checkoutTransfer').addEventListener('click',()=>{
   box.classList.remove('hidden');
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
+async function copyBankValue(value){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return true;}
+  }catch(_){}
+  const area=document.createElement('textarea');
+  area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';
+  document.body.appendChild(area);area.select();area.setSelectionRange(0,value.length);
+  let copied=false;try{copied=document.execCommand('copy');}catch(_){}area.remove();return copied;
+}
 document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventListener('click',async e=>{
-  const value=$('#'+e.currentTarget.dataset.copyTarget).textContent.trim();
-  try{await navigator.clipboard.writeText(value);const btn=e.currentTarget,row=btn.closest('.transfer-copy-row');btn.textContent='COPIADO ✓';btn.classList.add('copied');row.classList.add('copy-success');setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1600);}
-  catch(_){const r=document.createRange();r.selectNodeContents($('#'+e.currentTarget.dataset.copyTarget));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+  const btn=e.currentTarget,target=$('#'+btn.dataset.copyTarget),row=btn.closest('.transfer-copy-row');
+  const copied=await copyBankValue(target.textContent.trim());
+  btn.textContent=copied?'COPIADO ✓':'SELECCIONADO';
+  btn.classList.remove('copied');row.classList.remove('copy-success');void btn.offsetWidth;
+  btn.classList.add('copied');row.classList.add('copy-success');
+  if(copied&&navigator.vibrate)navigator.vibrate(35);
+  if(!copied){const range=document.createRange();range.selectNodeContents(target);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);}
+  clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1700);
 }));
 
 $('#checkoutForm').addEventListener('submit',async e=>{
