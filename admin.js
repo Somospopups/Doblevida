@@ -312,27 +312,38 @@ function data(){
     instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
     youtube:'<svg viewBox="0 0 24 24"><path d="M22 12s0-4-1-6c-.5-1-1.5-1.5-2.5-1.7C16.5 4 12 4 12 4s-4.5 0-6.5.3C4.5 4.5 3.5 5 3 6c-1 2-1 6-1 6s0 4 1 6c.5 1 1.5 1.5 2.5 1.7C7.5 20 12 20 12 20s4.5 0 6.5-.3c1-.2 2-.7 2.5-1.7 1-2 1-6 1-6Z"/><path class="solid" d="m10 9 5 3-5 3Z"/></svg>',
     spotify:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6.5 9.2c3.9-1.2 8.2-.8 11.2 1M7.3 12.4c3.3-1 7-.6 9.6.8M8 15.4c2.7-.7 5.6-.4 7.8.7"/></svg>',
-    whatsapp:'<svg viewBox="0 0 24 24"><path d="M20 11.7a8 8 0 0 1-11.8 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M8.3 7.8c.5 3 2.2 4.8 5.5 6l1.5-1.4 2 .9c-.5 2-1.8 2.7-3.3 2.5-4.7-.7-7.3-3.6-7.8-7.5-.1-1.2.8-2 2.1-.5Z"/></svg>'
+    whatsapp:'<svg viewBox="0 0 24 24"><path d="M20 11.7a8 8 0 0 1-11.8 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M8.3 7.8c.5 3 2.2 4.8 5.5 6l1.5-1.4 2 .9c-.5 2-1.8 2.7-3.3 2.5-4.7-.7-7.3-3.6-7.8-7.5-.1-1.2.8-2 2.1-.5Z"/></svg>',
+    digital:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 3.5 5.2 3.5 8S14.5 17.4 12 20c-2.5-2.6-3.5-5.2-3.5-8S9.5 6.6 12 4Z"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M7 3h3l1.2 4-2 1.6a15 15 0 0 0 6.2 6.2l1.6-2 4 1.2v3c0 2-1.5 4-4 4C9.3 20.3 3.7 14.7 3 7c0-2.5 2-4 4-4Z"/></svg>',
+    email:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+    location:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12A7 7 0 0 0 5 9c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg>',
+    payment:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/></svg>',
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    bank:'<svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10v7m5-7v7m4-7v7m5-7v7M3 20h18"/></svg>',
+    account:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7"/></svg>',
+    alias:'<svg viewBox="0 0 24 24"><path d="M8 12h8M12 8l4 4-4 4"/><circle cx="12" cy="12" r="9"/></svg>',
+    cbu:'<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14M9 4 7 20m10-16-2 16"/></svg>',
+    legal:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></svg>'
   };
-  const icon=n=>`<span class="data-icon" aria-hidden="true">${brandIcons[n]||n}</span>`;
+  const icon=n=>`<span class="data-icon" data-icon="${n}" aria-hidden="true">${brandIcons[n]||n}</span>`;
   $('#content').innerHTML=`<form id="dataForm" class="data-settings">
-    <section class="settings-card social-settings"><div class="settings-heading"><div>${icon('◎')}<span><small>PRESENCIA DIGITAL</small><h3>Redes y contacto</h3></span></div><p>Canales públicos que aparecen en la tienda.</p></div><div class="settings-grid">
+    <section class="settings-card social-settings"><div class="settings-heading"><div>${icon('digital')}<span><small>PRESENCIA DIGITAL</small><h3>Redes y contacto</h3></span></div><p>Canales públicos que aparecen en la tienda.</p></div><div class="settings-grid">
       <label>${icon('instagram')}<span>Instagram<small>Perfil oficial de la banda</small></span><input name="instagram" value="${d.instagram||''}"></label>
       <label>${icon('youtube')}<span>YouTube<small>Canal de videos</small></span><input name="youtube" value="${d.youtube||''}"></label>
       <label>${icon('spotify')}<span>Spotify<small>Perfil del artista</small></span><input name="spotify" value="${d.spotify||''}"></label>
       <label>${icon('whatsapp')}<span>WhatsApp<small>Consultas y coordinación</small></span><input name="whatsapp" value="${d.whatsapp||''}"></label>
-      <label>${icon('☎')}<span>Teléfono<small>Número público</small></span><input name="phone" value="${d.phone||''}"></label>
-      <label>${icon('@')}<span>Correo<small>Contacto administrativo</small></span><input name="email" type="email" value="${d.email||''}"></label>
-      <label class="wide">${icon('⌖')}<span>Ciudad<small>Ubicación de la tienda</small></span><input name="city" value="${d.city||''}"></label>
+      <label>${icon('phone')}<span>Teléfono<small>Número público</small></span><input name="phone" value="${d.phone||''}"></label>
+      <label>${icon('email')}<span>Correo<small>Contacto administrativo</small></span><input name="email" type="email" value="${d.email||''}"></label>
+      <label class="wide">${icon('location')}<span>Ciudad<small>Ubicación de la tienda</small></span><input name="city" value="${d.city||''}"></label>
     </div></section>
-    <section class="settings-card bank-settings"><div class="settings-heading"><div>${icon('$')}<span><small>COBROS</small><h3>Transferencia bancaria</h3></span></div><p>Estos son los datos que verá el cliente al finalizar la compra.</p></div><div class="settings-grid">
-      <label>${icon('☺')}<span>Titular de la cuenta</span><input name="transferHolder" value="${d.transferHolder||'Juan Manuel Córdoba'}"></label>
-      <label>${icon('B')}<span>Banco</span><input name="transferBank" value="${d.transferBank||'Banco Macro'}"></label>
-      <label>${icon('▤')}<span>Tipo de cuenta</span><input name="transferAccountType" value="${d.transferAccountType||'Caja de ahorro'}"></label>
-      <label>${icon('A')}<span>Alias</span><input name="transferAlias" value="${d.transferAlias||'doblevida.merch'}"></label>
-      <label class="wide">${icon('#')}<span>CBU<small>El CUIL nunca se publica.</small></span><input name="transferCbu" inputmode="numeric" value="${d.transferCbu||'2850320040095531034408'}" maxlength="22"></label>
+    <section class="settings-card bank-settings"><div class="settings-heading"><div>${icon('payment')}<span><small>COBROS</small><h3>Transferencia bancaria</h3></span></div><p>Estos son los datos que verá el cliente al finalizar la compra.</p></div><div class="settings-grid">
+      <label>${icon('user')}<span>Titular de la cuenta</span><input name="transferHolder" value="${d.transferHolder||'Juan Manuel Córdoba'}"></label>
+      <label>${icon('bank')}<span>Banco</span><input name="transferBank" value="${d.transferBank||'Banco Macro'}"></label>
+      <label>${icon('account')}<span>Tipo de cuenta</span><input name="transferAccountType" value="${d.transferAccountType||'Caja de ahorro'}"></label>
+      <label>${icon('alias')}<span>Alias</span><input name="transferAlias" value="${d.transferAlias||'doblevida.merch'}"></label>
+      <label class="wide">${icon('cbu')}<span>CBU<small>El CUIL nunca se publica.</small></span><input name="transferCbu" inputmode="numeric" value="${d.transferCbu||'2850320040095531034408'}" maxlength="22"></label>
     </div></section>
-    <section class="settings-card legal-settings"><div class="settings-heading"><div>${icon('§')}<span><small>INFORMACIÓN</small><h3>Texto legal</h3></span></div></div><textarea name="legal" rows="4" placeholder="Información legal y condiciones de la tienda">${d.legal||''}</textarea></section>
+    <section class="settings-card legal-settings"><div class="settings-heading"><div>${icon('legal')}<span><small>INFORMACIÓN</small><h3>Texto legal</h3></span></div></div><textarea name="legal" rows="4" placeholder="Información legal y condiciones de la tienda">${d.legal||''}</textarea></section>
     <div class="data-save"><span>Revisá los datos antes de publicarlos.</span><button class="primary">GUARDAR CAMBIOS</button></div>
   </form>`;
   $('#dataForm').onsubmit=async e=>{e.preventDefault();const client=getClient();const value=Object.fromEntries(new FormData(e.target));const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){alert(error.message);return;}await loadAll();toast('Datos guardados');};
