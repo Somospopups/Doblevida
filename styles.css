@@ -80,3 +80,9 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .zoom-hint::before{content:"";width:13px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Cpath d='M15 15l6 6M10 7.5v5M7.5 10h5'/%3E%3C/svg%3E") center/contain no-repeat}
 .modal-product-preview.zooming .zoom-hint{opacity:0}
 @media(max-width:850px){.modal-product-preview{padding:24px 10px 30px!important}.zoom-lens{width:150px;height:150px}.zoom-hint{bottom:7px;font-size:8px}}
+
+/* v020: información de producto centrada y con ritmo vertical equilibrado. */
+.card-info{text-align:center;padding-top:14px}
+.card-title{display:flex;align-items:center;justify-content:center;min-height:30px;line-height:1.25;text-align:center}
+.card-info .price{margin:7px 0 14px;text-align:center;line-height:1.2}
+.card-info .buy-button{margin-top:0}
