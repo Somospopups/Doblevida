@@ -738,3 +738,14 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .header #nav .mobile-menu-popups .popups-seal{width:184px!important;height:56px!important;min-height:56px!important}
   .header #nav .mobile-menu-popups .mobile-popups-art{width:184px!important;height:56px!important;image-rendering:auto!important;object-fit:contain!important}
 }
+
+/* v100: contenido POPUPS centrado y copyright recuperado en celular. */
+@media(max-width:850px){
+  footer.always-music-footer{height:154px!important;min-height:154px!important}
+  .always-music-lines{inset:4px 0 50px!important;bottom:50px!important}
+  .always-music-logo{top:52px!important}
+  .always-music-footer::after{bottom:50px!important}
+  .final-footer-bar{display:flex!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:50px!important;padding:0 18px!important;align-items:center!important;justify-content:center!important;border-top:1px solid #e8e8e8!important;background:#fff!important}
+  .final-footer-bar>span:first-child{display:block!important;width:auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:7px!important;letter-spacing:.7px!important;text-align:center!important;color:#666!important}
+  .final-footer-bar>nav,.final-footer-bar>.popups-seal-wrap{display:none!important}
+}
