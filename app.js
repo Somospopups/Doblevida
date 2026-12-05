@@ -397,7 +397,7 @@ function moveZoom(e){
   const isTouch=e.pointerType!=='mouse';
   zoomLens.classList.toggle('touch-lens',isTouch);
   if(isTouch){
-    // En celular la lupa queda anclada al borde derecho, sin depender del dedo.
+    // En celular la lupa queda anclada al borde izquierdo, sin depender del dedo.
     zoomLens.style.transform='none';
   }else{
     const lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
