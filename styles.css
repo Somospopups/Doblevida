@@ -472,3 +472,307 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .pay-button{display:inline-block;background:#111;color:#fff;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1px;padding:14px 28px}
 .pay-button:hover{background:#333}
 @media(max-width:480px){.checkout-inner{padding:22px 16px 24px}.pay-card{padding:28px 18px}}
+
+/* v064: checkout rediseñado, cierre dentro del panel */
+.checkout-modal{position:fixed;inset:0;z-index:60;display:flex!important;align-items:flex-start;justify-content:center;padding:clamp(12px,4vh,40px) 16px;overflow-y:auto;overflow-x:hidden;background:transparent;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s;overscroll-behavior:contain}
+.checkout-modal.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease}
+.checkout-inner{margin:auto;width:min(520px,100%);background:#fff;border-radius:20px;padding:26px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.08);transform:translateY(18px) scale(.985);transition:transform .32s cubic-bezier(.2,.8,.2,1);position:relative}
+.checkout-modal.open .checkout-inner{transform:none}
+.checkout-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid #eee}
+.checkout-eyebrow{font-size:10px;font-weight:800;letter-spacing:2.4px;margin:2px 0 6px;color:#8a8a8a}
+.checkout-inner h2{font-size:30px;line-height:1;letter-spacing:-1.2px;margin:0;text-transform:uppercase}
+.checkout-close{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #e3e3e3;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s,transform .25s}
+.checkout-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.checkout-close:hover{background:#111;color:#fff;border-color:#111;transform:rotate(90deg)}
+.checkout-close:focus-visible{outline:2px solid #111;outline-offset:3px}
+#checkoutForm{display:flex;flex-direction:column;gap:16px}
+.checkout-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.checkout-fields .field-full{grid-column:1/-1}
+#checkoutForm label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;letter-spacing:.4px;color:#222;min-width:0}
+#checkoutForm label em{font-style:normal;font-weight:500;color:#999}
+#checkoutForm input:not([type=radio]),#checkoutForm textarea{width:100%;min-width:0;border:1.5px solid #ececec;background:#f7f7f5;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:400;letter-spacing:0;color:#111;outline:0;transition:border-color .2s,background .2s,box-shadow .2s;font-family:inherit}
+#checkoutForm textarea{resize:vertical;min-height:70px}
+#checkoutForm input::placeholder,#checkoutForm textarea::placeholder{color:#aaa}
+#checkoutForm input:not([type=radio]):hover,#checkoutForm textarea:hover{border-color:#d8d8d8}
+#checkoutForm input:not([type=radio]):focus,#checkoutForm textarea:focus{outline:0;border-color:#111;background:#fff;box-shadow:0 0 0 4px rgba(17,17,17,.07)}
+#checkoutForm input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f7f7f5 inset;-webkit-text-fill-color:#111;caret-color:#111}
+#checkoutForm input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px #fff inset,0 0 0 4px rgba(17,17,17,.07)}
+.shipping-fieldset{border:0;padding:0;margin:0;min-width:0}
+.shipping-fieldset legend{font-size:11px;font-weight:800;letter-spacing:.4px;padding:0;margin-bottom:8px;color:#222}
+.shipping-options{display:flex;flex-direction:column;gap:8px}
+#checkoutForm label.shipping-option{flex-direction:row;align-items:center;gap:12px;border:1.5px solid #ececec;border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff;letter-spacing:0;transition:border-color .2s,background .2s,box-shadow .2s}
+#checkoutForm label.shipping-option:hover{border-color:#cfcfcf}
+.shipping-option input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ship-radio{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1.5px solid #bbb;display:grid;place-items:center;transition:border-color .2s}
+.ship-radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#111;transform:scale(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.shipping-option input:checked+.ship-radio{border-color:#111}
+.shipping-option input:checked+.ship-radio::after{transform:scale(1)}
+.shipping-option input:focus-visible+.ship-radio{outline:2px solid #111;outline-offset:3px}
+#checkoutForm label.shipping-option:has(input:checked){border-color:#111;background:#fafaf8;box-shadow:0 0 0 3px rgba(17,17,17,.05)}
+.ship-label{display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;min-width:0}
+.ship-label small{font-size:11px;font-weight:400;color:#888}
+.shipping-option .ship-price{margin-left:auto;font-size:12px;font-weight:800;white-space:nowrap}
+.shipping-option .ship-price.free{background:#111;color:#fff;border-radius:999px;padding:5px 10px;font-size:10px;letter-spacing:1px}
+.checkout-summary{border:0;margin:0;background:#f7f7f5;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#555}
+.checkout-summary>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.checkout-summary b{color:#111}
+.checkout-summary .checkout-total{border-top:1px dashed #d6d6d6;margin-top:4px;padding-top:12px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#111}
+.checkout-summary .checkout-total b{font-size:22px;letter-spacing:-.5px}
+.checkout-error{background:#fff4f4;border:1px solid #f0c4c4;color:#9b1c1c;border-radius:12px;padding:11px 14px;font-size:12px;margin:0}
+.checkout-pay{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:14px;background:#111;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.2px;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s}
+.checkout-pay svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.checkout-pay:hover{background:#2a2a2a;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.checkout-pay:active{transform:scale(.99)}
+.checkout-pay:disabled{background:#8d8d8d;box-shadow:none;cursor:wait}
+.checkout-note{font-size:11px;color:#8a8a8a;text-align:center;margin:-4px 0 0;line-height:1.5}
+@media(max-width:560px){
+  .checkout-modal{padding:12px 0 0}
+  .checkout-inner{margin:auto 0 0;width:100%;border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(40px)}
+  .checkout-inner h2{font-size:26px}
+  .checkout-fields{grid-template-columns:minmax(0,1fr)}
+  #checkoutForm label.shipping-option{padding:13px 14px}
+}
+@media(prefers-reduced-motion:reduce){.checkout-modal,.checkout-inner,.checkout-close,.ship-radio::after{transition:none!important}}
+
+/* v065: encabezado sin palabras de navegación. */
+.header #nav,.header .menu-button{display:none!important}
+
+/* v068: transferencia principal y Mercado Pago secundario. */
+.checkout-transfer{display:block;width:100%;min-height:52px;margin-top:14px;border:1px solid #111;border-radius:5px;background:#111;color:#fff;font-size:11px;font-weight:900;letter-spacing:.45px;cursor:pointer;transition:transform .18s,background .18s}
+.checkout-transfer:hover{background:#2b2b2b}.checkout-transfer:active{transform:scale(.985)}
+.checkout-pay-secondary{margin-top:10px!important;background:#fff!important;color:#111!important;border:1px solid #111!important;box-shadow:none!important}
+.checkout-pay-secondary svg{fill:none!important;stroke:#111!important}.checkout-pay-secondary:hover{background:#f2f2f0!important}
+.transfer-details{margin-top:10px;padding:16px;border:1px solid #111;border-radius:6px;background:#f7f7f5;animation:transferOpen .28s ease-out}
+.transfer-details>span{font-size:8px;font-weight:900;letter-spacing:1px;color:#666}.transfer-details>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px}.transfer-details strong{font-size:20px;letter-spacing:.3px;word-break:break-all}.transfer-details button{flex:0 0 auto;border:1px solid #111;background:#fff;padding:8px 11px;font-size:8px;font-weight:900;cursor:pointer}.transfer-details p{margin:11px 0 0;color:#666;font-size:10px;line-height:1.45}
+@keyframes transferOpen{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+
+/* v069: datos bancarios completos y verificables. */
+.transfer-account{margin:12px 0 4px;padding:0}.transfer-account>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid #ddd}.transfer-account dt{font-size:9px;font-weight:900;color:#666}.transfer-account dd{margin:0;font-size:11px;font-weight:700;text-align:right}.transfer-copy-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-top:10px!important;padding:11px 12px!important;border:1px solid #ccc;background:#fff}.transfer-copy-row>span{display:grid;gap:3px;min-width:0}.transfer-copy-row small{font-size:7px;font-weight:900;letter-spacing:1px;color:#777}.transfer-copy-row strong{font-size:15px!important;word-break:break-all}.transfer-copy-row button{margin:0!important}.transfer-details p b{color:#111}
+@media(max-width:480px){.transfer-account>div{grid-template-columns:72px minmax(0,1fr)}.transfer-copy-row strong{font-size:12px!important}.transfer-copy-row{padding:10px 9px!important}}
+
+/* v070: confirmación animada al copiar datos bancarios. */
+.transfer-copy-row{position:relative;overflow:hidden;transition:border-color .22s,background .22s,transform .22s}
+.transfer-copy-row::after{content:'COPIADO';position:absolute;inset:0;display:grid;place-items:center;background:#111;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.5px;opacity:0;visibility:hidden;transform:translateY(100%);pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.transfer-copy-row.copy-success{border-color:#111;animation:copyRowPulse .46s ease-out}
+.transfer-copy-row.copy-success::after{opacity:.08;visibility:visible;transform:none;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.transfer-copy-row .copy-bank-data.copied{background:#111!important;color:#fff!important;min-width:86px;animation:copyButtonConfirm .52s cubic-bezier(.2,.9,.2,1)}
+@keyframes copyButtonConfirm{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes copyRowPulse{0%{transform:scale(1)}45%{transform:scale(1.012);background:#ededeb}100%{transform:scale(1)}}
+
+/* v071: garantía de visibilidad del catálogo en celulares. */
+@media(max-width:850px){
+  .reveal-ready .grid .card,.grid .card,.grid .card.is-visible{opacity:1!important;visibility:visible!important;transform:none!important}
+  .grid .product-image{display:block!important;visibility:visible!important;opacity:1!important;min-height:55vw!important;background:#fff!important;overflow:visible!important}
+  .grid .product-image img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;object-fit:contain!important;transform:scale(.94)!important}
+  .grid .card.sold-out .product-image img{opacity:.75!important}
+}
+@media(max-width:480px){.grid .product-image{min-height:65vw!important}}
+
+/* v072: wordmark horizontal en encabezado, monograma reservado para el pie. */
+.header .brand-wordmark{width:210px!important;height:58px!important;display:flex;align-items:center}
+.header .brand-wordmark img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center}
+@media(max-width:850px){.header .brand-wordmark{width:176px!important;height:50px!important}.header .brand-wordmark img{object-position:center!important}}
+@media(max-width:390px){.header .brand-wordmark{width:150px!important}}
+
+/* v075: wordmark construido en HTML, perfectamente horizontal y sin recortes. */
+.header .brand-built{width:auto!important;height:60px!important;display:inline-flex!important;align-items:center!important;gap:11px!important;text-decoration:none!important;overflow:visible!important}
+.header .brand-built img{display:block!important;width:56px!important;height:56px!important;object-fit:contain!important;flex:0 0 56px!important;transform:none!important;clip-path:none!important}
+.header .brand-built strong{display:block;color:#111;font-family:Impact,'Arial Black',Arial,sans-serif;font-size:29px;font-weight:900;line-height:1;letter-spacing:-.4px;white-space:nowrap;transform:none!important}
+@media(max-width:850px){.header .brand-built{width:auto!important;height:54px!important;gap:8px!important}.header .brand-built img{width:46px!important;height:46px!important;flex-basis:46px!important}.header .brand-built strong{font-size:23px!important;letter-spacing:-.2px}}
+@media(max-width:390px){.header .brand-built img{width:42px!important;height:42px!important;flex-basis:42px!important}.header .brand-built strong{font-size:20px!important}}
+
+/* v076: arte Stereo como logo superior, sin firma bajo el emblema DV. */
+.header .brand-stereo{width:112px!important;height:70px!important;display:flex!important;align-items:center!important;overflow:visible!important}
+.header .brand-stereo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
+@media(max-width:850px){.header .brand-stereo{width:92px!important;height:60px!important}.header .brand-stereo img{object-position:center!important}}
+
+/* v077: arte Stereo definitivo con aire perimetral. */
+.header .brand-stereo-v2{width:122px!important;height:70px!important;padding:3px 0!important;overflow:visible!important}
+.header .brand-stereo-v2 img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
+@media(max-width:850px){.header .brand-stereo-v2{width:104px!important;height:60px!important;padding:3px 0!important}.header .brand-stereo-v2 img{object-position:center!important}}
+
+/* v078: animación de entrada hacia el logo permanente. */
+.intro-loader{position:fixed;z-index:200;inset:0;background:#fff;overflow:hidden;opacity:1;visibility:visible;transition:opacity .32s ease,visibility 0s .32s;pointer-events:none}
+.intro-loader img{position:fixed;display:block;object-fit:contain;will-change:left,top,width,height,transform,opacity}
+.intro-loader.leaving{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.intro-loader{display:none!important}}
+
+/* v079: animación original de llenado; final por desvanecimiento, sin deslizar. */
+.intro-loader.intro-loader-original{position:fixed;z-index:200;inset:0;display:grid;place-items:center;background:#fff;overflow:hidden;opacity:1;visibility:visible;transition:opacity .58s ease,visibility 0s .58s;pointer-events:none}
+.intro-loader-original .intro-mark{position:relative;width:min(38vw,230px);aspect-ratio:1;opacity:1;transform:scale(1);animation:introMarkAppear .4s ease-out both}
+.intro-loader-original .intro-mark>img,.intro-loader-original .intro-fill img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.intro-loader-original .intro-outline{opacity:.13;filter:grayscale(1)}
+.intro-loader-original .intro-fill{position:absolute;inset:0;overflow:hidden;clip-path:inset(100% 0 0 0);animation:introLogoFill 1.35s cubic-bezier(.65,0,.2,1) .28s forwards}
+.intro-loader-original.intro-fade{opacity:0;visibility:hidden}
+.intro-loader-original.intro-fade .intro-mark{opacity:0;transform:scale(.96);transition:opacity .48s ease,transform .58s ease}
+@keyframes introLogoFill{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes introMarkAppear{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@media(max-width:520px){.intro-loader-original .intro-mark{width:180px}}
+@media(prefers-reduced-motion:reduce){.intro-loader.intro-loader-original{display:none!important}}
+
+/* v080: carrito a la derecha y menú social exclusivo para celulares. */
+.header #nav>span,.header #nav .mobile-social-links{display:none}
+@media(max-width:850px){
+  .header{display:flex!important;justify-content:space-between!important}
+  .header .menu-button{display:block!important;position:relative!important;order:1!important;margin:0!important;width:40px;height:40px;padding:0;background:#fff!important;font-size:0!important}
+  .header .menu-button::before{content:'☰';font-size:22px;line-height:40px;color:#111}
+  .header>.brand-logo{order:2!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+  .header>.actions{order:3!important;margin-left:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;position:relative!important;right:0!important}
+  .header .cart-button{display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;text-align:right!important}
+  .header #nav{display:flex!important;position:fixed!important;z-index:56!important;top:0!important;left:0!important;right:auto!important;bottom:0!important;width:min(330px,86vw)!important;height:100dvh!important;padding:94px 28px 30px!important;background:#fff!important;flex-direction:column!important;gap:18px!important;transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s!important}
+  .header #nav.open{transform:none!important;visibility:visible!important;pointer-events:auto!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
+  .header #nav>span{display:block!important;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#777}
+  .header #nav .mobile-social-links{display:flex!important;flex-direction:row!important;gap:12px!important}
+  .header #nav .mobile-social-links a{display:grid!important;place-items:center!important;width:44px;height:44px;padding:0!important;border:1px solid #111!important;border-radius:50%!important}
+  .header #nav .mobile-social-links svg{width:19px;height:19px;fill:none;stroke:#111;stroke-width:1.7}
+  .header #nav .mobile-social-links a[aria-label="YouTube"] svg,.header #nav .mobile-social-links a[aria-label="Spotify"] svg{fill:#111;stroke:none}
+  .header #nav .mobile-social-links .play{fill:#fff}.header #nav .mobile-social-links .waves{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round}.header #nav .mobile-social-links .dot{fill:#111;stroke:none}
+  .header:has(#nav.open) .menu-button{position:fixed!important;z-index:57!important;top:13px!important;left:18px!important;right:auto!important}
+  .header:has(#nav.open) .menu-button::before{content:'×';font-family:Arial,sans-serif;font-size:30px;font-weight:300}
+}
+
+/* v081: menú móvil corregido, una red por renglón con nombre. */
+@media(max-width:850px){
+  .header .menu-button::after{content:none!important;display:none!important}
+  .header .menu-button::before{content:'☰'!important;position:static!important;display:block!important;width:auto!important;height:auto!important;background:none!important;transform:none!important;font-family:Arial,sans-serif!important;font-size:22px!important;font-weight:400!important;line-height:40px!important;color:#111!important}
+  .header:has(#nav.open) .menu-button::before{content:'×'!important;font-size:30px!important;font-weight:300!important;line-height:38px!important}
+  .header #nav .mobile-social-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;gap:9px!important}
+  .header #nav .mobile-social-links a{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:52px!important;padding:0 14px!important;border:1px solid #ddd!important;border-radius:0!important;gap:14px!important;color:#111!important;text-decoration:none!important;font-size:11px!important;font-weight:900!important;letter-spacing:.6px!important}
+  .header #nav .mobile-social-links a::after{content:attr(aria-label);display:block!important}
+  .header #nav .mobile-social-links a:hover{border-color:#111!important;background:#f5f5f3!important}
+  .header #nav .mobile-social-links svg{flex:0 0 20px!important;width:20px!important;height:20px!important}
+}
+
+/* v082: sello clásico POPUPS adaptado al universo Doblevida. */
+.popups-seal-wrap{display:flex;justify-content:center;padding:48px 20px 58px;background:#fff;overflow:hidden}
+.popups-seal{display:inline-flex;align-items:center;gap:13px;max-width:100%;padding:10px 17px 10px 12px;color:#fff;background:#0b0b0b;border:2px solid #fff;border-radius:999px;box-shadow:0 0 0 1px #0b0b0b,0 8px 20px rgba(0,0,0,.12);text-decoration:none;transform:rotate(-2deg);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease;will-change:transform}
+.popups-seal:hover,.popups-seal:focus-visible{transform:rotate(0) scale(1.035);box-shadow:0 0 0 1px #0b0b0b,0 12px 26px rgba(0,0,0,.18)}
+.popups-seal:focus-visible{outline:3px solid #c5f711;outline-offset:5px}
+.popups-seal__mark{display:block;flex:0 0 45px;width:45px;height:43px}
+.popups-seal__mark .pp-ink{display:none}.popups-seal__mark .pp-wht{fill:#fff}.popups-seal__mark .pp-dot{fill:#c5f711}
+.popups-seal__copy{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;white-space:nowrap}
+.popups-seal__copy strong{font-size:11px;line-height:1.1;letter-spacing:.2px;font-weight:800;text-transform:none}
+.popups-seal__copy>span{font-size:7px;line-height:1;letter-spacing:1px;font-weight:600;color:#d9d9d9}
+.popups-seal__copy b{color:#c5f711;font-weight:900}.popups-seal__copy i{font-style:normal;color:#fff;font-size:10px;margin-left:2px}
+@media(max-width:520px){.popups-seal-wrap{padding:38px 16px 48px}.popups-seal{gap:10px;padding:9px 14px 9px 10px}.popups-seal__mark{flex-basis:39px;width:39px;height:38px}.popups-seal__copy strong{font-size:10px}.popups-seal__copy>span{font-size:6.5px;letter-spacing:.75px}}
+@media(prefers-reduced-motion:reduce){.popups-seal{transition:none}.popups-seal:hover,.popups-seal:focus-visible{transform:rotate(-2deg)}}
+
+/* v083: sello POPUPS compacto y discreto. */
+.popups-seal-wrap{padding:24px 16px 30px!important}
+.popups-seal{gap:7px!important;padding:6px 10px 6px 7px!important;border-width:1px!important;box-shadow:0 0 0 1px #0b0b0b,0 4px 10px rgba(0,0,0,.1)!important;transform:rotate(-1.5deg)!important}
+.popups-seal:hover,.popups-seal:focus-visible{transform:rotate(0) scale(1.025)!important}
+.popups-seal__mark{flex-basis:27px!important;width:27px!important;height:26px!important}
+.popups-seal__copy{display:block!important;color:#ddd!important;font-size:6.5px!important;line-height:1!important;letter-spacing:.75px!important;font-weight:700!important;white-space:nowrap!important}
+.popups-seal__copy b{color:#c5f711!important;font-weight:900!important}.popups-seal__copy i{font-size:8px!important}
+@media(max-width:520px){.popups-seal-wrap{padding:20px 12px 26px!important}.popups-seal{gap:6px!important;padding:5px 9px 5px 6px!important}.popups-seal__mark{flex-basis:24px!important;width:24px!important;height:23px!important}.popups-seal__copy{font-size:6px!important;letter-spacing:.65px!important}}
+
+/* v085: pie desktop en una sola fila: legal, redes y crédito POPUPS. */
+.final-footer-bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:24px!important}
+.final-footer-bar>span:first-child{justify-self:start!important}.final-footer-bar>nav{justify-self:center!important}.final-footer-bar>.popups-seal-wrap{justify-self:end!important}
+.final-footer-bar .popups-seal-wrap{display:block!important;padding:0!important;background:transparent!important;overflow:visible!important}
+.final-footer-bar .popups-seal{gap:7px!important;padding:6px 10px 6px 7px!important}
+.final-footer-bar .popups-seal__copy{display:flex!important;flex-direction:column!important;gap:3px!important;color:#fff!important;line-height:1!important;letter-spacing:0!important;text-transform:none!important}
+.final-footer-bar .popups-seal__copy strong{font-size:8px!important;line-height:1!important;letter-spacing:.15px!important;color:#fff!important;font-weight:800!important;white-space:nowrap!important}
+.final-footer-bar .popups-seal__copy>span{font-size:5.5px!important;line-height:1!important;letter-spacing:.65px!important;color:#cfcfcf!important;white-space:nowrap!important}
+@media(max-width:850px){
+  footer.always-music-footer{height:236px!important;min-height:236px!important}
+  .always-music-lines{bottom:136px!important}.always-music-footer::after{bottom:136px!important}
+  .final-footer-bar{height:136px!important;padding:14px 18px 18px!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:10px 14px!important}
+  .final-footer-bar>span:first-child{font-size:7px!important;white-space:nowrap!important}.final-footer-bar>nav{justify-self:end!important}
+  .final-footer-bar>.popups-seal-wrap{grid-column:1/-1!important;justify-self:center!important}
+}
+
+/* v087: lupa táctil anclada de forma inequívoca a la izquierda. */
+@media(max-width:850px),(hover:none){
+  .zoom-lens.touch-lens{left:12px!important;right:auto!important;top:14px!important;transform:none!important}
+}
+
+/* v095: cierre móvil dentro del menú; escritorio permanece sin cambios. */
+.mobile-menu-bottom{display:none}
+@media(max-width:850px){
+  .header #nav{overflow-y:auto!important}
+  .header #nav .mobile-menu-bottom{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;margin-top:auto!important;padding-top:22px!important;gap:16px!important;border-top:1px solid #e5e5e5!important}
+  .header #nav .mobile-admin-link{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:46px!important;padding:0 14px!important;gap:13px!important;border:1px solid #ddd!important;color:#111!important;text-decoration:none!important;font-size:9px!important;font-weight:900!important;letter-spacing:.7px!important}
+  .header #nav .mobile-admin-link svg{flex:0 0 18px!important;width:18px!important;height:18px!important;fill:none!important;stroke:#111!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  .header #nav .mobile-menu-popups{display:flex!important;justify-content:center!important;width:100%!important;padding:0 0 4px!important;background:transparent!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal{transform:rotate(-1.5deg) scale(.92)!important}
+  /* En celular el pie legal desaparece: sus accesos ya viven en el menú. */
+  footer.always-music-footer{height:104px!important;min-height:104px!important}
+  .always-music-lines{inset:4px 0!important;bottom:4px!important}
+  .always-music-logo{top:52px!important}
+  .always-music-footer::after{bottom:0!important}
+  .final-footer-bar{display:none!important}
+}
+
+/* v096: cierre del menú móvil compacto, visible y sin recortes. */
+@media(max-width:850px){
+  .header #nav{padding:86px 22px max(18px,env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overscroll-behavior:contain!important}
+  .header #nav .mobile-menu-bottom{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin-top:auto!important;padding:14px 0 max(8px,env(safe-area-inset-bottom))!important;gap:11px!important;background:#fff!important;box-shadow:0 -10px 20px rgba(255,255,255,.96)!important}
+  .header #nav .mobile-admin-link{height:44px!important;flex:0 0 44px!important;padding:0 13px!important;border-color:#d8d8d8!important;background:#fff!important}
+  .header #nav .mobile-menu-popups{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal{max-width:100%!important;margin:0 auto!important;transform:none!important;box-shadow:0 0 0 1px #0b0b0b,0 5px 12px rgba(0,0,0,.12)!important}
+  .header #nav .mobile-menu-popups .popups-seal:hover,.header #nav .mobile-menu-popups .popups-seal:focus-visible{transform:none!important}
+}
+
+/* v097: píldora POPUPS limpia y acceso administrativo oculto por pulsación. */
+@media(max-width:850px){
+  .header #nav .mobile-admin-link{display:none!important}
+  .header #nav .mobile-menu-bottom{position:absolute!important;left:22px!important;right:22px!important;bottom:max(26px,env(safe-area-inset-bottom))!important;width:auto!important;margin:0!important;padding:0!important;gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups{width:100%!important;height:44px!important;min-height:44px!important;flex-basis:44px!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal{width:auto!important;max-width:176px!important;min-height:36px!important;margin:0 auto!important;transform:none!important;-webkit-touch-callout:none!important;user-select:none!important;transition:transform .18s ease,box-shadow .18s ease!important}
+  .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:0 0 0 2px #c5f711,0 4px 10px rgba(0,0,0,.14)!important}
+}
+
+/* v098: arte exacto de la píldora POPUPS en el menú móvil. */
+.mobile-popups-art{display:none}
+@media(max-width:850px){
+  .header #nav .mobile-menu-popups{height:58px!important;min-height:58px!important;flex-basis:58px!important}
+  .header #nav .mobile-menu-popups .popups-seal{display:block!important;width:181px!important;max-width:100%!important;height:54px!important;min-height:54px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal>.popups-seal__mark,.header #nav .mobile-menu-popups .popups-seal>.popups-seal__copy{display:none!important}
+  .header #nav .mobile-menu-popups .mobile-popups-art{display:block!important;width:181px!important;max-width:100%!important;height:54px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
+  .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #c5f711)!important}
+}
+
+/* v099: píldora POPUPS vectorial, nítida en pantallas de alta densidad. */
+@media(max-width:850px){
+  .header #nav .mobile-menu-popups .popups-seal{width:184px!important;height:56px!important;min-height:56px!important}
+  .header #nav .mobile-menu-popups .mobile-popups-art{width:184px!important;height:56px!important;image-rendering:auto!important;object-fit:contain!important}
+}
+
+/* v100: contenido POPUPS centrado y copyright recuperado en celular. */
+@media(max-width:850px){
+  footer.always-music-footer{height:154px!important;min-height:154px!important}
+  .always-music-lines{inset:4px 0 50px!important;bottom:50px!important}
+  .always-music-logo{top:52px!important}
+  .always-music-footer::after{bottom:50px!important}
+  .final-footer-bar{display:flex!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:50px!important;padding:0 18px!important;align-items:center!important;justify-content:center!important;border-top:1px solid #e8e8e8!important;background:#fff!important}
+  .final-footer-bar>span:first-child{display:block!important;width:auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:7px!important;letter-spacing:.7px!important;text-align:center!important;color:#666!important}
+  .final-footer-bar>nav,.final-footer-bar>.popups-seal-wrap{display:none!important}
+}
+
+/* v101: redes editoriales sin flechas y nueva frase POPUPS. */
+@media(max-width:850px){
+  .header #nav .mobile-social-links{gap:0!important;border-top:1px solid #e4e4e4!important}
+  .header #nav .mobile-social-links a{position:relative!important;height:62px!important;padding:0 4px!important;border:0!important;border-bottom:1px solid #e4e4e4!important;background:#fff!important;border-radius:0!important;gap:18px!important;font-size:10px!important;letter-spacing:.45px!important;transition:padding-left .2s ease,color .2s ease,background .2s ease!important}
+  .header #nav .mobile-social-links a:hover,.header #nav .mobile-social-links a:focus-visible{padding-left:10px!important;border-color:#e4e4e4!important;background:#fafafa!important}
+  .header #nav .mobile-social-links a::after{content:attr(aria-label)!important;display:block!important;text-transform:uppercase!important;font-weight:900!important}
+  .header #nav .mobile-social-links svg{flex:0 0 18px!important;width:18px!important;height:18px!important}
+}
+
+/* v104: firma secundaria POPUPS más legible. */
+@media(min-width:851px){.final-footer-bar .popups-seal__copy>span{font-size:6.5px!important;letter-spacing:.55px!important}}
+
+/* v105: ritmo vertical equilibrado entre catálogo y footer musical móvil. */
+@media(max-width:850px){.collection{padding-bottom:22px!important}}
+
+/* v106: confirmación de copiado visible y compatible con navegadores móviles. */
+.transfer-copy-row .copy-bank-data{position:relative;overflow:hidden;min-width:76px;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.transfer-copy-row.copy-success{border-color:#111!important;box-shadow:0 0 0 2px rgba(17,17,17,.09);animation:copyRowSuccess .58s cubic-bezier(.2,.8,.2,1)}
+.transfer-copy-row.copy-success::after{opacity:.11!important}
+.transfer-copy-row .copy-bank-data.copied{background:#111!important;color:#fff!important;border-color:#111!important;animation:copyButtonSuccess .62s cubic-bezier(.2,.9,.2,1)!important;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+@keyframes copyButtonSuccess{0%{transform:scale(1)}28%{transform:scale(.86)}58%{transform:scale(1.09)}78%{transform:scale(.98)}100%{transform:scale(1)}}
+@keyframes copyRowSuccess{0%{transform:scale(1)}45%{transform:scale(1.015);background:#ededeb}100%{transform:scale(1);background:#fff}}
+@media(prefers-reduced-motion:reduce){.transfer-copy-row.copy-success,.transfer-copy-row .copy-bank-data.copied{animation:none!important}}
+
+/* v107: una sola confirmación de copiado, exclusivamente en el botón. */
+.transfer-copy-row::after,.transfer-copy-row.copy-success::after{content:none!important;display:none!important}

@@ -13,6 +13,7 @@ const FALLBACK_PRODUCTS = [
 let products = FALLBACK_PRODUCTS.slice();
 let stockMap = {}; // product_id -> {size: available}
 let storeShipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
+let storeData = {transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
 let usingSupabase = false;
 
 // Estado del carrito (siempre derivado del catálogo vivo)
@@ -73,6 +74,10 @@ async function loadCatalog(){
       .select('key,value');
     const ship = (settings||[]).find(s => s.key === 'shipping');
     if(ship && ship.value) storeShipping = {...storeShipping, ...ship.value};
+    const publicData=(settings||[]).find(s=>s.key==='store_data');
+    if(publicData&&publicData.value) storeData={...storeData,...publicData.value};
+    const bankFields={transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferVerifyHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
+    Object.entries(bankFields).forEach(([id,fallback])=>{const el=$('#'+id);if(!el)return;const key=id==='transferVerifyHolder'?'transferHolder':id;el.textContent=storeData[key]||fallback;});
 
     usingSupabase = true;
     renderProducts();
@@ -103,7 +108,7 @@ function availableFor(p, size){
 }
 
 function renderProducts(list=products){
-  grid.innerHTML=list.map(p=>`<article class="card ${p.name.includes('blanca') ? 'white-shirt' : ''} ${canBuy(p)?'':'sold-out'}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
+  grid.innerHTML=list.map(p=>`<article class="card is-visible ${p.name.includes('blanca') ? 'white-shirt' : ''} ${canBuy(p)?'':'sold-out'}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
     <span class="sale-badge ${p.sale_mode}">${saleLabel(p)}</span>
     <button class="product-image" type="button" data-action="details" aria-label="Ver ${p.name}"><img src="${p.img}" alt="${p.name}"></button>
     <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><button class="buy-button" type="button" data-action="buy" ${canBuy(p)?'':'disabled'}>${canBuy(p)?'COMPRAR':'AGOTADO'}</button></div>
@@ -187,8 +192,23 @@ grid.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
 $('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeLayers); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
-$('#modalAdd').addEventListener('click',e=>{if(selectedProduct){add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');buttonConfirm(e.currentTarget);}});
-$('#modalBuy').addEventListener('click',e=>{if(selectedProduct){buttonConfirm(e.currentTarget,'LISTO ✓');add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');setTimeout(()=>{modal.classList.remove('open');openCart();},280);}});
+$('#modalAdd').addEventListener('click',e=>{
+  if(!selectedProduct)return;
+  add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');
+  buttonConfirm(e.currentTarget);
+  setTimeout(()=>{modal.classList.remove('open');openCart();},280);
+});
+$('#modalBuy').addEventListener('click',e=>{
+  if(!selectedProduct)return;
+  const directCheckout=selectedProduct.sale_mode==='preorder';
+  buttonConfirm(e.currentTarget,'LISTO ✓');
+  add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');
+  setTimeout(()=>{
+    modal.classList.remove('open');
+    if(directCheckout) openCheckout();
+    else openCart();
+  },280);
+});
 $('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart,row=b.closest('.cart-row');const toggle=picker=>{document.querySelectorAll('.cart-size-picker.open').forEach(x=>{if(x!==picker)x.classList.remove('open')});picker.classList.toggle('open');};const refresh=()=>{persist();const next=document.querySelector(`.cart-row [data-id="${id}"]`)?.closest('.cart-row');if(next){next.classList.add('item-updated');setTimeout(()=>next.classList.remove('item-updated'),380);}};if(act==='plus'){toggle(row.querySelector('.add-picker'));return;}if(act==='size-add'){const size=b.dataset.size;const p=products.find(x=>x.id==id);if(p&&p.sale_mode==='stock'){const next=(cart[id]||0)+1;if(next>availableFor(p,size)){const toast=$('#toast');toast.textContent='Sin stock en talle '+size;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);return;}}cartSizes[id]=size;cart[id]=(cart[id]||0)+1;(cartVariants[id]||(cartVariants[id]=[])).push(size);refresh();return;}if(act==='minus'){if((cart[id]||0)>1){toggle(row.querySelector('.remove-picker'));return;}row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);return;}if(act==='size-remove'){row.classList.add('item-removing');setTimeout(()=>{const list=cartVariants[id]||[],index=list.indexOf(b.dataset.size);if(index>=0)list.splice(index,1);cart[id]=Math.max(0,(cart[id]||0)-1);if(!cart[id]){delete cart[id];delete cartSizes[id];delete cartVariants[id];}else{cartSizes[id]=list[list.length-1]||'S';}refresh();},250);return;}if(act==='remove'){row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);}});
 $('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));});
 $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.classList.contains('open');drawer.classList.remove('open');nav.classList.toggle('open',willOpen);overlay.classList.toggle('open',willOpen);document.body.style.overflow=willOpen?'hidden':'';});
@@ -219,7 +239,7 @@ function renderShippingOptions(){
   if(storeShipping.national) opts.push({v:'national',l:'Envío nacional',p:shippingCostFor('national')});
   if(!opts.length) opts.push({v:'pickup',l:'Retiro coordinado',p:0});
   if(!opts.find(o=>o.v===checkoutShippingMethod)) checkoutShippingMethod=opts[0].v;
-  wrap.innerHTML=opts.map(o=>`<label class="shipping-option"><input type="radio" name="shipping" value="${o.v}" ${o.v===checkoutShippingMethod?'checked':''}> <span>${o.l}</span><span class="ship-price">${o.p>0?money(o.p):'GRATIS'}</span></label>`).join('');
+  wrap.innerHTML=opts.map(o=>`<label class="shipping-option"><input type="radio" name="shipping" value="${o.v}" ${o.v===checkoutShippingMethod?'checked':''}><span class="ship-radio" aria-hidden="true"></span><span class="ship-label">${o.l}<small>${o.v==='pickup'?'Coordinamos día y lugar por WhatsApp':o.v==='local'?'Córdoba ciudad':'A todo el país'}</small></span><span class="ship-price${o.p>0?'':' free'}">${o.p>0?money(o.p):'GRATIS'}</span></label>`).join('');
   wrap.querySelectorAll('input[name=shipping]').forEach(r=>r.onchange=()=>{checkoutShippingMethod=r.value;updateCheckoutTotals();$('#addressWrap').classList.toggle('hidden',checkoutShippingMethod==='pickup');});
 }
 function updateCheckoutTotals(){
@@ -251,6 +271,44 @@ function openCheckout(){
 }
 $('#checkout').addEventListener('click',openCheckout);
 $('#checkoutClose').addEventListener('click',closeLayers);
+$('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLayers();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#checkoutModal').classList.contains('open'))closeLayers();});
+
+function validateCheckoutCustomer(){
+  const form=$('#checkoutForm'),err=$('#checkoutError');
+  err.classList.add('hidden');
+  const name=(form.name.value||'').trim(),email=(form.email.value||'').trim(),phone=(form.phone.value||'').trim();
+  if(!name||!email||!phone){err.textContent='Completá nombre, correo y teléfono.';err.classList.remove('hidden');return false;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Ingresá un correo válido.';err.classList.remove('hidden');return false;}
+  return true;
+}
+$('#checkoutTransfer').addEventListener('click',()=>{
+  if(!validateCheckoutCustomer())return;
+  const box=$('#transferDetails');
+  const values={transferAlias:storeData.transferAlias||'doblevida.merch',transferHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferVerifyHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferBank:storeData.transferBank||'Banco Macro',transferAccountType:storeData.transferAccountType||'Caja de ahorro',transferCbu:storeData.transferCbu||'2850320040095531034408'};
+  Object.entries(values).forEach(([id,value])=>{$('#'+id).textContent=value});
+  box.classList.remove('hidden');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+async function copyBankValue(value){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return true;}
+  }catch(_){}
+  const area=document.createElement('textarea');
+  area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';
+  document.body.appendChild(area);area.select();area.setSelectionRange(0,value.length);
+  let copied=false;try{copied=document.execCommand('copy');}catch(_){}area.remove();return copied;
+}
+document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventListener('click',async e=>{
+  const btn=e.currentTarget,target=$('#'+btn.dataset.copyTarget),row=btn.closest('.transfer-copy-row');
+  const copied=await copyBankValue(target.textContent.trim());
+  btn.textContent=copied?'COPIADO ✓':'SELECCIONADO';
+  btn.classList.remove('copied');row.classList.remove('copy-success');void btn.offsetWidth;
+  btn.classList.add('copied');row.classList.add('copy-success');
+  if(copied&&navigator.vibrate)navigator.vibrate(35);
+  if(!copied){const range=document.createRange();range.selectNodeContents(target);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);}
+  clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1700);
+}));
 
 $('#checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -265,12 +323,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const document=(form.document.value||'').trim();
   const address=(form.address.value||'').trim();
 
-  if(!name||!email||!phone){
-    err.textContent='Completá nombre, correo y teléfono.'; err.classList.remove('hidden'); return;
-  }
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
-    err.textContent='Ingresá un correo válido.'; err.classList.remove('hidden'); return;
-  }
+  if(!validateCheckoutCustomer()) return;
 
   const items=cartEntries().map(([id,q])=>{
     const variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S');
@@ -291,7 +344,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const payloadItems=Object.values(byKey).map(x=>({product_id:x.product_id,size:x.size,quantity:x.quantity}));
 
   payBtn.disabled=true;
-  payBtn.textContent='PROCESANDO…';
+  payBtn.querySelector('span').textContent='PROCESANDO…';
 
   try {
     const client=supabaseClient();
@@ -321,7 +374,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
     else if(s.includes('MP_NOT_CONFIGURED')) msg='El pago está siendo configurado. Probá más tarde.';
     err.textContent=msg; err.classList.remove('hidden');
     payBtn.disabled=false;
-    payBtn.textContent='IR A PAGAR CON MERCADO PAGO';
+    payBtn.querySelector('span').textContent='IR A PAGAR CON MERCADO PAGO';
   }
 });
 
@@ -346,7 +399,14 @@ function initScrollReveal(){
   items.forEach(el=>observer.observe(el));
 }
 initScrollReveal();
-document.querySelectorAll('.intro-loader').forEach(el => el.remove());
+function playIntro(){
+  const loader=$('#introLoader');
+  if(!loader)return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loader.remove();return;}
+  setTimeout(()=>loader.classList.add('intro-fade'),2050);
+  setTimeout(()=>loader.remove(),2700);
+}
+if(document.readyState==='complete')playIntro();else window.addEventListener('load',playIntro,{once:true});
 
 // Lupa de la ficha: amplía el estampado siguiendo el cursor o el dedo.
 const zoomPreview=$('#modalPreview'), zoomImg=$('#modalProductImage'), zoomLens=$('#zoomLens');
@@ -364,12 +424,15 @@ function moveZoom(e){
   const b=imageBox(), x=e.clientX-b.left, y=e.clientY-b.top;
   if(x<0||y<0||x>b.width||y>b.height){hideZoom();return;}
   const pr=zoomPreview.getBoundingClientRect(), lensW=zoomLens.offsetWidth, lensH=zoomLens.offsetHeight, half=lensW/2;
-  let lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
-  if(e.pointerType!=='mouse'){
-    lensLeft=pr.width-lensW-14;
-    lensTop=14;
+  const isTouch=e.pointerType!=='mouse';
+  zoomLens.classList.toggle('touch-lens',isTouch);
+  if(isTouch){
+    // En celular la lupa queda anclada al borde izquierdo, sin depender del dedo.
+    zoomLens.style.transform='none';
+  }else{
+    const lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
+    zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   }
-  zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   zoomLens.style.backgroundImage=`url("${zoomImg.currentSrc||zoomImg.src}")`;
   zoomLens.style.backgroundSize=`${b.width*ZOOM}px ${b.height*ZOOM}px`;
   zoomLens.style.backgroundPosition=`${half-x*ZOOM}px ${lensH/2-y*ZOOM}px`;
@@ -380,3 +443,32 @@ zoomPreview.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){zoomP
 ['pointerup','pointercancel'].forEach(t=>zoomPreview.addEventListener(t,e=>{if(e.pointerType!=='mouse'){delete zoomPreview.dataset.touching;hideZoom();}}));
 zoomPreview.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideZoom();});
 window.addEventListener('resize',hideZoom);
+
+// Acceso administrativo oculto: en celular se abre manteniendo presionado
+// el sello POPUPS. Un toque normal conserva el enlace al portfolio.
+const mobilePopupsTrigger=document.querySelector('.mobile-menu-popups .popups-seal');
+if(mobilePopupsTrigger){
+  let adminHoldTimer=null;
+  let adminHoldActivated=false;
+  const cancelAdminHold=()=>{
+    clearTimeout(adminHoldTimer);
+    adminHoldTimer=null;
+    mobilePopupsTrigger.classList.remove('is-holding');
+  };
+  mobilePopupsTrigger.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'||!window.matchMedia('(max-width:850px)').matches)return;
+    adminHoldActivated=false;
+    mobilePopupsTrigger.classList.add('is-holding');
+    adminHoldTimer=setTimeout(()=>{
+      adminHoldActivated=true;
+      window.location.href='admin.html';
+    },750);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>mobilePopupsTrigger.addEventListener(type,cancelAdminHold));
+  mobilePopupsTrigger.addEventListener('click',e=>{
+    if(adminHoldActivated){e.preventDefault();e.stopPropagation();adminHoldActivated=false;}
+  },true);
+  mobilePopupsTrigger.addEventListener('contextmenu',e=>{
+    if(window.matchMedia('(max-width:850px)').matches)e.preventDefault();
+  });
+}
