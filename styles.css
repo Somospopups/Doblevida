@@ -585,3 +585,8 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .header .brand-stereo{width:112px!important;height:70px!important;display:flex!important;align-items:center!important;overflow:visible!important}
 .header .brand-stereo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
 @media(max-width:850px){.header .brand-stereo{width:92px!important;height:60px!important}.header .brand-stereo img{object-position:center!important}}
+
+/* v077: arte Stereo definitivo con aire perimetral. */
+.header .brand-stereo-v2{width:122px!important;height:70px!important;padding:3px 0!important;overflow:visible!important}
+.header .brand-stereo-v2 img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
+@media(max-width:850px){.header .brand-stereo-v2{width:104px!important;height:60px!important;padding:3px 0!important}.header .brand-stereo-v2 img{object-position:center!important}}
