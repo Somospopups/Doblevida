@@ -101,3 +101,17 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 html{-webkit-tap-highlight-color:transparent}
 a,button,input,.card,.product-image,.modal-product-preview{-webkit-tap-highlight-color:transparent}
 @media(hover:none){a:focus,button:focus,input:focus,.card:focus{outline:none!important;box-shadow:none}.zoom-lens{right:14px;top:14px}}
+
+/* v023: footer musical con logo protagonista y discografía en movimiento. */
+footer{display:block!important;background:#fff!important;padding:46px 0 0!important;overflow:hidden}
+footer .footer-main-logo{display:block;width:150px;height:150px;margin:0 0 38px 5vw}
+footer .footer-main-logo img{display:block;width:100%!important;height:100%;object-fit:contain}
+.songs-banner{display:block;width:100%;overflow:hidden;border-top:1px solid #111;border-bottom:1px solid #111;background:#fff;color:#111;text-decoration:none}
+.songs-track{display:flex;width:max-content;animation:songsMarquee 42s linear infinite;will-change:transform}
+.songs-track>div{display:flex;align-items:center;flex:none;height:58px;white-space:nowrap}
+.songs-track span{font-size:12px;font-weight:900;letter-spacing:1.4px}
+.songs-track i{font-style:normal;font-size:13px;margin:0 22px;color:#888}
+.songs-banner:hover .songs-track{animation-play-state:paused}
+@keyframes songsMarquee{to{transform:translateX(-50%)}}
+@media(max-width:850px){footer{padding-top:34px!important}footer .footer-main-logo{width:120px;height:120px;margin:0 0 28px 18px}.songs-track>div{height:50px}.songs-track span{font-size:10px}.songs-track i{margin:0 16px}}
+@media(prefers-reduced-motion:reduce){.songs-track{animation:none}.songs-banner{overflow:auto}}
