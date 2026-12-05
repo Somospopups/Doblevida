@@ -656,3 +656,12 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .popups-seal__copy b{color:#c5f711;font-weight:900}.popups-seal__copy i{font-style:normal;color:#fff;font-size:10px;margin-left:2px}
 @media(max-width:520px){.popups-seal-wrap{padding:38px 16px 48px}.popups-seal{gap:10px;padding:9px 14px 9px 10px}.popups-seal__mark{flex-basis:39px;width:39px;height:38px}.popups-seal__copy strong{font-size:10px}.popups-seal__copy>span{font-size:6.5px;letter-spacing:.75px}}
 @media(prefers-reduced-motion:reduce){.popups-seal{transition:none}.popups-seal:hover,.popups-seal:focus-visible{transform:rotate(-2deg)}}
+
+/* v083: sello POPUPS compacto y discreto. */
+.popups-seal-wrap{padding:24px 16px 30px!important}
+.popups-seal{gap:7px!important;padding:6px 10px 6px 7px!important;border-width:1px!important;box-shadow:0 0 0 1px #0b0b0b,0 4px 10px rgba(0,0,0,.1)!important;transform:rotate(-1.5deg)!important}
+.popups-seal:hover,.popups-seal:focus-visible{transform:rotate(0) scale(1.025)!important}
+.popups-seal__mark{flex-basis:27px!important;width:27px!important;height:26px!important}
+.popups-seal__copy{display:block!important;color:#ddd!important;font-size:6.5px!important;line-height:1!important;letter-spacing:.75px!important;font-weight:700!important;white-space:nowrap!important}
+.popups-seal__copy b{color:#c5f711!important;font-weight:900!important}.popups-seal__copy i{font-size:8px!important}
+@media(max-width:520px){.popups-seal-wrap{padding:20px 12px 26px!important}.popups-seal{gap:6px!important;padding:5px 9px 5px 6px!important}.popups-seal__mark{flex-basis:24px!important;width:24px!important;height:23px!important}.popups-seal__copy{font-size:6px!important;letter-spacing:.65px!important}}
