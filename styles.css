@@ -580,3 +580,8 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .header .brand-built strong{display:block;color:#111;font-family:Impact,'Arial Black',Arial,sans-serif;font-size:29px;font-weight:900;line-height:1;letter-spacing:-.4px;white-space:nowrap;transform:none!important}
 @media(max-width:850px){.header .brand-built{width:auto!important;height:54px!important;gap:8px!important}.header .brand-built img{width:46px!important;height:46px!important;flex-basis:46px!important}.header .brand-built strong{font-size:23px!important;letter-spacing:-.2px}}
 @media(max-width:390px){.header .brand-built img{width:42px!important;height:42px!important;flex-basis:42px!important}.header .brand-built strong{font-size:20px!important}}
+
+/* v076: arte Stereo como logo superior, sin firma bajo el emblema DV. */
+.header .brand-stereo{width:112px!important;height:70px!important;display:flex!important;align-items:center!important;overflow:visible!important}
+.header .brand-stereo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
+@media(max-width:850px){.header .brand-stereo{width:92px!important;height:60px!important}.header .brand-stereo img{object-position:center!important}}
