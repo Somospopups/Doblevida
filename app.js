@@ -13,7 +13,7 @@ const FALLBACK_PRODUCTS = [
 let products = FALLBACK_PRODUCTS.slice();
 let stockMap = {}; // product_id -> {size: available}
 let storeShipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
-let storeData = {transferAlias:'doblevida.merch'};
+let storeData = {transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
 let usingSupabase = false;
 
 // Estado del carrito (siempre derivado del catálogo vivo)
@@ -76,7 +76,8 @@ async function loadCatalog(){
     if(ship && ship.value) storeShipping = {...storeShipping, ...ship.value};
     const publicData=(settings||[]).find(s=>s.key==='store_data');
     if(publicData&&publicData.value) storeData={...storeData,...publicData.value};
-    const aliasEl=$('#transferAlias'); if(aliasEl) aliasEl.textContent=storeData.transferAlias||'doblevida.merch';
+    const bankFields={transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferVerifyHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
+    Object.entries(bankFields).forEach(([id,fallback])=>{const el=$('#'+id);if(!el)return;const key=id==='transferVerifyHolder'?'transferHolder':id;el.textContent=storeData[key]||fallback;});
 
     usingSupabase = true;
     renderProducts();
@@ -268,16 +269,17 @@ function validateCheckoutCustomer(){
 }
 $('#checkoutTransfer').addEventListener('click',()=>{
   if(!validateCheckoutCustomer())return;
-  const box=$('#transferDetails'),alias=$('#transferAlias');
-  alias.textContent=storeData.transferAlias||'doblevida.merch';
+  const box=$('#transferDetails');
+  const values={transferAlias:storeData.transferAlias||'doblevida.merch',transferHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferVerifyHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferBank:storeData.transferBank||'Banco Macro',transferAccountType:storeData.transferAccountType||'Caja de ahorro',transferCbu:storeData.transferCbu||'2850320040095531034408'};
+  Object.entries(values).forEach(([id,value])=>{$('#'+id).textContent=value});
   box.classList.remove('hidden');
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
-$('#copyTransferAlias').addEventListener('click',async e=>{
-  const alias=$('#transferAlias').textContent.trim();
-  try{await navigator.clipboard.writeText(alias);e.currentTarget.textContent='COPIADO ✓';setTimeout(()=>e.currentTarget.textContent='COPIAR',1200);}
-  catch(_){const r=document.createRange();r.selectNodeContents($('#transferAlias'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
-});
+document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventListener('click',async e=>{
+  const value=$('#'+e.currentTarget.dataset.copyTarget).textContent.trim();
+  try{await navigator.clipboard.writeText(value);e.currentTarget.textContent='COPIADO ✓';setTimeout(()=>e.currentTarget.textContent='COPIAR',1200);}
+  catch(_){const r=document.createRange();r.selectNodeContents($('#'+e.currentTarget.dataset.copyTarget));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+}));
 
 $('#checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();

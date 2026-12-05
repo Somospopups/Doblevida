@@ -65,9 +65,14 @@
         <p class="checkout-error hidden" id="checkoutError" role="alert"></p>
         <button class="checkout-transfer" id="checkoutTransfer" type="button"><span>REALIZAR TRANSFERENCIA</span></button>
         <div class="transfer-details hidden" id="transferDetails">
-          <span>ALIAS DE TRANSFERENCIA</span>
-          <div><strong id="transferAlias">doblevida.merch</strong><button id="copyTransferAlias" type="button">COPIAR</button></div>
-          <p>Transferí el total indicado y conservá el comprobante. Doblevida coordinará la confirmación y entrega.</p>
+          <span>DATOS PARA TRANSFERIR</span>
+          <dl class="transfer-account">
+            <div><dt>Titular</dt><dd id="transferHolder">Juan Manuel Córdoba</dd></div>
+            <div><dt>Banco</dt><dd><span id="transferBank">Banco Macro</span> · <span id="transferAccountType">Caja de ahorro</span></dd></div>
+          </dl>
+          <div class="transfer-copy-row"><span><small>ALIAS</small><strong id="transferAlias">doblevida.merch</strong></span><button class="copy-bank-data" data-copy-target="transferAlias" type="button">COPIAR</button></div>
+          <div class="transfer-copy-row"><span><small>CBU</small><strong id="transferCbu">2850320040095531034408</strong></span><button class="copy-bank-data" data-copy-target="transferCbu" type="button">COPIAR</button></div>
+          <p>Antes de confirmar, verificá que el destinatario sea <b id="transferVerifyHolder">Juan Manuel Córdoba</b>. Conservá el comprobante para coordinar la confirmación y entrega.</p>
         </div>
         <button class="checkout-pay checkout-pay-secondary" id="checkoutPay" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span>PAGAR CON MERCADO PAGO</span></button>
         <p class="checkout-note">Elegí transferencia o Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
