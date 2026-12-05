@@ -1,31 +1,358 @@
-const baseProducts=[
-{id:1,name:'A LA MIERDA EL RESTO — Remera blanca',price:28000,img:'assets/oficial-a-la-mierda-el-resto.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:4,name:'MINIVAN — Remera negra',price:28000,img:'assets/oficial-minivan.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:5,name:'PESADILLAS — Remera negra',price:28000,img:'assets/oficial-pesadillas.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:7,name:'RESPIRAR — Remera negra',price:28000,img:'assets/oficial-respirar.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:8,name:'DONDE TODO — Remera blanca',price:28000,img:'assets/oficial-donde-todo.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:6,name:'REFLEJO — Remera negra',price:28000,img:'assets/oficial-reflejo.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:2,name:'ICON DARK — Remera negra',price:28000,img:'assets/oficial-icon-dark.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true},
-{id:3,name:'ICON WHITE — Remera blanca',price:28000,img:'assets/oficial-icon-white.webp',description:'Remera oficial Doblevida.',sizes:{S:10,M:10,L:10,XL:8,'2XL':5,'3XL':3},active:true}];
-const defaults={products:baseProducts,orders:[],data:{instagram:'https://www.instagram.com/doblevidaband/',youtube:'https://www.youtube.com/@doblevidaband',spotify:'https://open.spotify.com/artist/6iwfLitH78oG0P3WE8QGMb',phone:'',whatsapp:'',email:'',city:'Córdoba, Argentina'},shipping:{pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'},payment:{connected:false,mode:'test',publicKey:'',supabaseUrl:'',supabaseAnon:''}};
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('dv-admin-'+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem('dv-admin-'+k,JSON.stringify(v));
-let state={products:read('products',defaults.products),orders:read('orders',defaults.orders),data:read('data',defaults.data),shipping:read('shipping',defaults.shipping),payment:read('payment',defaults.payment)},page='dashboard';
-state.products.forEach(p=>{if(!p.saleMode)p.saleMode='stock';if(Number(p.price)===26000)p.price=28000});write('products',state.products);
-const $=s=>document.querySelector(s),money=n=>'$'+Number(n||0).toLocaleString('es-AR');
+// DOBLEVIDA — Panel administrativo conectado a Supabase.
+// Auth + productos + inventario + pedidos + ajustes. Sin credenciales codificadas.
+const SIZES = ['S','M','L','XL','2XL','3XL'];
+const $ = s => document.querySelector(s);
+const money = n => '$' + Number(n||0).toLocaleString('es-AR');
+
+let sb = null;
+let session = null;
+let state = { products: [], orders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let page = 'dashboard';
+
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
-function save(){Object.keys(state).forEach(k=>write(k,state[k]));}
-function init(){if(sessionStorage.getItem('dv-admin-session'))showApp();$('#loginForm').onsubmit=e=>{e.preventDefault();const email=$('#loginEmail').value.trim().toLowerCase(),password=$('#loginPassword').value;if(email==='admin@doblevida.com'&&password==='Doblevida2026!'){sessionStorage.setItem('dv-admin-session','1');$('#loginHelp').textContent='Acceso correcto.';showApp()}else{$('#loginHelp').textContent='Usuario o contraseña incorrectos.'}};$('#logout').onclick=()=>{sessionStorage.removeItem('dv-admin-session');location.reload()};$('#mobileMenu').onclick=()=>$('.side').classList.toggle('open');$('#dialogClose').onclick=closeDialog;$('#dialog').onclick=e=>{if(e.target.id==='dialog')closeDialog()};$('#sideNav').onclick=e=>{const b=e.target.closest('[data-page]');if(!b)return;openPage(b.dataset.page)};}
-function showApp(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');openPage('dashboard')}
+function openDialog(html){$('#dialogBody').innerHTML=html;$('#dialog').classList.remove('hidden')}
+function closeDialog(){$('#dialog').classList.add('hidden')}
+
+function getClient(){
+  if(sb) return sb;
+  if(!window.supabase || !window.DV_CONFIG) return null;
+  sb = window.supabase.createClient(window.DV_CONFIG.supabaseUrl, window.DV_CONFIG.supabaseAnonKey);
+  return sb;
+}
+
+// ---------- AUTH ----------
+async function initAuth(){
+  const client = getClient();
+  if(!client){ $('#loginHelp').textContent = 'No se pudo conectar con Supabase.'; return; }
+
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#loginBtn');
+    btn.disabled = true; btn.textContent = 'INGRESANDO…';
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: $('#loginEmail').value.trim().toLowerCase(),
+        password: $('#loginPassword').value
+      });
+      if(error) throw error;
+      session = data.session;
+      showApp();
+    } catch(err){
+      $('#loginHelp').textContent = 'Usuario o contraseña incorrectos.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'ENTRAR';
+    }
+  };
+
+  $('#forgotPassword').onclick = async e => {
+    e.preventDefault();
+    const email = $('#loginEmail').value.trim().toLowerCase();
+    if(!email){ $('#loginHelp').textContent = 'Ingresá tu correo primero.'; return; }
+    try {
+      await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('?')[0] });
+      $('#loginHelp').textContent = 'Te enviamos un correo para restablecer la contraseña.';
+    } catch(_){
+      $('#loginHelp').textContent = 'No se pudo enviar el correo. Intentá de nuevo.';
+    }
+  };
+
+  const { data } = await client.auth.getSession();
+  if(data && data.session){ session = data.session; showApp(); }
+
+  client.auth.onAuthStateChange((_event, s) => {
+    session = s;
+    if(!s && !$('#app').classList.contains('hidden')){
+      $('#app').classList.add('hidden');
+      $('#login').classList.remove('hidden');
+    }
+  });
+}
+
+async function showApp(){
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  await loadAll();
+  openPage('dashboard');
+}
+
+$('#logout').onclick = async () => {
+  const client = getClient();
+  if(client) await client.auth.signOut();
+  sessionStorage.removeItem('dv-admin-session');
+  location.reload();
+};
+
+$('#mobileMenu').onclick = () => $('.side').classList.toggle('open');
+$('#dialogClose').onclick = closeDialog;
+$('#dialog').onclick = e => { if(e.target.id==='dialog') closeDialog(); };
+$('#sideNav').onclick = e => { const b = e.target.closest('[data-page]'); if(!b) return; openPage(b.dataset.page); };
+
+// ---------- DATA ----------
+async function loadAll(){
+  const client = getClient();
+  if(!client) return;
+  const [prods, ords, inv, movs, sets] = await Promise.all([
+    client.from('products').select('*').order('position'),
+    client.from('orders').select('*').order('created_at', {ascending:false}).limit(200),
+    client.from('inventory').select('*'),
+    client.from('inventory_movements').select('*').order('created_at', {ascending:false}).limit(100),
+    client.from('store_settings').select('*')
+  ]);
+  state.products = prods.data || [];
+  state.orders = ords.data || [];
+  state.inventory = inv.data || [];
+  state.movements = movs.data || [];
+  state.data = {};
+  state.shipping = {};
+  state.payments = {};
+  (sets.data||[]).forEach(r => {
+    if(r.key==='store_data') state.data = r.value || {};
+    if(r.key==='shipping') state.shipping = r.value || {};
+    if(r.key==='payments') state.payments = r.value || {};
+  });
+  if(!Object.keys(state.shipping).length){
+    state.shipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
+  }
+}
+
+function invFor(productId, size){
+  const row = state.inventory.find(i => i.product_id===productId && i.size===size);
+  return row ? Number(row.stock) : 0;
+}
+function invReserved(productId, size){
+  const row = state.inventory.find(i => i.product_id===productId && i.size===size);
+  return row ? Number(row.reserved||0) : 0;
+}
+
+// ---------- NAV ----------
 const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos'};
 function openPage(p){page=p;document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#pageTitle').textContent=titles[p];$('#crumb').textContent='PANEL / '+titles[p].toUpperCase();$('.side').classList.remove('open');render()}
-function render(){({dashboard,products,orders,inventory,data,payments,shipping})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='Pendiente').length}
-function dashboard(){const sales=state.orders.reduce((n,o)=>n+Number(o.total||0),0),stock=state.products.reduce((n,p)=>n+Object.values(p.sizes||{}).reduce((a,b)=>a+Number(b),0),0);$('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Total registrado</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${state.orders.filter(o=>o.status==='Pendiente').length} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(-5))}</article><article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="inventory">Actualizar inventario</button><button data-go="payments">Configurar cobros</button></div></article></section>`;bindCommon()}
-function products(){ $('#content').innerHTML=`<div class="toolbar"><div><span class="eyebrow">${state.products.length} PRODUCTOS</span></div><button class="primary" data-action="new-product">＋ AGREGAR PRODUCTO</button></div><section class="product-grid">${state.products.map(p=>`<article class="admin-product ${p.active?'':'off'}"><div class="sale-badge ${p.saleMode}">${p.saleMode==='preorder'?'PREVENTA':p.saleMode==='soldout'?'AGOTADO':'EN STOCK'}</div><img src="${p.img}"><h3>${p.name}</h3><strong>${money(p.price)}</strong><footer><button data-edit="${p.id}">EDITAR</button><button data-mode="${p.id}" data-next="preorder">PREVENTA</button><button data-mode="${p.id}" data-next="soldout">AGOTADO</button><button data-toggle="${p.id}">${p.active?'OCULTAR':'PUBLICAR'}</button><button class="danger" data-delete="${p.id}">ELIMINAR</button></footer></article>`).join('')}</section>`;bindCommon();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(Number(b.dataset.edit)));document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const p=state.products.find(x=>x.id==b.dataset.toggle);p.active=!p.active;save();render();toast('Producto actualizado')});document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const p=state.products.find(x=>x.id==b.dataset.mode);p.saleMode=p.saleMode===b.dataset.next?'stock':b.dataset.next;save();render();toast(p.saleMode==='preorder'?'Preventa activada':p.saleMode==='soldout'?'Producto agotado':'Venta con stock activada')});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>confirm('¿Eliminar este producto?')&&(state.products=state.products.filter(x=>x.id!=b.dataset.delete),save(),render(),toast('Producto eliminado')))}
-function productForm(id){const p=state.products.find(x=>x.id===id)||{id:Date.now(),name:'',price:28000,img:'',description:'',sizes:{S:0,M:0,L:0,XL:0,'2XL':0,'3XL':0},active:true,saleMode:'stock'};openDialog(`<h2>${id?'Modificar':'Agregar'} producto</h2><form id="productForm" class="form-grid"><label>Nombre<input name="name" required value="${p.name}"></label><label>Precio<input name="price" type="number" min="0" required value="${p.price}"></label><label class="wide">Descripción<textarea name="description" rows="3">${p.description||''}</textarea></label><label>Imagen<input id="productImage" type="file" accept="image/*"><input name="img" type="hidden" value="${p.img}"></label><label>Estado<select name="active"><option value="true" ${p.active?'selected':''}>Publicado</option><option value="false" ${!p.active?'selected':''}>Oculto</option></select></label><label>Modalidad de venta<select name="saleMode"><option value="stock" ${p.saleMode==='stock'?'selected':''}>Venta con stock</option><option value="preorder" ${p.saleMode==='preorder'?'selected':''}>Preventa sin límite de stock</option><option value="soldout" ${p.saleMode==='soldout'?'selected':''}>Agotado</option></select></label><div class="wide"><span class="eyebrow">STOCK POR TALLE</span><div class="check-row">${Object.entries(p.sizes).map(([s,q])=>`<label>${s}<input name="size_${s}" type="number" min="0" value="${q}"></label>`).join('')}</div></div><div class="wide preview-card"><img id="imagePreview" src="${p.img||'assets/doblevida-logo-black.png'}"><b id="namePreview">${p.name||'NOMBRE DEL PRODUCTO'}</b><p id="pricePreview">${money(p.price)}</p><button type="button" id="modePreview" class="preview-sale-button ${p.saleMode}">${p.saleMode==='preorder'?'COMPRAR EN PREVENTA':p.saleMode==='soldout'?'AGOTADO':'COMPRAR'}</button></div><button class="primary wide">GUARDAR PRODUCTO</button></form>`);const f=$('#productForm'),file=$('#productImage');f.name.oninput=()=>$('#namePreview').textContent=f.name.value;f.price.oninput=()=>$('#pricePreview').textContent=money(f.price.value);f.saleMode.onchange=()=>{const b=$('#modePreview'),m=f.saleMode.value;b.className='preview-sale-button '+m;b.textContent=m==='preorder'?'COMPRAR EN PREVENTA':m==='soldout'?'AGOTADO':'COMPRAR'};file.onchange=()=>{const r=new FileReader;r.onload=()=>{f.img.value=r.result;$('#imagePreview').src=r.result};r.readAsDataURL(file.files[0])};f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),sizes={};['S','M','L','XL','2XL','3XL'].forEach(s=>sizes[s]=Number(fd.get('size_'+s)));Object.assign(p,{name:fd.get('name'),price:Number(fd.get('price')),description:fd.get('description'),img:fd.get('img'),active:fd.get('active')==='true',saleMode:fd.get('saleMode'),sizes});if(!id)state.products.push(p);save();closeDialog();render();toast('Producto guardado')}}
-function orderTable(list){if(!list.length)return '<div class="empty">Todavía no hay pedidos.</div>';return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>CLIENTE</th><th>TOTAL</th><th>ESTADO</th></tr></thead><tbody>${list.map(o=>`<tr><td>#${o.id}</td><td>${o.customer}</td><td>${money(o.total)}</td><td><span class="status ${o.status==='Pagado'?'ok':'warn'}">${o.status}</span></td></tr>`).join('')}</tbody></table></div>`}
-function orders(){$('#content').innerHTML=`<div class="toolbar"><span class="eyebrow">GESTIÓN DE VENTAS</span><button class="secondary" id="demoOrder">＋ PEDIDO DE PRUEBA</button></div><section class="panel">${orderTable(state.orders)}</section>`;$('#demoOrder').onclick=()=>{state.orders.unshift({id:String(Date.now()).slice(-6),customer:'Cliente de prueba',total:26000,status:'Pendiente'});save();render();toast('Pedido creado')}}
-function inventory(){$('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Stock por producto y talle</h3><span class="eyebrow">CAMBIOS AUTOMÁTICOS</span></div><div class="table-wrap"><table class="table"><thead><tr><th>PRODUCTO</th>${['S','M','L','XL','2XL','3XL'].map(s=>`<th>${s}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>${state.products.map(p=>`<tr><td>${p.name}</td>${Object.entries(p.sizes).map(([s,q])=>`<td><input data-stock="${p.id}" data-size="${s}" type="number" min="0" value="${q}" style="width:48px;padding:6px"></td>`).join('')}<td>${Object.values(p.sizes).reduce((a,b)=>a+Number(b),0)}</td></tr>`).join('')}</tbody></table></div></section>`;document.querySelectorAll('[data-stock]').forEach(i=>i.onchange=()=>{state.products.find(p=>p.id==i.dataset.stock).sizes[i.dataset.size]=Number(i.value);save();toast('Stock actualizado')})}
-function data(){const d=state.data;$('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Datos públicos de la tienda</h3></div><form id="dataForm" class="form-grid"><label>Instagram<input name="instagram" value="${d.instagram}"></label><label>YouTube<input name="youtube" value="${d.youtube}"></label><label>Spotify<input name="spotify" value="${d.spotify}"></label><label>WhatsApp<input name="whatsapp" value="${d.whatsapp}"></label><label>Teléfono<input name="phone" value="${d.phone}"></label><label>Correo<input name="email" type="email" value="${d.email}"></label><label class="wide">Ciudad<input name="city" value="${d.city}"></label><button class="primary wide">GUARDAR DATOS</button></form></section>`;$('#dataForm').onsubmit=e=>{e.preventDefault();state.data=Object.fromEntries(new FormData(e.target));save();toast('Datos guardados')}}
-function payments(){const p=state.payment;$('#content').innerHTML=`<section class="split"><article class="panel"><div class="panel-head"><h3>Mercado Pago</h3><span class="status warn">PRÓXIMA ETAPA</span></div><div class="config-box"><b>Configuración de cobros</b><p>El panel ya deja organizada esta sección. Mercado Pago se conectará más adelante, sin exponer claves privadas en GitHub.</p></div><form id="paymentForm" class="form-grid" style="margin-top:18px"><label>Modo<select name="mode"><option value="test">Prueba</option><option value="production" ${p.mode==='production'?'selected':''}>Producción</option></select></label><label>Public Key opcional<input name="publicKey" value="${p.publicKey||''}" placeholder="Se completará al integrar Mercado Pago"></label><button class="primary wide">GUARDAR CONFIGURACIÓN</button></form></article><article class="panel"><h3>Respaldo del panel</h3><p style="font-size:10px;color:#666;line-height:1.6">Los datos se guardan solamente en este navegador. Descargá un respaldo después de realizar cambios importantes.</p><div class="quick"><button id="exportBackup">↓ DESCARGAR RESPALDO</button><button id="importBackup">↑ RESTAURAR RESPALDO</button><input id="backupFile" type="file" accept="application/json" hidden></div></article></section>`;$('#paymentForm').onsubmit=e=>{e.preventDefault();Object.assign(state.payment,Object.fromEntries(new FormData(e.target)));save();toast('Configuración guardada')};$('#exportBackup').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='doblevida-respaldo-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Respaldo descargado')};$('#importBackup').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=async e=>{try{const incoming=JSON.parse(await e.target.files[0].text());for(const k of Object.keys(state))if(incoming[k]!==undefined)state[k]=incoming[k];save();render();toast('Respaldo restaurado')}catch{toast('El archivo no es válido')}}}
-function shipping(){const s=state.shipping;$('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Opciones de entrega</h3></div><form id="shippingForm" class="form-grid"><label><span><input name="pickup" type="checkbox" ${s.pickup?'checked':''}> Retiro coordinado</span></label><label><span><input name="local" type="checkbox" ${s.local?'checked':''}> Envío en Córdoba</span></label><label>Costo local<input name="localPrice" type="number" min="0" value="${s.localPrice}"></label><label><span><input name="national" type="checkbox" ${s.national?'checked':''}> Envío nacional</span></label><label>Costo nacional<input name="nationalPrice" type="number" min="0" value="${s.nationalPrice}"></label><label>Envío gratis desde<input name="freeFrom" type="number" min="0" value="${s.freeFrom}"></label><label class="wide">Mensaje de entrega<textarea name="message">${s.message}</textarea></label><button class="primary wide">GUARDAR ENVÍOS</button></form></section>`;$('#shippingForm').onsubmit=e=>{e.preventDefault();const f=e.target;state.shipping={pickup:f.pickup.checked,local:f.local.checked,national:f.national.checked,localPrice:Number(f.localPrice.value),nationalPrice:Number(f.nationalPrice.value),freeFrom:Number(f.freeFrom.value),message:f.message.value};save();toast('Envíos guardados')}}
-function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}function openDialog(html){$('#dialogBody').innerHTML=html;$('#dialog').classList.remove('hidden')}function closeDialog(){$('#dialog').classList.add('hidden')}init();
+function render(){({dashboard,products,orders,inventory,data,payments,shipping})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length}
+function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}
+
+// ---------- DASHBOARD ----------
+function dashboard(){
+  const sales = state.orders.filter(o=>['paid','preparing','ready_for_pickup','shipped','delivered'].includes(o.status)).reduce((n,o)=>n+Number(o.total||0),0);
+  const stock = state.inventory.reduce((n,i)=>n+Number(i.stock||0),0);
+  const pending = state.orders.filter(o=>o.payment_status==='pending'||o.status==='pending_payment').length;
+  $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="inventory">Actualizar inventario</button><button data-go="payments">Configurar cobros</button></div></article></section>`;
+  bindCommon();
+}
+
+// ---------- PRODUCTS ----------
+function saleBadge(m){return m==='preorder'?'PREVENTA':m==='soldout'?'AGOTADO':'EN STOCK'}
+function products(){
+  $('#content').innerHTML=`<div class="toolbar"><div><span class="eyebrow">${state.products.length} PRODUCTOS</span></div><button class="primary" data-action="new-product">＋ AGREGAR PRODUCTO</button></div><section class="product-grid">${state.products.map(p=>`<article class="admin-product ${p.active?'':'off'}"><div class="sale-badge ${p.sale_mode||'stock'}">${saleBadge(p.sale_mode||'stock')}</div><img src="${p.image_url||'assets/doblevida-logo-black.png'}"><h3>${p.name}</h3><strong>${money(p.price)}</strong><footer><button data-edit="${p.id}">EDITAR</button><button data-mode="${p.id}" data-next="preorder">PREVENTA</button><button data-mode="${p.id}" data-next="soldout">AGOTADO</button><button data-mode="${p.id}" data-next="stock">STOCK</button><button data-toggle="${p.id}">${p.active?'OCULTAR':'PUBLICAR'}</button><button class="danger" data-delete="${p.id}">ELIMINAR</button></footer></article>`).join('')}</section>`;
+  bindCommon();
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(Number(b.dataset.edit)));
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{
+    const p=state.products.find(x=>x.id==b.dataset.toggle);
+    const client=getClient();
+    await client.from('products').update({active:!p.active}).eq('id',p.id);
+    await loadAll(); render(); toast(p.active?'Producto oculto':'Producto publicado');
+  });
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
+    const p=state.products.find(x=>x.id==b.dataset.mode);
+    const next=b.dataset.next;
+    const client=getClient();
+    await client.from('products').update({sale_mode:next}).eq('id',p.id);
+    await loadAll(); render();
+    toast(next==='preorder'?'Preventa activada':next==='soldout'?'Producto agotado':'Venta con stock activada');
+  });
+  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')) return;
+    const client=getClient();
+    const {error}=await client.from('products').delete().eq('id',Number(b.dataset.delete));
+    if(error){toast('No se pudo eliminar: '+error.message);return;}
+    await loadAll(); render(); toast('Producto eliminado');
+  });
+}
+
+async function productForm(id){
+  const client=getClient();
+  const p = id ? state.products.find(x=>x.id===id) : null;
+  const base = p || {name:'',price:28000,image_url:'',description:'',active:true,sale_mode:'preorder'};
+  const sizes = {};
+  SIZES.forEach(s => sizes[s] = p ? invFor(p.id,s) : 0);
+  openDialog(`<h2>${id?'Modificar':'Agregar'} producto</h2><form id="productForm" class="form-grid"><label>Nombre<input name="name" required value="${(base.name||'').replace(/"/g,'&quot;')}"></label><label>Precio<input name="price" type="number" min="0" required value="${base.price}"></label><label class="wide">Descripción<textarea name="description" rows="3">${base.description||''}</textarea></label><label>Imagen (subir a la nube)<input id="productImage" type="file" accept="image/webp,image/png,image/jpeg,image/avif"><input name="image_url" type="hidden" value="${base.image_url||''}"><small id="uploadHint" style="color:#666;font-size:10px">${base.image_url||'Sin imagen'}</small></label><label>Estado<select name="active"><option value="true" ${base.active?'selected':''}>Publicado</option><option value="false" ${!base.active?'selected':''}>Oculto</option></select></label><label>Modalidad de venta<select name="sale_mode"><option value="stock" ${base.sale_mode==='stock'?'selected':''}>Venta con stock</option><option value="preorder" ${base.sale_mode==='preorder'?'selected':''}>Preventa sin límite</option><option value="soldout" ${base.sale_mode==='soldout'?'selected':''}>Agotado</option></select></label><div class="wide"><span class="eyebrow">STOCK POR TALLE</span><div class="check-row">${SIZES.map(s=>`<label>${s}<input name="size_${s}" type="number" min="0" value="${sizes[s]}"></label>`).join('')}</div></div><div class="wide preview-card"><img id="imagePreview" src="${base.image_url||'assets/doblevida-logo-black.png'}"><b id="namePreview">${base.name||'NOMBRE DEL PRODUCTO'}</b><p id="pricePreview">${money(base.price)}</p><button type="button" id="modePreview" class="preview-sale-button ${base.sale_mode}">${base.sale_mode==='preorder'?'COMPRAR EN PREVENTA':base.sale_mode==='soldout'?'AGOTADO':'COMPRAR'}</button></div><button class="primary wide">GUARDAR PRODUCTO</button></form>`);
+
+  const f=$('#productForm');
+  f.name.oninput=()=>$('#namePreview').textContent=f.name.value;
+  f.price.oninput=()=>$('#pricePreview').textContent=money(f.price.value);
+  f.sale_mode.onchange=()=>{const m=f.sale_mode.value;const b=$('#modePreview');b.className='preview-sale-button '+m;b.textContent=m==='preorder'?'COMPRAR EN PREVENTA':m==='soldout'?'AGOTADO':'COMPRAR';};
+
+  $('#productImage').onchange=async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    if(file.size>8*1024*1024){alert('La imagen supera 8MB.');return;}
+    const hint=$('#uploadHint'); hint.textContent='Subiendo…';
+    try {
+      const path=`${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+      const {error}=await client.storage.from('products').upload(path,file,{upsert:false});
+      if(error) throw error;
+      const {data:pub}=client.storage.from('products').getPublicUrl(path);
+      f.image_url.value=pub.publicUrl;
+      $('#imagePreview').src=pub.publicUrl;
+      hint.textContent=pub.publicUrl;
+    } catch(err){
+      hint.textContent='Error al subir: '+err.message;
+    }
+  };
+
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const btn=f.querySelector('button[type=submit],button.primary');
+    btn.disabled=true; btn.textContent='GUARDANDO…';
+    try {
+      const payload={
+        name:f.name.value.trim(),
+        price:Number(f.price.value),
+        description:f.description.value,
+        image_url:f.image_url.value||null,
+        active:f.active.value==='true',
+        sale_mode:f.sale_mode.value
+      };
+      let productId=id;
+      if(id){
+        const {error}=await client.from('products').update(payload).eq('id',id);
+        if(error) throw error;
+      } else {
+        const maxPos=state.products.reduce((m,x)=>Math.max(m,x.position||0),0);
+        const {data,error}=await client.from('products').insert({...payload,position:maxPos+1}).select('id').single();
+        if(error) throw error;
+        productId=data.id;
+      }
+      for(const s of SIZES){
+        const val=Number(f['size_'+s].value)||0;
+        await client.rpc('adjust_inventory',{p_product_id:productId,p_size:s,p_new_stock:val,p_note:id?'Edición de producto':'Alta de producto'});
+      }
+      await loadAll(); closeDialog(); render(); toast('Producto guardado');
+    } catch(err){
+      alert('Error: '+err.message);
+      btn.disabled=false; btn.textContent='GUARDAR PRODUCTO';
+    }
+  };
+}
+
+// ---------- ORDERS ----------
+function orderStatusLabel(s){
+  return ({pending_payment:'Pago pendiente',paid:'Pagado',preparing:'Preparando',ready_for_pickup:'Listo para retiro',shipped:'Enviado',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'})[s]||s;
+}
+function payStatusLabel(s){
+  return ({pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',cancelled:'Cancelado',refunded:'Reembolsado'})[s]||s;
+}
+function orderTable(list){
+  if(!list.length) return '<div class="empty">Todavía no hay pedidos.</div>';
+  return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>ENTREGA</th><th>ESTADO</th></tr></thead><tbody>${list.map(o=>{
+    const items=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} ${i.size} ×${i.quantity}`).join('<br>');
+    return `<tr data-order="${o.id}" style="cursor:pointer"><td><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td>${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td>${money(o.total)}</td><td><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td>${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function orders(){
+  $('#content').innerHTML=`<div class="toolbar"><span class="eyebrow">GESTIÓN DE VENTAS</span></div><section class="panel">${orderTable(state.orders)}</section>`;
+  document.querySelectorAll('[data-order]').forEach(tr=>tr.onclick=()=>orderDetail(Number(tr.dataset.order)));
+}
+function orderDetail(id){
+  const o=state.orders.find(x=>x.id===id); if(!o) return;
+  const items=(o.items||[]).map(i=>`<tr><td>${i.name}</td><td>${i.size}</td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${money(i.price*i.quantity)}</td></tr>`).join('');
+  openDialog(`<h2>${o.public_order_number||('#'+o.id)}</h2>
+    <p><b>${o.customer_name||''}</b><br>${o.customer_phone||''} · ${o.customer_email||''}${o.customer_document?`<br>DNI: ${o.customer_document}`:''}</p>
+    ${o.shipping_address&&o.shipping_address.line1?`<p><b>Dirección:</b> ${o.shipping_address.line1}</p>`:''}
+    <table class="table"><thead><tr><th>PRODUCTO</th><th>TALLE</th><th>CTD</th><th>PRECIO</th><th>SUBTOTAL</th></tr></thead><tbody>${items}</tbody></table>
+    <p>Subtotal: ${money(o.subtotal)} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
+    <p>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
+    <div class="form-grid">
+      <label>Cambiar estado<select id="orderStatus">${['pending_payment','paid','preparing','ready_for_pickup','shipped','delivered','cancelled','refunded'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${orderStatusLabel(s)}</option>`).join('')}</select></label>
+      <button class="primary wide" id="saveOrder">GUARDAR ESTADO</button>
+    </div>`);
+  $('#saveOrder').onclick=async()=>{
+    const client=getClient();
+    const newStatus=$('#orderStatus').value;
+    const payload={status:newStatus};
+    if(newStatus==='paid') payload.payment_status='approved';
+    if(newStatus==='cancelled'&&o.payment_status==='approved'){
+      if(!confirm('El pago estaba aprobado. ¿Devolver stock y marcar como cancelado?')) return;
+      await client.rpc('restore_order_stock',{p_order_id:id,p_reason:'cancellation'});
+    } else if(newStatus==='refunded'){
+      await client.rpc('restore_order_stock',{p_order_id:id,p_reason:'refund'});
+    }
+    const {error}=await client.from('orders').update(payload).eq('id',id);
+    if(error){alert(error.message);return;}
+    await loadAll(); closeDialog(); render(); toast('Pedido actualizado');
+  };
+}
+
+// ---------- INVENTORY ----------
+function inventory(){
+  $('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Stock por producto y talle</h3><span class="eyebrow">DISPONIBLE = STOCK − RESERVADO</span></div><div class="table-wrap"><table class="table"><thead><tr><th>PRODUCTO</th>${SIZES.map(s=>`<th>${s}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>${state.products.map(p=>`<tr><td>${p.name}</td>${SIZES.map(s=>{const st=invFor(p.id,s);return `<td><input data-stock="${p.id}" data-size="${s}" type="number" min="0" value="${st}" style="width:48px;padding:6px"></td>`;}).join('')}<td>${SIZES.reduce((a,s)=>a+invFor(p.id,s),0)}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="panel" style="margin-top:18px"><div class="panel-head"><h3>Historial de movimientos</h3></div>${state.movements.length?`<div class="table-wrap"><table class="table"><thead><tr><th>FECHA</th><th>PRODUCTO</th><th>TALLE</th><th>CANT.</th><th>TIPO</th><th>NOTA</th></tr></thead><tbody>${state.movements.map(m=>{const p=state.products.find(x=>x.id===m.product_id);return `<tr><td>${new Date(m.created_at).toLocaleString('es-AR')}</td><td>${p?p.name.split(' — ')[0]:m.product_id}</td><td>${m.size}</td><td>${m.quantity}</td><td>${m.movement_type}</td><td>${m.note||''}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">Sin movimientos todavía.</div>'}</section>`;
+  document.querySelectorAll('[data-stock]').forEach(i=>i.onchange=async()=>{
+    const client=getClient();
+    const {error}=await client.rpc('adjust_inventory',{
+      p_product_id:Number(i.dataset.stock),
+      p_size:i.dataset.size,
+      p_new_stock:Math.max(0,Number(i.value)||0),
+      p_note:'Ajuste manual desde panel'
+    });
+    if(error){alert(error.message);return;}
+    await loadAll(); toast('Stock actualizado');
+  });
+}
+
+// ---------- DATA ----------
+function data(){
+  const d=state.data;
+  $('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Datos públicos de la tienda</h3></div><form id="dataForm" class="form-grid"><label>Instagram<input name="instagram" value="${d.instagram||''}"></label><label>YouTube<input name="youtube" value="${d.youtube||''}"></label><label>Spotify<input name="spotify" value="${d.spotify||''}"></label><label>WhatsApp<input name="whatsapp" value="${d.whatsapp||''}"></label><label>Teléfono<input name="phone" value="${d.phone||''}"></label><label>Correo<input name="email" type="email" value="${d.email||''}"></label><label class="wide">Ciudad<input name="city" value="${d.city||''}"></label><label class="wide">Texto legal<textarea name="legal" rows="3">${d.legal||''}</textarea></label><button class="primary wide">GUARDAR DATOS</button></form></section>`;
+  $('#dataForm').onsubmit=async e=>{
+    e.preventDefault();
+    const client=getClient();
+    const value=Object.fromEntries(new FormData(e.target));
+    const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});
+    if(error){alert(error.message);return;}
+    await loadAll(); toast('Datos guardados');
+  };
+}
+
+// ---------- PAYMENTS ----------
+function payments(){
+  const p=state.payments;
+  $('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Mercado Pago</h3><span class="status ${p.mode==='production'?'ok':'warn'}">${p.mode==='production'?'PRODUCCIÓN':'PRUEBA'}</span></div>
+  <div class="config-box"><b>Checkout Pro — cómo completarlo</b>
+  <ol style="font-size:11px;color:#555;line-height:1.8;margin:8px 0 0;padding-left:18px">
+    <li>Ingresá a <a href="https://www.mercadopago.com.ar/developers/panel/credentials" target="_blank" rel="noopener">mercadopago.com.ar/developers → Credenciales</a> con la cuenta de la banda.</li>
+    <li>Copiá la <b>Public Key</b> y pegala abajo en este panel. Se guarda en la nube y es segura (es pública por diseño).</li>
+    <li>Copiá el <b>Access Token</b> y pasaselo al responsable técnico: él lo carga como secreto cifrado en Supabase (nunca se guarda en el código ni en el repositorio).</li>
+    <li>Cuando ambas claves estén, el botón INICIAR COMPRA de la tienda pasa a redirigir a Mercado Pago.</li>
+  </ol></div>
+  <form id="paymentForm" class="form-grid" style="margin-top:18px"><label>Modo<select name="mode"><option value="test" ${p.mode!=='production'?'selected':''}>Prueba (sandbox)</option><option value="production" ${p.mode==='production'?'selected':''}>Producción</option></select></label><label>Public Key de Mercado Pago<input name="publicKey" value="${p.publicKey||''}" placeholder="APP_USR-... o TEST-..."></label><button class="primary wide">GUARDAR CONFIGURACIÓN</button></form>
+  <p style="font-size:10px;color:#888;margin-top:12px">Estado actual del backend: <b>${p.publicKey?'Public Key cargada':'Public Key pendiente'}</b> · El Access Token se gestiona como secreto cifrado fuera de este panel.</p>
+  </section>`;
+  $('#paymentForm').onsubmit=async e=>{
+    e.preventDefault();
+    const client=getClient();
+    const value=Object.fromEntries(new FormData(e.target));
+    const {error}=await client.from('store_settings').upsert({key:'payments',value,updated_at:new Date().toISOString()},{onConflict:'key'});
+    if(error){alert(error.message);return;}
+    await loadAll(); toast('Configuración guardada');
+  };
+}
+
+// ---------- SHIPPING ----------
+function shipping(){
+  const s=state.shipping;
+  $('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Opciones de entrega</h3></div><form id="shippingForm" class="form-grid"><label><span><input name="pickup" type="checkbox" ${s.pickup!==false?'checked':''}> Retiro coordinado</span></label><label><span><input name="local" type="checkbox" ${s.local?'checked':''}> Envío local</span></label><label>Costo local<input name="localPrice" type="number" min="0" value="${s.localPrice||0}"></label><label><span><input name="national" type="checkbox" ${s.national?'checked':''}> Envío nacional</span></label><label>Costo nacional<input name="nationalPrice" type="number" min="0" value="${s.nationalPrice||0}"></label><label>Envío gratis desde<input name="freeFrom" type="number" min="0" value="${s.freeFrom||0}"></label><label class="wide">Mensaje de entrega<textarea name="message">${s.message||''}</textarea></label><button class="primary wide">GUARDAR ENVÍOS</button></form></section>`;
+  $('#shippingForm').onsubmit=async e=>{
+    e.preventDefault();
+    const f=e.target;
+    const client=getClient();
+    const value={
+      pickup:f.pickup.checked, local:f.local.checked, national:f.national.checked,
+      localPrice:Number(f.localPrice.value)||0, nationalPrice:Number(f.nationalPrice.value)||0,
+      freeFrom:Number(f.freeFrom.value)||0, message:f.message.value
+    };
+    const {error}=await client.from('store_settings').upsert({key:'shipping',value,updated_at:new Date().toISOString()},{onConflict:'key'});
+    if(error){alert(error.message);return;}
+    await loadAll(); toast('Envíos guardados');
+  };
+}
+
+initAuth();
