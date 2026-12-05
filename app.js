@@ -331,11 +331,8 @@ document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventList
 
 $('#checkoutPay').addEventListener('click',()=>{
   if(!validateCheckoutCustomer())return;
-  if(checkoutPaymentMethod!=='mp'){
-    selectPaymentMethod('mp');
-    $('#checkoutPay').querySelector('strong').innerHTML='PRESIONÁ NUEVAMENTE<br>PARA CONTINUAR';
-    return;
-  }
+  // Un solo toque: selecciona Mercado Pago, actualiza el total e inicia el pago.
+  selectPaymentMethod('mp');
   $('#checkoutForm').requestSubmit();
 });
 
