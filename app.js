@@ -22,7 +22,7 @@ let selectedProduct = null;
 const grid=$('#productGrid'), drawer=$('#drawer'), overlay=$('#overlay'), modal=$('#productModal');
 
 function renderProducts(list=products){
-  grid.innerHTML=list.map(p=>`<article class="card" data-id="${p.id}">
+  grid.innerHTML=list.map(p=>`<article class="card" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
     <button class="product-image" type="button" data-action="details" aria-label="Ver ${p.name}"><img src="${p.img}" alt="${p.name}"><span class="badge">${p.tag}</span></button>
     <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><div class="installments">3 cuotas sin interés de ${money(Math.round(p.price/3))}</div><button class="buy-button" type="button" data-action="buy">COMPRAR</button></div>
   </article>`).join('');
@@ -45,10 +45,17 @@ function openProduct(id){
   modal.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden';
 }
 
-grid.addEventListener('click',e=>{
-  const card=e.target.closest('.card'); if(!card)return; const id=Number(card.dataset.id);
-  if(e.target.closest('[data-action="buy"]')){e.preventDefault();add(id);openCart();return;}
-  if(e.target.closest('[data-action="details"]')) openProduct(id);
+function activateCard(e){
+  const card=e.target.closest('.card');
+  if(!card)return;
+  const id=Number(card.dataset.id);
+  if(e.target.closest('[data-action="buy"]')){e.preventDefault();e.stopPropagation();add(id);openCart();return;}
+  // Toda la tarjeta abre la misma ficha, no solamente una zona de la imagen.
+  openProduct(id);
+}
+grid.addEventListener('click',activateCard);
+grid.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
 $('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeLayers); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
 $('#modalAdd').addEventListener('click',()=>{if(selectedProduct)add(selectedProduct.id);});
