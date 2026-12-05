@@ -665,3 +665,19 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .popups-seal__copy{display:block!important;color:#ddd!important;font-size:6.5px!important;line-height:1!important;letter-spacing:.75px!important;font-weight:700!important;white-space:nowrap!important}
 .popups-seal__copy b{color:#c5f711!important;font-weight:900!important}.popups-seal__copy i{font-size:8px!important}
 @media(max-width:520px){.popups-seal-wrap{padding:20px 12px 26px!important}.popups-seal{gap:6px!important;padding:5px 9px 5px 6px!important}.popups-seal__mark{flex-basis:24px!important;width:24px!important;height:23px!important}.popups-seal__copy{font-size:6px!important;letter-spacing:.65px!important}}
+
+/* v085: pie desktop en una sola fila: legal, redes y crédito POPUPS. */
+.final-footer-bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:24px!important}
+.final-footer-bar>span:first-child{justify-self:start!important}.final-footer-bar>nav{justify-self:center!important}.final-footer-bar>.popups-seal-wrap{justify-self:end!important}
+.final-footer-bar .popups-seal-wrap{display:block!important;padding:0!important;background:transparent!important;overflow:visible!important}
+.final-footer-bar .popups-seal{gap:7px!important;padding:6px 10px 6px 7px!important}
+.final-footer-bar .popups-seal__copy{display:flex!important;flex-direction:column!important;gap:3px!important;color:#fff!important;line-height:1!important;letter-spacing:0!important;text-transform:none!important}
+.final-footer-bar .popups-seal__copy strong{font-size:8px!important;line-height:1!important;letter-spacing:.15px!important;color:#fff!important;font-weight:800!important;white-space:nowrap!important}
+.final-footer-bar .popups-seal__copy>span{font-size:5.5px!important;line-height:1!important;letter-spacing:.65px!important;color:#cfcfcf!important;white-space:nowrap!important}
+@media(max-width:850px){
+  footer.always-music-footer{height:236px!important;min-height:236px!important}
+  .always-music-lines{bottom:136px!important}.always-music-footer::after{bottom:136px!important}
+  .final-footer-bar{height:136px!important;padding:14px 18px 18px!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:10px 14px!important}
+  .final-footer-bar>span:first-child{font-size:7px!important;white-space:nowrap!important}.final-footer-bar>nav{justify-self:end!important}
+  .final-footer-bar>.popups-seal-wrap{grid-column:1/-1!important;justify-self:center!important}
+}
