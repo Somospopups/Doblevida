@@ -411,3 +411,6 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .final-footer-bar .admin-access svg{fill:none!important;stroke:#111!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .final-footer-bar .admin-access:hover{background:#111!important}
 .final-footer-bar .admin-access:hover svg{stroke:#fff!important}
+
+/* v056: protección global contra desplazamiento lateral. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}.header,main,footer,.drawer,.product-modal{max-width:100vw}.grid,.card,.card-info{min-width:0}
