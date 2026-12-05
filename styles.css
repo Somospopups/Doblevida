@@ -298,3 +298,12 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 
 /* v043: pie legal sin línea divisoria. */
 .final-footer-bar{border-top:0!important}
+
+/* v044: acciones de compra separadas y con jerarquía clara. */
+.modal-buy,.modal-detail #modalAdd{height:44px!important;min-height:44px!important;border:1px solid #111!important;transition:background .2s,color .2s,transform .2s!important}
+.modal-buy{margin:0 0 10px!important;background:#111!important;color:#fff!important}
+.modal-detail #modalAdd{margin:0!important;background:#fff!important;color:#111!important}
+.modal-buy:hover{background:#333!important;transform:translateY(-1px)}
+.modal-detail #modalAdd:hover{background:#f3f3f3!important;transform:translateY(-1px)}
+.modal-buy:active,.modal-detail #modalAdd:active{transform:translateY(0)!important}
+@media(max-width:850px){.modal-buy,.modal-detail #modalAdd{height:40px!important;min-height:40px!important}.modal-buy{margin-bottom:8px!important}}
