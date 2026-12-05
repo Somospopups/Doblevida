@@ -131,11 +131,23 @@ function render(){({dashboard,products,orders,inventory,data,payments,shipping})
 function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}
 
 // ---------- DASHBOARD ----------
+function salespersonChart(){
+  const names=['Juanma','Javi','Colo','Seba'];
+  const approved=state.orders.filter(o=>o.payment_status==='approved'&&names.includes(o.salesperson));
+  const rows=names.map(name=>{
+    const orders=approved.filter(o=>o.salesperson===name);
+    return {name,orders:orders.length,revenue:orders.reduce((sum,o)=>sum+Number(o.total||0),0)};
+  });
+  const max=Math.max(1,...rows.map(row=>row.revenue));
+  const totalRevenue=rows.reduce((sum,row)=>sum+row.revenue,0);
+  const leader=Math.max(...rows.map(row=>row.revenue));
+  return `<article class="panel salesperson-chart"><div class="panel-head"><div><span class="eyebrow">EQUIPO</span><h3>Ventas por persona</h3></div></div><div class="salesperson-chart-summary"><div><span>VENTAS</span><b>${approved.length}</b></div><div><span>TOTAL</span><b>${money(totalRevenue)}</b></div></div>${rows.map(row=>`<div class="salesperson-admin-row ${row.revenue>0&&row.revenue===leader?'leader':''}"><div><strong>${row.name}</strong><span><b>${money(row.revenue)}</b><small>${row.orders} ${row.orders===1?'venta':'ventas'}</small></span></div><i><em style="width:${Math.round(row.revenue/max*100)}%"></em></i></div>`).join('')}<p>Solo se contabilizan pedidos con pago aprobado.</p></article>`;
+}
 function dashboard(){
   const sales = state.orders.filter(o=>['paid','preparing','ready_for_pickup','shipped','delivered'].includes(o.status)).reduce((n,o)=>n+Number(o.total||0),0);
   const stock = state.inventory.reduce((n,i)=>n+Number(i.stock||0),0);
   const pending = state.orders.filter(o=>o.payment_status==='pending'||o.status==='pending_payment').length;
-  $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="products">Actualizar stock por producto</button><button data-go="payments">Configurar cobros</button></div></article></section>`;
+  $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><div class="dashboard-side">${salespersonChart()}<article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="products">Actualizar stock por producto</button><button data-go="payments">Configurar cobros</button></div></article></div></section>`;
   bindCommon();
 }
 
@@ -259,9 +271,9 @@ function payStatusLabel(s){
 }
 function orderTable(list){
   if(!list.length) return '<div class="empty">Todavía no hay pedidos.</div>';
-  return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>ENTREGA</th><th>ESTADO</th></tr></thead><tbody>${list.map(o=>{
+  return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>VENDEDOR</th><th>ENTREGA</th><th>ESTADO</th></tr></thead><tbody>${list.map(o=>{
     const items=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} ${i.size} ×${i.quantity}`).join('<br>');
-    return `<tr data-order="${o.id}" style="cursor:pointer"><td><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td>${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td>${money(o.total)}</td><td><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td>${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td></tr>`;
+    return `<tr data-order="${o.id}" style="cursor:pointer"><td><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td>${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td>${money(o.total)}</td><td><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td><b>${o.salesperson||'—'}</b></td><td>${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function orders(){
@@ -276,6 +288,7 @@ function orderDetail(id){
     ${o.shipping_address&&o.shipping_address.line1?`<p><b>Dirección:</b> ${o.shipping_address.line1}</p>`:''}
     <table class="table"><thead><tr><th>PRODUCTO</th><th>TALLE</th><th>CTD</th><th>PRECIO</th><th>SUBTOTAL</th></tr></thead><tbody>${items}</tbody></table>
     <p>Subtotal: ${money(o.subtotal)} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
+    <p>Vendedor: <b>${o.salesperson||'Sin asignar'}</b></p>
     <p>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
     <div class="form-grid">
       <label>Cambiar estado<select id="orderStatus">${['pending_payment','paid','preparing','ready_for_pickup','shipped','delivered','cancelled','refunded'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${orderStatusLabel(s)}</option>`).join('')}</select></label>

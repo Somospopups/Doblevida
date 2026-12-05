@@ -86,3 +86,12 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 #productForm>button.primary{min-height:48px;border-radius:10px;letter-spacing:.7px;transition:transform .15s,background .18s}#productForm>button.primary:hover{background:#292929;transform:translateY(-1px)}
 @media(max-width:720px){.dialog-card{padding:24px 15px!important;border-radius:14px}.dialog-card>h2{font-size:21px}.product-form-section-title{flex-wrap:wrap}.product-form-section-title small{width:100%;margin-left:0}#productForm .check-row{grid-template-columns:repeat(3,1fr)}#productForm .preview-card{grid-template-columns:95px 1fr}#productForm .preview-card img{width:95px!important;height:115px!important}}
 @media(prefers-reduced-motion:reduce){.product-form-stock,.dialog-card>#dialogClose{transition:none!important}}
+
+/* Ventas aprobadas por persona */
+.dashboard-side{display:grid;gap:16px;align-content:start}
+.salesperson-chart .panel-head h3{margin-top:5px}
+.salesperson-chart-summary{display:flex;gap:20px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+.salesperson-chart-summary>div{flex:1}.salesperson-chart-summary span{display:block;font-size:7px;font-weight:900;letter-spacing:1px;color:var(--muted)}.salesperson-chart-summary b{display:block;font-size:19px;margin-top:5px}
+.salesperson-admin-row{margin:15px 0}.salesperson-admin-row>div{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-bottom:7px}.salesperson-admin-row strong{font-size:10px}.salesperson-admin-row>div>span{text-align:right}.salesperson-admin-row>div>span b{display:block;font-size:9px}.salesperson-admin-row>div>span small{font-size:7px;color:var(--muted)}
+.salesperson-admin-row>i{display:block;height:9px;background:#eee}.salesperson-admin-row>i>em{display:block;height:100%;background:#111;transition:width .45s ease}.salesperson-admin-row.leader>i>em{background:#25d366}.salesperson-admin-row.leader>div>strong:after{content:' · LÍDER';font-size:6px;color:var(--ok);letter-spacing:.7px}
+.salesperson-chart>p{font-size:7px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:18px 0 0}

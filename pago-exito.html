@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DOBLEVIDA — Pago aprobado</title>
-  <link rel="stylesheet" href="styles.css?v=108">
+  <link rel="stylesheet" href="styles.css?v=111">
 </head>
 <body class="pay-page">
   <main class="pay-card">
@@ -27,7 +27,22 @@
     </div>
     <p class="pay-download-note" id="downloadNote" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=061"></script>
+  <section class="salesperson-overlay" id="salespersonOverlay" role="dialog" aria-modal="true" aria-labelledby="salespersonTitle">
+    <div class="salesperson-popup">
+      <header class="salesperson-heading">
+        <small>DOBLEVIDA · ENTREGA</small>
+        <h2 id="salespersonTitle">¿CON QUIÉN QUERÉS COORDINAR LA ENTREGA?</h2>
+      </header>
+      <div class="salesperson-circles">
+        <button class="salesperson-circle" data-salesperson="Juanma" type="button">Juanma</button>
+        <button class="salesperson-circle" data-salesperson="Javi" type="button">Javi</button>
+        <button class="salesperson-circle" data-salesperson="Colo" type="button">Colo</button>
+        <button class="salesperson-circle" data-salesperson="Seba" type="button">Seba</button>
+      </div>
+      <p class="salesperson-status" id="salespersonStatus">TOCÁ UN NOMBRE PARA CONTINUAR</p>
+    </div>
+  </section>
+  <script src="config.js?v=111"></script>
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
@@ -59,7 +74,6 @@
 
       var receiptFile = null;
       var receiptUrl = '';
-      var deliveryReady = false;
       var audioContext = null;
 
       function createReceiptFile() {
@@ -134,33 +148,58 @@
         document.body.appendChild(link); link.click(); link.remove();
       }
 
-      async function shareReceipt() {
-        var note=document.getElementById('downloadNote');
-        var message='Hola, mi pago del pedido ' + orderNumber + ' fue aprobado. Quiero coordinar la entrega.';
-        try {
-          if (navigator.share && receiptFile && (!navigator.canShare || navigator.canShare({files:[receiptFile]}))) {
-            await navigator.share({title:'Comprobante Doblevida ' + orderNumber,text:message,files:[receiptFile]});
-            note.textContent='Elegí WhatsApp y el contacto para coordinar la entrega.';
-          } else {
-            window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
-            note.textContent='WhatsApp se abrió con el mensaje. Adjuntá el comprobante descargado.';
-          }
-        } catch(error) {
-          if (error && error.name !== 'AbortError') note.textContent='No pudimos abrir el selector. El comprobante ya está descargado.';
+      var contacts={
+        Juanma:'5493517714662',
+        Javi:'5493518095748',
+        Colo:'5493513289924',
+        Seba:'5493516520788'
+      };
+
+      function openSalespersonSelector(){
+        document.getElementById('salespersonOverlay').classList.add('open');
+        document.body.style.overflow='hidden';
+      }
+
+      async function assignSalesperson(requested){
+        var status=document.getElementById('salespersonStatus');
+        var buttons=document.querySelectorAll('.salesperson-circle');
+        buttons.forEach(function(button){button.disabled=true;button.classList.toggle('chosen',button.dataset.salesperson===requested);});
+        status.textContent='PREPARANDO LA COORDINACIÓN…';
+        try{
+          var anon=(window.DV_CONFIG&&window.DV_CONFIG.supabaseAnonKey)||'';
+          var response=await fetch('https://ujtmgwxmvdguglfrwemt.supabase.co/functions/v1/assign-salesperson',{
+            method:'POST',
+            headers:{'Content-Type':'application/json',apikey:anon,Authorization:'Bearer '+anon},
+            body:JSON.stringify({ref:ref,salesperson:requested})
+          });
+          var result=await response.json().catch(function(){return {};});
+          if(!response.ok||!result.salesperson) throw new Error(result.error||'ASSIGN_FAILED');
+          var assigned=result.salesperson;
+          var phone=contacts[assigned];
+          var message='Hola '+assigned+', mi pago del pedido '+orderNumber+' fue aprobado. Quiero coordinar la entrega.';
+          status.textContent='ABRIENDO CONVERSACIÓN CON '+assigned.toUpperCase()+'…';
+          setTimeout(function(){location.href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);},260);
+        }catch(error){
+          console.error('salesperson:',error);
+          status.textContent=String(error.message||'').includes('PAYMENT_NOT_APPROVED')?'ESTAMOS CONFIRMANDO EL PAGO. INTENTÁ NUEVAMENTE.':'NO PUDIMOS CONTINUAR. INTENTÁ NUEVAMENTE.';
+          buttons.forEach(function(button){button.disabled=false;button.classList.remove('chosen');});
         }
       }
 
+      document.querySelectorAll('.salesperson-circle').forEach(function(button){
+        button.addEventListener('click',function(){assignSalesperson(button.dataset.salesperson);});
+      });
+
       document.getElementById('downloadReceipt').addEventListener('click', async function () {
-        var button=this, label=document.getElementById('deliveryLabel'), note=document.getElementById('downloadNote');
+        var button=this, note=document.getElementById('downloadNote');
         if (button.classList.contains('running')) return;
-        if (deliveryReady) return shareReceipt();
         button.classList.add('running'); note.textContent='Generando comprobante…'; playDoubleHorn();
         try {
           receiptFile=await createReceiptFile(); downloadFile(receiptFile);
           note.textContent='Comprobante descargado.';
           setTimeout(function(){
-            button.classList.remove('running'); button.classList.add('ready');
-            label.innerHTML='PRESIONÁ NUEVAMENTE<br>PARA ENVIAR EL COMPROBANTE'; deliveryReady=true;
+            button.classList.remove('running');
+            openSalespersonSelector();
           },1950);
         } catch(error) {
           console.error('receipt:',error); button.classList.remove('running');
