@@ -340,3 +340,9 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .cart-size-picker.remove-picker{border-color:#b51620}
 .cart-size-picker.remove-picker>span{color:#b51620}
 .cart-size-picker.remove-picker button{width:auto;min-width:38px;padding:0 7px}
+
+/* v047: selector integrado en la fila, sin recortes ni cajas vacías. */
+.cart-size-picker{position:relative!important;left:auto!important;top:auto!important;width:100%!important;max-width:260px!important;max-height:0;margin:0!important;padding:0 10px!important;border-width:0 1px!important;box-shadow:none!important;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(-6px)!important;transition:max-height .34s cubic-bezier(.2,.8,.2,1),padding .28s,margin .28s,opacity .2s,transform .28s,visibility 0s .34s!important}
+.cart-size-picker.open{max-height:110px;margin:10px 0 2px!important;padding:11px 10px!important;border-width:1px!important;opacity:1;visibility:visible;transform:none!important;transition:max-height .38s cubic-bezier(.2,.8,.2,1),padding .28s,margin .28s,opacity .22s,transform .3s,visibility 0s!important}
+.cart-row:has(.cart-size-picker.open){padding-bottom:12px}
+.cart-bottom>small{display:none!important}
