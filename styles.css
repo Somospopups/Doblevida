@@ -681,3 +681,8 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .final-footer-bar>span:first-child{font-size:7px!important;white-space:nowrap!important}.final-footer-bar>nav{justify-self:end!important}
   .final-footer-bar>.popups-seal-wrap{grid-column:1/-1!important;justify-self:center!important}
 }
+
+/* v086: lupa táctil anclada de forma inequívoca a la derecha. */
+@media(max-width:850px),(hover:none){
+  .zoom-lens.touch-lens{left:auto!important;right:12px!important;top:14px!important;transform:none!important}
+}

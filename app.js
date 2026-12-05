@@ -394,12 +394,15 @@ function moveZoom(e){
   const b=imageBox(), x=e.clientX-b.left, y=e.clientY-b.top;
   if(x<0||y<0||x>b.width||y>b.height){hideZoom();return;}
   const pr=zoomPreview.getBoundingClientRect(), lensW=zoomLens.offsetWidth, lensH=zoomLens.offsetHeight, half=lensW/2;
-  let lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
-  if(e.pointerType!=='mouse'){
-    lensLeft=pr.width-lensW-14;
-    lensTop=14;
+  const isTouch=e.pointerType!=='mouse';
+  zoomLens.classList.toggle('touch-lens',isTouch);
+  if(isTouch){
+    // En celular la lupa queda anclada al borde derecho, sin depender del dedo.
+    zoomLens.style.transform='none';
+  }else{
+    const lensLeft=e.clientX-pr.left-half, lensTop=e.clientY-pr.top-lensH/2;
+    zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   }
-  zoomLens.style.transform=`translate(${lensLeft}px,${lensTop}px)`;
   zoomLens.style.backgroundImage=`url("${zoomImg.currentSrc||zoomImg.src}")`;
   zoomLens.style.backgroundSize=`${b.width*ZOOM}px ${b.height*ZOOM}px`;
   zoomLens.style.backgroundPosition=`${half-x*ZOOM}px ${lensH/2-y*ZOOM}px`;
