@@ -686,3 +686,20 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @media(max-width:850px),(hover:none){
   .zoom-lens.touch-lens{left:12px!important;right:auto!important;top:14px!important;transform:none!important}
 }
+
+/* v095: cierre móvil dentro del menú; escritorio permanece sin cambios. */
+.mobile-menu-bottom{display:none}
+@media(max-width:850px){
+  .header #nav{overflow-y:auto!important}
+  .header #nav .mobile-menu-bottom{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;margin-top:auto!important;padding-top:22px!important;gap:16px!important;border-top:1px solid #e5e5e5!important}
+  .header #nav .mobile-admin-link{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:46px!important;padding:0 14px!important;gap:13px!important;border:1px solid #ddd!important;color:#111!important;text-decoration:none!important;font-size:9px!important;font-weight:900!important;letter-spacing:.7px!important}
+  .header #nav .mobile-admin-link svg{flex:0 0 18px!important;width:18px!important;height:18px!important;fill:none!important;stroke:#111!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+  .header #nav .mobile-menu-popups{display:flex!important;justify-content:center!important;width:100%!important;padding:0 0 4px!important;background:transparent!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal{transform:rotate(-1.5deg) scale(.92)!important}
+  /* En celular el pie legal desaparece: sus accesos ya viven en el menú. */
+  footer.always-music-footer{height:104px!important;min-height:104px!important}
+  .always-music-lines{inset:4px 0!important;bottom:4px!important}
+  .always-music-logo{top:52px!important}
+  .always-music-footer::after{bottom:0!important}
+  .final-footer-bar{display:none!important}
+}
