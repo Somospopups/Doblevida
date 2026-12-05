@@ -198,3 +198,22 @@ footer.native-music-footer{height:172px!important;min-height:172px!important;pad
 .native-music-logo{width:125px;height:125px}
 .native-music-footer::after{width:250px}
 @media(max-width:850px){footer.native-music-footer{height:148px!important;min-height:148px!important;padding:5px 0!important}.native-music-lines{inset:4px 0!important}.native-music-row{height:27px!important;line-height:27px!important}.native-music-logo{width:94px;height:94px}.native-music-footer::after{width:155px}.native-music-row i{margin:0 8px!important}}
+
+/* v032: flujo continuo, lleno desde el primer cuadro y con tamaños mezclados por renglón. */
+footer.flow-footer{position:relative!important;display:block!important;height:172px!important;min-height:172px!important;padding:7px 0!important;background:#fff!important;overflow:hidden!important;opacity:1!important;transform:none!important;visibility:visible!important}
+.flow-lines{position:absolute;z-index:2;inset:7px 0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.flow-row{height:31px;line-height:31px;width:100%;overflow:hidden;white-space:nowrap}
+.flow-track{display:flex;width:max-content;animation:flowLeft 68s linear infinite;will-change:transform}
+.flow-row:nth-child(even) .flow-track{animation-name:flowRight;animation-duration:78s}
+.flow-row:nth-child(3) .flow-track{animation-duration:58s}
+.flow-set{display:flex;align-items:baseline;flex:none;padding-right:12px}
+.flow-set a{display:inline-block;color:#111;text-decoration:none;font-weight:900;line-height:1;white-space:nowrap}.flow-set a:hover{opacity:.5}
+.flow-set i{font-style:normal;color:#bbb;margin:0 10px;font-size:9px}
+/* Mezcla de escalas dentro de cada mismo renglón. */
+.flow-set a:nth-of-type(6n+1){font-size:11px;color:#aaa}.flow-set a:nth-of-type(6n+2){font-size:18px;color:#111}.flow-set a:nth-of-type(6n+3){font-size:13px;color:#666}.flow-set a:nth-of-type(6n+4){font-size:21px;color:#111;letter-spacing:-.6px}.flow-set a:nth-of-type(6n+5){font-size:12px;color:#999}.flow-set a:nth-of-type(6n){font-size:16px;color:#333}
+.flow-logo{position:absolute;z-index:5;left:5vw;top:50%;transform:translateY(-50%);width:125px;height:125px;display:block}.flow-logo img{width:100%!important;height:100%!important;object-fit:contain}
+.flow-footer::after{content:'';position:absolute;z-index:4;left:0;top:0;bottom:0;width:250px;background:linear-gradient(90deg,#fff 0 48%,rgba(255,255,255,.96) 58%,rgba(255,255,255,.65) 75%,transparent 100%);pointer-events:none}
+@keyframes flowLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes flowRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:850px){footer.flow-footer{height:148px!important;min-height:148px!important;padding:4px 0!important}.flow-lines{inset:4px 0}.flow-row{height:27px;line-height:27px}.flow-logo{left:18px;width:94px;height:94px}.flow-footer::after{width:155px}.flow-set i{margin:0 7px}.flow-set a:nth-of-type(6n+1){font-size:8px}.flow-set a:nth-of-type(6n+2){font-size:14px}.flow-set a:nth-of-type(6n+3){font-size:10px}.flow-set a:nth-of-type(6n+4){font-size:16px}.flow-set a:nth-of-type(6n+5){font-size:9px}.flow-set a:nth-of-type(6n){font-size:12px}}
+@media(prefers-reduced-motion:reduce){.flow-track{animation-duration:140s!important}}
