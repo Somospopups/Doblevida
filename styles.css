@@ -4,3 +4,9 @@
 
 /* v004: toda la superficie de cada producto responde como una ficha única. */
 .card{cursor:pointer;outline:none}.card:focus-visible{outline:2px solid #111;outline-offset:4px}.card-info{pointer-events:none}.card .buy-button{pointer-events:auto}.product-image{pointer-events:none}
+
+/* v006: mockups sobre blanco puro y zoom sutil al pasar el mouse. */
+.product-image,.modal-product-preview,.cart-row img{background:#fff!important}
+.product-image img{transition:transform .35s cubic-bezier(.2,.7,.2,1);transform:scale(1)}
+.card:hover .product-image img,.card:focus-visible .product-image img{transform:scale(1.035)}
+@media (hover:none){.card:hover .product-image img{transform:scale(1)}}
