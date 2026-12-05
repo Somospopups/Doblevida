@@ -69,3 +69,14 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .modal-product-preview{padding:10px 18px}
 .modal-detail{padding:36px 34px 24px}
 @media(max-width:850px){.product-modal{inset:50% auto auto 50%!important;width:calc(100vw - 16px);height:calc(100vh - 16px);max-height:calc(100vh - 16px);grid-template-columns:1fr;grid-template-rows:minmax(170px,42vh) minmax(0,1fr);transform:translate(-50%,calc(-50% + 8px))}.product-modal.open{transform:translate(-50%,-50%)}.modal-product-preview{padding:8px}.modal-detail{padding:12px 18px 14px}}
+
+/* v019: más aire arriba y abajo de la remera + lupa para ver el estampado. */
+.modal-product-preview{position:relative;padding:clamp(34px,7vh,60px) clamp(18px,3vw,40px)!important;overflow:hidden;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-select:none}
+.modal-product-preview img{-webkit-user-drag:none;pointer-events:none}
+.zoom-lens{position:absolute;top:0;left:0;width:210px;height:210px;border-radius:50%;background-color:#fff;background-repeat:no-repeat;border:1px solid rgba(0,0,0,.14);box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 0 0 4px #fff;pointer-events:none;opacity:0;scale:.6;transition:opacity .18s ease,scale .22s cubic-bezier(.22,.9,.3,1.15);z-index:3;will-change:transform}
+.modal-product-preview.zooming{cursor:none}
+.modal-product-preview.zooming .zoom-lens{opacity:1;scale:1}
+.zoom-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#8a8a8a;pointer-events:none;transition:opacity .2s}
+.zoom-hint::before{content:"";width:13px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Cpath d='M15 15l6 6M10 7.5v5M7.5 10h5'/%3E%3C/svg%3E") center/contain no-repeat}
+.modal-product-preview.zooming .zoom-hint{opacity:0}
+@media(max-width:850px){.modal-product-preview{padding:24px 10px 30px!important}.zoom-lens{width:150px;height:150px}.zoom-hint{bottom:7px;font-size:8px}}

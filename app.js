@@ -46,6 +46,7 @@ function openProduct(id){
   const sizePicker=$('.modal-sizes');
   sizePicker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('selected',i===0));
   sizePicker.style.setProperty('--size-index',0);
+  hideZoom();
   modal.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden';
 }
 
@@ -74,3 +75,31 @@ renderProducts();
 renderCart();
 // Failsafe: no invisible layer may intercept storefront clicks.
 document.querySelectorAll('.intro-loader').forEach(el => el.remove());
+
+// Lupa de la ficha: amplía el estampado siguiendo el cursor o el dedo.
+const zoomPreview=$('#modalPreview'), zoomImg=$('#modalProductImage'), zoomLens=$('#zoomLens');
+const ZOOM=2.4;
+const touchDevice=window.matchMedia('(hover: none)').matches;
+$('#zoomHint').textContent=touchDevice?'Mantené presionado y deslizá para ampliar':'Pasá el cursor para ver el estampado';
+function imageBox(){
+  const r=zoomImg.getBoundingClientRect(), nw=zoomImg.naturalWidth||1, nh=zoomImg.naturalHeight||1;
+  const s=Math.min(r.width/nw,r.height/nh), w=nw*s, h=nh*s;
+  return {left:r.left+(r.width-w)/2, top:r.top+(r.height-h)/2, width:w, height:h};
+}
+function hideZoom(){zoomPreview.classList.remove('zooming');}
+function moveZoom(e){
+  if(!zoomImg.complete||!zoomImg.naturalWidth)return;
+  const b=imageBox(), x=e.clientX-b.left, y=e.clientY-b.top;
+  if(x<0||y<0||x>b.width||y>b.height){hideZoom();return;}
+  const pr=zoomPreview.getBoundingClientRect(), half=zoomLens.offsetWidth/2;
+  zoomLens.style.transform=`translate(${e.clientX-pr.left-half}px,${e.clientY-pr.top-half}px)`;
+  zoomLens.style.backgroundImage=`url("${zoomImg.currentSrc||zoomImg.src}")`;
+  zoomLens.style.backgroundSize=`${b.width*ZOOM}px ${b.height*ZOOM}px`;
+  zoomLens.style.backgroundPosition=`${half-x*ZOOM}px ${half-y*ZOOM}px`;
+  zoomPreview.classList.add('zooming');
+}
+zoomPreview.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||zoomPreview.dataset.touching)moveZoom(e);});
+zoomPreview.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){zoomPreview.dataset.touching='1';zoomPreview.setPointerCapture(e.pointerId);moveZoom(e);}});
+['pointerup','pointercancel'].forEach(t=>zoomPreview.addEventListener(t,e=>{if(e.pointerType!=='mouse'){delete zoomPreview.dataset.touching;hideZoom();}}));
+zoomPreview.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideZoom();});
+window.addEventListener('resize',hideZoom);
