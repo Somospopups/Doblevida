@@ -596,3 +596,16 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .intro-loader img{position:fixed;display:block;object-fit:contain;will-change:left,top,width,height,transform,opacity}
 .intro-loader.leaving{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.intro-loader{display:none!important}}
+
+/* v079: animación original de llenado; final por desvanecimiento, sin deslizar. */
+.intro-loader.intro-loader-original{position:fixed;z-index:200;inset:0;display:grid;place-items:center;background:#fff;overflow:hidden;opacity:1;visibility:visible;transition:opacity .58s ease,visibility 0s .58s;pointer-events:none}
+.intro-loader-original .intro-mark{position:relative;width:min(38vw,230px);aspect-ratio:1;opacity:1;transform:scale(1);animation:introMarkAppear .4s ease-out both}
+.intro-loader-original .intro-mark>img,.intro-loader-original .intro-fill img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.intro-loader-original .intro-outline{opacity:.13;filter:grayscale(1)}
+.intro-loader-original .intro-fill{position:absolute;inset:0;overflow:hidden;clip-path:inset(100% 0 0 0);animation:introLogoFill 1.35s cubic-bezier(.65,0,.2,1) .28s forwards}
+.intro-loader-original.intro-fade{opacity:0;visibility:hidden}
+.intro-loader-original.intro-fade .intro-mark{opacity:0;transform:scale(.96);transition:opacity .48s ease,transform .58s ease}
+@keyframes introLogoFill{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes introMarkAppear{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@media(max-width:520px){.intro-loader-original .intro-mark{width:180px}}
+@media(prefers-reduced-motion:reduce){.intro-loader.intro-loader-original{display:none!important}}
