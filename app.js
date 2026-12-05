@@ -103,7 +103,7 @@ function availableFor(p, size){
 }
 
 function renderProducts(list=products){
-  grid.innerHTML=list.map(p=>`<article class="card ${p.name.includes('blanca') ? 'white-shirt' : ''} ${canBuy(p)?'':'sold-out'}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
+  grid.innerHTML=list.map(p=>`<article class="card is-visible ${p.name.includes('blanca') ? 'white-shirt' : ''} ${canBuy(p)?'':'sold-out'}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
     <span class="sale-badge ${p.sale_mode}">${saleLabel(p)}</span>
     <button class="product-image" type="button" data-action="details" aria-label="Ver ${p.name}"><img src="${p.img}" alt="${p.name}"></button>
     <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><button class="buy-button" type="button" data-action="buy" ${canBuy(p)?'':'disabled'}>${canBuy(p)?'COMPRAR':'AGOTADO'}</button></div>
