@@ -307,3 +307,21 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .modal-detail #modalAdd:hover{background:#f3f3f3!important;transform:translateY(-1px)}
 .modal-buy:active,.modal-detail #modalAdd:active{transform:translateY(0)!important}
 @media(max-width:850px){.modal-buy,.modal-detail #modalAdd{height:40px!important;min-height:40px!important}.modal-buy{margin-bottom:8px!important}}
+
+/* v045: controles limpios, cesto y selector de talle animado en carrito. */
+.cart-row{position:relative;grid-template-columns:70px minmax(0,1fr) 32px;overflow:visible}
+.cart-row button{text-decoration:none!important}
+.cart-product-data{position:relative;min-width:0}
+.cart-product-data>small{display:block;margin-top:5px;color:#777;font-size:9px}
+.qty button{display:grid;place-items:center;width:25px;height:25px;padding:0;border:1px solid #ccc!important;border-radius:50%;background:#fff!important;color:#111;font-size:14px;line-height:1;text-decoration:none!important;transition:border-color .2s,background .2s,transform .2s}
+.qty button:hover{border-color:#111!important;background:#f5f5f5!important;transform:scale(1.06)}
+.qty b{min-width:18px;text-align:center}
+.trash-button{display:grid;place-items:center;align-self:center;width:30px;height:30px;padding:0!important;border:0!important;background:#fff!important;cursor:pointer}
+.trash-button svg{width:17px;height:17px;fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s,stroke .2s}
+.trash-button:hover svg{stroke:#b51620;transform:scale(1.08)}
+.cart-size-picker{position:absolute;z-index:5;left:0;top:100%;width:min(250px,calc(100vw - 145px));padding:0 12px;background:#fff;border:1px solid #111;box-shadow:0 14px 35px #0002;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top left;transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.cart-size-picker.open{padding:12px;opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .32s cubic-bezier(.2,.8,.2,1.12),visibility 0s}
+.cart-size-picker>span{display:block;margin-bottom:9px;font-size:8px;font-weight:900;letter-spacing:1px}
+.cart-size-picker>div{display:flex;gap:4px;flex-wrap:wrap}
+.cart-size-picker button{width:31px;height:29px;padding:0;border:1px solid #bbb!important;background:#fff!important;border-radius:0!important;font-size:8px;font-weight:800;cursor:pointer}
+.cart-size-picker button:hover{background:#111!important;color:#fff;transform:none}
