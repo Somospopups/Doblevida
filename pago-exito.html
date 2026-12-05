@@ -4,29 +4,169 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DOBLEVIDA — Pago aprobado</title>
-  <link rel="stylesheet" href="styles.css?v=061">
+  <link rel="stylesheet" href="styles.css?v=108">
 </head>
 <body class="pay-page">
   <main class="pay-card">
-    <img src="assets/doblevida-logo-black.png" alt="Doblevida" class="pay-logo">
+    <img src="assets/doblevida-logo-black.png" alt="Doblevida" class="pay-logo" id="receiptLogo">
     <p class="pay-eyebrow">MERCH OFICIAL</p>
     <h1>PAGO APROBADO</h1>
     <p class="pay-text">Gracias por tu compra. Vamos a coordinar la entrega con vos por WhatsApp o correo.</p>
     <p class="pay-order" id="payOrder"></p>
-    <a class="pay-button" href="index.html">VOLVER A LA TIENDA</a>
+    <dl class="pay-receipt-data" id="payReceiptData" aria-label="Datos del comprobante">
+      <div><dt>Estado</dt><dd>APROBADO</dd></div>
+      <div id="paymentIdRow" hidden><dt>Operación</dt><dd id="paymentId"></dd></div>
+      <div><dt>Fecha</dt><dd id="paymentDate"></dd></div>
+    </dl>
+    <div class="pay-actions">
+      <button class="pay-button pay-download pay-delivery-action" id="downloadReceipt" type="button" aria-label="Descargar comprobante y coordinar entrega">
+        <span class="pay-delivery-label" id="deliveryLabel">DESCARGAR COMPROBANTE<br>Y COORDINAR ENTREGA</span>
+        <span class="pay-delivery-track" aria-hidden="true"><img src="assets/minivan-entrega.png" alt=""></span>
+      </button>
+      <a class="pay-button pay-button-secondary" href="index.html">VOLVER A LA TIENDA</a>
+    </div>
+    <p class="pay-download-note" id="downloadNote" aria-live="polite"></p>
   </main>
   <script src="config.js?v=061"></script>
   <script>
     (function () {
-      var ref = new URLSearchParams(location.search).get('ref');
-      var el = document.getElementById('payOrder');
+      var params = new URLSearchParams(location.search);
+      var ref = params.get('ref');
+      var paymentId = params.get('payment_id') || params.get('collection_id') || '';
+      var orderNumber = ref && /^\d+$/.test(ref) ? 'DV-' + String(ref).padStart(5, '0') : 'DV-SIN-REFERENCIA';
+      var date = new Date();
+      var dateText = new Intl.DateTimeFormat('es-AR', {dateStyle:'short', timeStyle:'short'}).format(date);
+      var orderEl = document.getElementById('payOrder');
+      orderEl.textContent = 'PEDIDO Nº ' + orderNumber;
       if (ref && /^\d+$/.test(ref)) {
-        el.textContent = 'PEDIDO Nº DV-' + String(ref).padStart(5, '0');
-        // Confirma el pago contra Mercado Pago al volver del checkout
+        // Confirma el pago contra Mercado Pago al volver del checkout.
         fetch('https://ujtmgwxmvdguglfrwemt.supabase.co/functions/v1/confirm-payment?ref=' + encodeURIComponent(ref), {
           headers: { apikey: (window.DV_CONFIG && window.DV_CONFIG.supabaseAnonKey) || '' }
         }).catch(function () {});
       }
+      document.getElementById('paymentDate').textContent = dateText;
+      if (paymentId && /^\d+$/.test(paymentId)) {
+        document.getElementById('paymentId').textContent = paymentId;
+        document.getElementById('paymentIdRow').hidden = false;
+      }
+
+      function drawCentered(ctx, text, y, font, color) {
+        ctx.font = font;
+        ctx.fillStyle = color || '#111111';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, 620, y);
+      }
+
+      var receiptFile = null;
+      var receiptUrl = '';
+      var deliveryReady = false;
+      var audioContext = null;
+
+      function createReceiptFile() {
+        return new Promise(function (resolve, reject) {
+          try {
+            var canvas = document.createElement('canvas');
+            canvas.width = 1240;
+            canvas.height = 1754;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#d8d8d8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(90, 90, 1060, 1574);
+            var logo = document.getElementById('receiptLogo');
+            if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 520, 155, 200, 200);
+            drawCentered(ctx, 'MERCH OFICIAL', 415, '700 22px Arial', '#666666');
+            drawCentered(ctx, 'DOBLEVIDA', 475, '900 50px Arial');
+            drawCentered(ctx, 'COMPROBANTE DE COMPRA', 565, '900 42px Arial');
+            ctx.strokeStyle = '#111111'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(180, 630); ctx.lineTo(1060, 630); ctx.stroke();
+            drawCentered(ctx, 'PAGO APROBADO', 730, '900 54px Arial');
+            drawCentered(ctx, 'PEDIDO Nº ' + orderNumber, 835, '900 32px Arial');
+            ctx.textAlign = 'left'; ctx.fillStyle = '#777777'; ctx.font = '700 22px Arial';
+            ctx.fillText('ESTADO', 235, 970); ctx.fillText('FECHA', 235, 1070);
+            if (paymentId) ctx.fillText('OPERACIÓN', 235, 1170);
+            ctx.fillStyle = '#111111'; ctx.font = '700 28px Arial';
+            ctx.fillText('APROBADO', 520, 970); ctx.fillText(dateText, 520, 1070);
+            if (paymentId) ctx.fillText(paymentId, 520, 1170);
+            ctx.strokeStyle = '#dddddd'; ctx.beginPath(); ctx.moveTo(180, 1280); ctx.lineTo(1060, 1280); ctx.stroke();
+            drawCentered(ctx, 'Gracias por tu compra.', 1375, '700 30px Arial');
+            drawCentered(ctx, 'Coordinaremos la entrega por WhatsApp o correo.', 1430, '24px Arial', '#444444');
+            drawCentered(ctx, 'somospopups.github.io/Doblevida', 1560, '700 20px Arial', '#777777');
+            canvas.toBlob(function (blob) {
+              if (!blob) return reject(new Error('NO_BLOB'));
+              resolve(new File([blob], 'DOBLEVIDA-COMPROBANTE-' + orderNumber + '.png', {type:'image/png'}));
+            }, 'image/png');
+          } catch (error) { reject(error); }
+        });
+      }
+
+      function horn(at) {
+        var duration=.28, master=audioContext.createGain(), band=audioContext.createBiquadFilter();
+        var compressor=audioContext.createDynamicsCompressor(), distortion=audioContext.createWaveShaper();
+        band.type='bandpass'; band.frequency.value=470; band.Q.value=.72;
+        compressor.threshold.value=-18; compressor.knee.value=12; compressor.ratio.value=5;
+        compressor.attack.value=.004; compressor.release.value=.12;
+        var curve=new Float32Array(512);
+        for(var i=0;i<curve.length;i++){var x=i*2/(curve.length-1)-1;curve[i]=(2/Math.PI)*Math.atan(3.2*x);}
+        distortion.curve=curve; distortion.oversample='2x';
+        master.gain.setValueAtTime(.0001,at); master.gain.exponentialRampToValueAtTime(.11,at+.018);
+        master.gain.setValueAtTime(.11,at+duration-.055); master.gain.exponentialRampToValueAtTime(.0001,at+duration);
+        distortion.connect(band).connect(compressor).connect(master).connect(audioContext.destination);
+        [[349.23,'sawtooth',.48],[440,'square',.22],[698.46,'sine',.08]].forEach(function(tone){
+          var oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
+          oscillator.type=tone[1]; oscillator.frequency.setValueAtTime(tone[0]*.985,at);
+          oscillator.frequency.exponentialRampToValueAtTime(tone[0],at+.035); gain.gain.value=tone[2];
+          oscillator.connect(gain).connect(distortion); oscillator.start(at); oscillator.stop(at+duration+.02);
+        });
+      }
+
+      function playDoubleHorn() {
+        audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+        if(audioContext.state==='suspended') audioContext.resume();
+        var now=audioContext.currentTime; horn(now+.05); horn(now+.43);
+      }
+
+      function downloadFile(file) {
+        if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+        receiptUrl=URL.createObjectURL(file);
+        var link=document.createElement('a'); link.download=file.name; link.href=receiptUrl;
+        document.body.appendChild(link); link.click(); link.remove();
+      }
+
+      async function shareReceipt() {
+        var note=document.getElementById('downloadNote');
+        var message='Hola, mi pago del pedido ' + orderNumber + ' fue aprobado. Quiero coordinar la entrega.';
+        try {
+          if (navigator.share && receiptFile && (!navigator.canShare || navigator.canShare({files:[receiptFile]}))) {
+            await navigator.share({title:'Comprobante Doblevida ' + orderNumber,text:message,files:[receiptFile]});
+            note.textContent='Elegí WhatsApp y el contacto para coordinar la entrega.';
+          } else {
+            window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+            note.textContent='WhatsApp se abrió con el mensaje. Adjuntá el comprobante descargado.';
+          }
+        } catch(error) {
+          if (error && error.name !== 'AbortError') note.textContent='No pudimos abrir el selector. El comprobante ya está descargado.';
+        }
+      }
+
+      document.getElementById('downloadReceipt').addEventListener('click', async function () {
+        var button=this, label=document.getElementById('deliveryLabel'), note=document.getElementById('downloadNote');
+        if (button.classList.contains('running')) return;
+        if (deliveryReady) return shareReceipt();
+        button.classList.add('running'); note.textContent='Generando comprobante…'; playDoubleHorn();
+        try {
+          receiptFile=await createReceiptFile(); downloadFile(receiptFile);
+          note.textContent='Comprobante descargado.';
+          setTimeout(function(){
+            button.classList.remove('running'); button.classList.add('ready');
+            label.innerHTML='PRESIONÁ NUEVAMENTE<br>PARA ENVIAR EL COMPROBANTE'; deliveryReady=true;
+          },1950);
+        } catch(error) {
+          console.error('receipt:',error); button.classList.remove('running');
+          note.textContent='No pudimos generar el comprobante. Intentá nuevamente.';
+        }
+      });
     })();
   </script>
 </body>
