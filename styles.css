@@ -221,3 +221,16 @@ footer.flow-footer{position:relative!important;display:block!important;height:17
 /* v033: restauración del footer visible y tamaños mixtos dentro de cada fila. */
 .native-music-row a:nth-of-type(6n+1){font-size:11px!important;color:#aaa!important}.native-music-row a:nth-of-type(6n+2){font-size:18px!important;color:#111!important}.native-music-row a:nth-of-type(6n+3){font-size:13px!important;color:#666!important}.native-music-row a:nth-of-type(6n+4){font-size:21px!important;color:#111!important;letter-spacing:-.6px}.native-music-row a:nth-of-type(6n+5){font-size:12px!important;color:#999!important}.native-music-row a:nth-of-type(6n){font-size:16px!important;color:#333!important}
 @media(max-width:850px){.native-music-row a:nth-of-type(6n+1){font-size:8px!important}.native-music-row a:nth-of-type(6n+2){font-size:14px!important}.native-music-row a:nth-of-type(6n+3){font-size:10px!important}.native-music-row a:nth-of-type(6n+4){font-size:16px!important}.native-music-row a:nth-of-type(6n+5){font-size:9px!important}.native-music-row a:nth-of-type(6n){font-size:12px!important}}
+
+/* v034: footer siempre lleno; movimiento por reciclado matemático sin huecos. */
+footer.solid-footer{position:relative!important;display:block!important;height:172px!important;min-height:172px!important;padding:7px 0!important;background:#fff!important;overflow:hidden!important;opacity:1!important;transform:none!important;visibility:visible!important}
+.solid-lines{position:absolute;z-index:2;inset:7px 0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.solid-row{height:31px;line-height:31px;width:100%;overflow:hidden;white-space:nowrap}
+.solid-track{display:flex;width:max-content;will-change:transform}
+.solid-set{display:flex;align-items:baseline;flex:none}
+.solid-set a{display:inline-block;color:#111;text-decoration:none;font-weight:900;line-height:1;white-space:nowrap}.solid-set a:hover{opacity:.5}
+.solid-set i{font-style:normal;color:#bbb;margin:0 10px;font-size:9px}
+.solid-set a:nth-of-type(6n+1){font-size:11px;color:#aaa}.solid-set a:nth-of-type(6n+2){font-size:18px;color:#111}.solid-set a:nth-of-type(6n+3){font-size:13px;color:#666}.solid-set a:nth-of-type(6n+4){font-size:21px;color:#111;letter-spacing:-.6px}.solid-set a:nth-of-type(6n+5){font-size:12px;color:#999}.solid-set a:nth-of-type(6n){font-size:16px;color:#333}
+.solid-logo{position:absolute;z-index:5;left:5vw;top:50%;transform:translateY(-50%);width:125px;height:125px;display:block}.solid-logo img{width:100%!important;height:100%!important;object-fit:contain}
+.solid-footer::after{content:'';position:absolute;z-index:4;left:0;top:0;bottom:0;width:250px;background:linear-gradient(90deg,#fff 0 48%,rgba(255,255,255,.96) 58%,rgba(255,255,255,.65) 75%,transparent 100%);pointer-events:none}
+@media(max-width:850px){footer.solid-footer{height:148px!important;min-height:148px!important;padding:4px 0!important}.solid-lines{inset:4px 0}.solid-row{height:27px;line-height:27px}.solid-logo{left:18px;width:94px;height:94px}.solid-footer::after{width:155px}.solid-set i{margin:0 7px}.solid-set a:nth-of-type(6n+1){font-size:8px}.solid-set a:nth-of-type(6n+2){font-size:14px}.solid-set a:nth-of-type(6n+3){font-size:10px}.solid-set a:nth-of-type(6n+4){font-size:16px}.solid-set a:nth-of-type(6n+5){font-size:9px}.solid-set a:nth-of-type(6n){font-size:12px}}

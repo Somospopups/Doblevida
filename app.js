@@ -120,3 +120,24 @@ zoomPreview.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){zoomP
 ['pointerup','pointercancel'].forEach(t=>zoomPreview.addEventListener(t,e=>{if(e.pointerType!=='mouse'){delete zoomPreview.dataset.touching;hideZoom();}}));
 zoomPreview.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideZoom();});
 window.addEventListener('resize',hideZoom);
+
+// Footer musical: siempre lleno. Dos unidades idénticas se reciclan sin dejar huecos.
+(() => {
+  const rows=[...document.querySelectorAll('.solid-row')];
+  if(!rows.length)return;
+  let last=performance.now();
+  rows.forEach((row,i)=>row._offset=(i+1)*137);
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05); last=now;
+    rows.forEach(row=>{
+      const track=row.querySelector('.solid-track'), unit=row.querySelector('.solid-set');
+      const width=unit.offsetWidth;
+      if(!width)return;
+      row._offset=(row._offset+Number(row.dataset.speed)*dt)%width;
+      const x=row.dataset.direction==='right' ? -width+row._offset : -row._offset;
+      track.style.transform=`translate3d(${x}px,0,0)`;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
