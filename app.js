@@ -43,6 +43,9 @@ function openProduct(id){
   const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;
   $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name;
   modal.classList.toggle('white-product',p.name.includes('blanca'));
+  const sizePicker=$('.modal-sizes');
+  sizePicker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('selected',i===0));
+  sizePicker.style.setProperty('--size-index',0);
   modal.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden';
 }
 
@@ -62,7 +65,7 @@ $('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListen
 $('#modalAdd').addEventListener('click',()=>{if(selectedProduct)add(selectedProduct.id);});
 $('#modalBuy').addEventListener('click',()=>{if(selectedProduct){add(selectedProduct.id);modal.classList.remove('open');openCart();}});
 $('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart;if(act==='plus')cart[id]=(cart[id]||0)+1;if(act==='minus'){cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];}if(act==='remove')delete cart[id];persist();});
-$('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.modal-sizes button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');});
+$('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));});
 $('#menuBtn').addEventListener('click',()=>{$('#nav').classList.toggle('open');overlay.classList.toggle('open');});
 $('#searchBtn').addEventListener('click',()=>$('#searchbar').classList.add('open')); $('#closeSearch').addEventListener('click',()=>$('#searchbar').classList.remove('open'));
 $('#searchInput').addEventListener('input',e=>renderProducts(products.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))));

@@ -50,3 +50,10 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .modal-sizes button.selected{width:46px;height:42px;min-width:46px;padding:0;border:0!important;outline:0!important;background:transparent!important;color:#111!important;box-shadow:none!important;transform:none}
 .modal-sizes button.selected::before{content:'';position:absolute;z-index:-1;inset:-5px;background:url('assets/size-laurels.png') center/contain no-repeat;opacity:1;pointer-events:none}
 .modal-sizes button.selected::after{display:none!important;content:none!important}
+
+/* v015: un único laurel limpio se desliza entre los talles. */
+.modal-sizes{--size-index:0;position:relative;isolation:isolate;gap:8px}
+.modal-sizes::before{content:'';position:absolute;z-index:0;left:0;top:50%;width:46px;height:46px;background:url('assets/size-laurels.png') center/contain no-repeat;transform:translate(calc(var(--size-index) * 54px),-50%);transition:transform .42s cubic-bezier(.22,.9,.3,1.15);pointer-events:none}
+.modal-sizes button{width:46px!important;min-width:46px!important;height:40px!important;position:relative;z-index:1;transition:border-color .2s,color .2s,transform .28s cubic-bezier(.2,.8,.2,1)}
+.modal-sizes button.selected{width:46px!important;min-width:46px!important;height:40px!important;border-color:transparent!important;background:transparent!important;transform:scale(1.08)}
+.modal-sizes button.selected::before,.modal-sizes button.selected::after{display:none!important;content:none!important}
