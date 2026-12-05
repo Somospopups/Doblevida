@@ -22,7 +22,7 @@ let selectedProduct = null;
 const grid=$('#productGrid'), drawer=$('#drawer'), overlay=$('#overlay'), modal=$('#productModal');
 
 function renderProducts(list=products){
-  grid.innerHTML=list.map(p=>`<article class="card" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
+  grid.innerHTML=list.map(p=>`<article class="card ${p.name.includes('blanca') ? 'white-shirt' : ''}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${p.name}">
     <button class="product-image" type="button" data-action="details" aria-label="Ver ${p.name}"><img src="${p.img}" alt="${p.name}"><span class="badge">${p.tag}</span></button>
     <div class="card-info"><div class="card-title">${p.name}</div><div class="price"><b>${money(p.price)}</b></div><div class="installments">3 cuotas sin interés de ${money(Math.round(p.price/3))}</div><button class="buy-button" type="button" data-action="buy">COMPRAR</button></div>
   </article>`).join('');

@@ -10,3 +10,11 @@
 .product-image img{transition:transform .35s cubic-bezier(.2,.7,.2,1);transform:scale(1)}
 .card:hover .product-image img,.card:focus-visible .product-image img{transform:scale(1.035)}
 @media (hover:none){.card:hover .product-image img{transform:scale(1)}}
+
+/* v008: el hover conserva la remera completa, incluidas las mangas. */
+.product-image{overflow:visible}
+.product-image img{transform:scale(.94);transform-origin:center center}
+.card:hover .product-image img,.card:focus-visible .product-image img{transform:scale(.985)}
+/* Definición suave para prendas blancas sin cambiar el fondo blanco puro. */
+.white-shirt .product-image img{filter:drop-shadow(0 5px 5px rgba(0,0,0,.16)) drop-shadow(0 0 1px rgba(0,0,0,.22))}
+@media (hover:none){.card:hover .product-image img{transform:scale(.94)}}
