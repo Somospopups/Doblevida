@@ -422,3 +422,53 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}.header,main,footer,.drawe
 .final-footer-bar nav a[aria-label="YouTube"] svg .fill-white{fill:#fff!important;stroke:none!important}
 .final-footer-bar nav a[aria-label="Spotify"] svg{fill:#111!important;stroke:none!important}
 .final-footer-bar nav a[aria-label="Spotify"] svg .line-white{fill:none!important;stroke:#fff!important;stroke-width:1.4!important;stroke-linecap:round!important}
+
+/* v061: checkout Mercado Pago + paginas de retorno + estados de venta */
+.hidden{display:none!important}
+
+.sale-badge{position:absolute;top:10px;left:10px;z-index:2;background:#111;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px;padding:5px 8px;border-radius:2px}
+.sale-badge.preorder{background:#111}
+.sale-badge.soldout{background:#8b0000}
+.card{position:relative}
+.card.sold-out .buy-button{background:#999;cursor:not-allowed}
+.card.sold-out .buy-button:hover{background:#999}
+.card.sold-out .product-image img{opacity:.75}
+
+.checkout-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+.checkout-modal.open{display:flex}
+.checkout-inner{background:#fff;width:min(480px,100%);padding:28px 24px 30px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.checkout-inner .modal-close{position:absolute;top:10px;right:14px;border:0;background:none;font-size:28px;cursor:pointer;line-height:1}
+.checkout-eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;margin:0 0 6px;color:#707070}
+.checkout-inner h2{font-size:26px;letter-spacing:-1px;margin:0 0 18px}
+#checkoutForm{display:flex;flex-direction:column;gap:12px}
+#checkoutForm label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:800;letter-spacing:.5px}
+#checkoutForm input,#checkoutForm textarea{border:1px solid #ccc;padding:10px 12px;font-size:14px;font-weight:400;letter-spacing:0;border-radius:0}
+#checkoutForm input:focus,#checkoutForm textarea:focus{outline:2px solid #111;outline-offset:-1px}
+.shipping-fieldset{border:1px solid #e5e5e5;padding:12px;margin:4px 0 0}
+.shipping-fieldset legend{font-size:11px;font-weight:800;letter-spacing:.5px;padding:0 6px}
+.shipping-options{display:flex;flex-direction:column;gap:8px}
+.shipping-option{display:flex;align-items:center;gap:10px;border:1px solid #e5e5e5;padding:10px 12px;cursor:pointer;font-size:13px}
+.shipping-option:has(input:checked){border-color:#111;background:#fafafa}
+.shipping-option input{accent-color:#111}
+.shipping-option .ship-price{margin-left:auto;font-weight:800;font-size:12px}
+.address-wrap.hidden{display:none}
+.checkout-summary{border-top:1px solid #e5e5e5;padding-top:12px;margin-top:6px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.checkout-summary>div{display:flex;justify-content:space-between}
+.checkout-summary .checkout-total{font-size:16px;font-weight:800;border-top:1px solid #e5e5e5;padding-top:8px;margin-top:4px}
+.checkout-error{background:#fff0f0;border:1px solid #e0a0a0;color:#8b0000;padding:10px 12px;font-size:12px;margin:0}
+.checkout-pay{height:48px;background:#111;color:#fff;border:0;font-size:12px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:background .2s}
+.checkout-pay:hover{background:#333}
+.checkout-pay:disabled{background:#999;cursor:wait}
+.checkout-note{font-size:10px;color:#707070;text-align:center;margin:0;line-height:1.5}
+
+/* Paginas de retorno de pago */
+body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;padding:24px}
+.pay-card{width:min(440px,100%);text-align:center;border:1px solid #e5e5e5;padding:40px 28px}
+.pay-logo{width:90px;height:90px;object-fit:contain;margin:0 auto 18px;display:block}
+.pay-eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#707070;margin:0 0 8px}
+.pay-card h1{font-size:28px;letter-spacing:-1px;margin:0 0 14px}
+.pay-text{font-size:14px;line-height:1.6;color:#333;margin:0 0 16px}
+.pay-order{font-size:12px;font-weight:800;letter-spacing:1px;margin:0 0 24px}
+.pay-button{display:inline-block;background:#111;color:#fff;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1px;padding:14px 28px}
+.pay-button:hover{background:#333}
+@media(max-width:480px){.checkout-inner{padding:22px 16px 24px}.pay-card{padding:28px 18px}}

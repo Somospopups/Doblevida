@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DOBLEVIDA — Pago rechazado</title>
+  <link rel="stylesheet" href="styles.css?v=061">
+</head>
+<body class="pay-page">
+  <main class="pay-card">
+    <img src="assets/doblevida-logo-black.png" alt="Doblevida" class="pay-logo">
+    <p class="pay-eyebrow">MERCH OFICIAL</p>
+    <h1>PAGO NO COMPLETADO</h1>
+    <p class="pay-text">El pago no se pudo procesar. Podés intentarlo de nuevo desde la tienda. Si el problema sigue, escribinos.</p>
+    <p class="pay-order" id="payOrder"></p>
+    <a class="pay-button" href="index.html">REINTENTAR COMPRA</a>
+  </main>
+  <script>
+    (function () {
+      var ref = new URLSearchParams(location.search).get('ref');
+      var el = document.getElementById('payOrder');
+      if (ref && /^\d+$/.test(ref)) {
+        el.textContent = 'PEDIDO Nº DV-' + String(ref).padStart(5, '0');
+      }
+    })();
+  </script>
+</body>
+</html>
