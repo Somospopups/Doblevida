@@ -41,7 +41,7 @@ function openCart(){drawer.classList.add('open');overlay.classList.add('open');d
 function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';}
 function openProduct(id){
   const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;
-  $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name;
+  $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name.split(' — ')[0];
   modal.classList.toggle('white-product',p.name.includes('blanca'));
   const sizePicker=$('.modal-sizes');
   sizePicker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('selected',i===0));
