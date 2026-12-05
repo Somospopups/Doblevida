@@ -558,3 +558,12 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .transfer-copy-row .copy-bank-data.copied{background:#111!important;color:#fff!important;min-width:86px;animation:copyButtonConfirm .52s cubic-bezier(.2,.9,.2,1)}
 @keyframes copyButtonConfirm{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes copyRowPulse{0%{transform:scale(1)}45%{transform:scale(1.012);background:#ededeb}100%{transform:scale(1)}}
+
+/* v071: garantía de visibilidad del catálogo en celulares. */
+@media(max-width:850px){
+  .reveal-ready .grid .card,.grid .card,.grid .card.is-visible{opacity:1!important;visibility:visible!important;transform:none!important}
+  .grid .product-image{display:block!important;visibility:visible!important;opacity:1!important;min-height:55vw!important;background:#fff!important;overflow:visible!important}
+  .grid .product-image img{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;object-fit:contain!important;transform:scale(.94)!important}
+  .grid .card.sold-out .product-image img{opacity:.75!important}
+}
+@media(max-width:480px){.grid .product-image{min-height:65vw!important}}
