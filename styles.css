@@ -749,3 +749,12 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .final-footer-bar>span:first-child{display:block!important;width:auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-size:7px!important;letter-spacing:.7px!important;text-align:center!important;color:#666!important}
   .final-footer-bar>nav,.final-footer-bar>.popups-seal-wrap{display:none!important}
 }
+
+/* v101: redes editoriales sin flechas y nueva frase POPUPS. */
+@media(max-width:850px){
+  .header #nav .mobile-social-links{gap:0!important;border-top:1px solid #e4e4e4!important}
+  .header #nav .mobile-social-links a{position:relative!important;height:62px!important;padding:0 4px!important;border:0!important;border-bottom:1px solid #e4e4e4!important;background:#fff!important;border-radius:0!important;gap:18px!important;font-size:10px!important;letter-spacing:.45px!important;transition:padding-left .2s ease,color .2s ease,background .2s ease!important}
+  .header #nav .mobile-social-links a:hover,.header #nav .mobile-social-links a:focus-visible{padding-left:10px!important;border-color:#e4e4e4!important;background:#fafafa!important}
+  .header #nav .mobile-social-links a::after{content:attr(aria-label)!important;display:block!important;text-transform:uppercase!important;font-weight:900!important}
+  .header #nav .mobile-social-links svg{flex:0 0 18px!important;width:18px!important;height:18px!important}
+}
