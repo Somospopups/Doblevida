@@ -215,6 +215,8 @@ $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.cl
 
 // ---------- CHECKOUT ----------
 let checkoutShippingMethod='pickup';
+let checkoutPaymentMethod='';
+const MP_FEE_RATE=0.0629*1.21;
 
 function cartEntries(){
   return Object.entries(cart).filter(([id,q])=>validIds().has(id)&&q>0);
@@ -245,9 +247,13 @@ function renderShippingOptions(){
 function updateCheckoutTotals(){
   const sub=cartSubtotal();
   const ship=shippingCostFor(checkoutShippingMethod);
+  const base=sub+ship;
+  const mpFee=checkoutPaymentMethod==='mp'?Math.round(base*MP_FEE_RATE):0;
   $('#checkoutSubtotal').textContent=money(sub);
   $('#checkoutShipping').textContent=ship>0?money(ship):'GRATIS';
-  $('#checkoutTotal').textContent=money(sub+ship);
+  $('#checkoutMpFee').classList.toggle('hidden',checkoutPaymentMethod!=='mp');
+  $('#checkoutMpFeeAmount').textContent=money(mpFee);
+  $('#checkoutTotal').textContent=money(base+mpFee);
 }
 function openCheckout(){
   const entries=cartEntries();
@@ -261,7 +267,10 @@ function openCheckout(){
     }
   }
   drawer.classList.remove('open');
+  checkoutPaymentMethod='';
   renderShippingOptions();
+  document.querySelectorAll('.payment-method-card').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});
+  $('#checkoutPay').querySelector('strong').innerHTML='PAGAR CON<br>MERCADO PAGO';
   updateCheckoutTotals();
   $('#checkoutError').classList.add('hidden');
   $('#addressWrap').classList.toggle('hidden',checkoutShippingMethod==='pickup');
@@ -282,8 +291,18 @@ function validateCheckoutCustomer(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Ingresá un correo válido.';err.classList.remove('hidden');return false;}
   return true;
 }
+function selectPaymentMethod(method){
+  checkoutPaymentMethod=method;
+  document.querySelectorAll('.payment-method-card').forEach(button=>{
+    const selected=(method==='transfer'&&button.id==='checkoutTransfer')||(method==='mp'&&button.id==='checkoutPay');
+    button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
+  });
+  if(method!=='transfer')$('#transferDetails').classList.add('hidden');
+  updateCheckoutTotals();
+}
 $('#checkoutTransfer').addEventListener('click',()=>{
   if(!validateCheckoutCustomer())return;
+  selectPaymentMethod('transfer');
   const box=$('#transferDetails');
   const values={transferAlias:storeData.transferAlias||'doblevida.merch',transferHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferVerifyHolder:storeData.transferHolder||'Juan Manuel Córdoba',transferBank:storeData.transferBank||'Banco Macro',transferAccountType:storeData.transferAccountType||'Caja de ahorro',transferCbu:storeData.transferCbu||'2850320040095531034408'};
   Object.entries(values).forEach(([id,value])=>{$('#'+id).textContent=value});
@@ -310,6 +329,16 @@ document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventList
   clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1700);
 }));
 
+$('#checkoutPay').addEventListener('click',()=>{
+  if(!validateCheckoutCustomer())return;
+  if(checkoutPaymentMethod!=='mp'){
+    selectPaymentMethod('mp');
+    $('#checkoutPay').querySelector('strong').innerHTML='PRESIONÁ NUEVAMENTE<br>PARA CONTINUAR';
+    return;
+  }
+  $('#checkoutForm').requestSubmit();
+});
+
 $('#checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.target;
@@ -324,6 +353,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const address=(form.address.value||'').trim();
 
   if(!validateCheckoutCustomer()) return;
+  if(checkoutPaymentMethod!=='mp') return;
 
   const items=cartEntries().map(([id,q])=>{
     const variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S');
@@ -344,7 +374,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const payloadItems=Object.values(byKey).map(x=>({product_id:x.product_id,size:x.size,quantity:x.quantity}));
 
   payBtn.disabled=true;
-  payBtn.querySelector('span').textContent='PROCESANDO…';
+  payBtn.querySelector('strong').innerHTML='PROCESANDO…';
 
   try {
     const client=supabaseClient();
@@ -374,7 +404,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
     else if(s.includes('MP_NOT_CONFIGURED')) msg='El pago está siendo configurado. Probá más tarde.';
     err.textContent=msg; err.classList.remove('hidden');
     payBtn.disabled=false;
-    payBtn.querySelector('span').textContent='IR A PAGAR CON MERCADO PAGO';
+    payBtn.querySelector('strong').innerHTML='PAGAR CON<br>MERCADO PAGO';
   }
 });
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tienda oficial de merchandising de Doblevida.">
   <title>DOBLEVIDA — Tienda Oficial</title>
-  <link rel="stylesheet" href="styles.css?v=107">
+  <link rel="stylesheet" href="styles.css?v=110">
   <script src="config.js?v=107"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="app.js?v=107" defer></script>
@@ -72,10 +72,23 @@
         <div class="checkout-summary">
           <div><span>Subtotal</span><b id="checkoutSubtotal">$0</b></div>
           <div><span>Envío</span><b id="checkoutShipping">—</b></div>
+          <div class="checkout-mp-fee hidden" id="checkoutMpFee"><span>Cargo Mercado Pago (6,29% + IVA)</span><b id="checkoutMpFeeAmount">$0</b></div>
           <div class="checkout-total"><span>Total</span><b id="checkoutTotal">$0</b></div>
         </div>
         <p class="checkout-error hidden" id="checkoutError" role="alert"></p>
-        <button class="checkout-transfer" id="checkoutTransfer" type="button"><span>REALIZAR TRANSFERENCIA</span></button>
+        <p class="payment-methods-title">ELEGÍ CÓMO PAGAR</p>
+        <div class="payment-method-grid">
+          <button class="payment-method-card payment-method-transfer" id="checkoutTransfer" type="button" aria-pressed="false">
+            <span class="payment-method-arrow" aria-hidden="true">↗</span>
+            <span class="payment-method-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 19h34M10 19v20m7-20v20m14-20v20m7-20v20M6 39h36M24 7 6 16h36Z"/></svg></span>
+            <span class="payment-method-copy"><small>SIN CARGO ADICIONAL</small><strong>TRANSFERENCIA<br>BANCARIA</strong></span>
+          </button>
+          <button class="payment-method-card payment-method-mp" id="checkoutPay" type="button" aria-pressed="false">
+            <span class="payment-method-arrow" aria-hidden="true">↗</span>
+            <img class="payment-method-mp-logo" src="assets/mercado-pago-logo-oficial.svg" alt="Mercado Pago">
+            <span class="payment-method-copy"><small>CARGO DE SERVICIO: 6,29% + IVA</small><strong>PAGAR CON<br>MERCADO PAGO</strong></span>
+          </button>
+        </div>
         <div class="transfer-details hidden" id="transferDetails">
           <span>DATOS PARA TRANSFERIR</span>
           <dl class="transfer-account">
@@ -86,7 +99,6 @@
           <div class="transfer-copy-row"><span><small>CBU</small><strong id="transferCbu">2850320040095531034408</strong></span><button class="copy-bank-data" data-copy-target="transferCbu" type="button">COPIAR</button></div>
           <p>Antes de confirmar, verificá que el destinatario sea <b id="transferVerifyHolder">Juan Manuel Córdoba</b>. Conservá el comprobante para coordinar la confirmación y entrega.</p>
         </div>
-        <button class="checkout-pay checkout-pay-secondary" id="checkoutPay" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span>PAGAR CON MERCADO PAGO</span></button>
         <p class="checkout-note">Elegí transferencia o Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
       </form>
     </div>

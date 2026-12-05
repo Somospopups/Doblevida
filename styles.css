@@ -795,3 +795,24 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 
 /* v107: una sola confirmación de copiado, exclusivamente en el botón. */
 .transfer-copy-row::after,.transfer-copy-row.copy-success::after{content:none!important;display:none!important}
+
+/* Métodos de pago cuadrados */
+.payment-methods-title{margin:18px 0 9px;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.payment-method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.payment-method-card{position:relative;aspect-ratio:1/1;border:0;border-radius:0;padding:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;cursor:pointer;transition:transform .18s,box-shadow .18s;font-family:inherit}
+.payment-method-card:hover{transform:translateY(-2px)}
+.payment-method-card:active{transform:scale(.985)}
+.payment-method-transfer{background:#111;color:#fff}
+.payment-method-mp{background:#009ee3;color:#fff}
+.payment-method-arrow{position:absolute;right:12px;top:11px;font-size:16px;font-weight:400}
+.payment-method-icon{width:37px;height:37px;display:grid;place-items:center}
+.payment-method-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7}
+.payment-method-mp-logo{width:37px;height:37px;object-fit:contain;align-self:flex-start;background:#fff;border-radius:50%;padding:2px}
+.payment-method-copy small{display:block;font-size:7px;font-weight:800;letter-spacing:.7px;line-height:1.35;opacity:.78;margin-bottom:5px}
+.payment-method-copy strong{display:block;font-size:12px;line-height:1.08;letter-spacing:-.2px}
+.payment-method-card.selected{box-shadow:0 0 0 3px #fff,0 0 0 5px currentColor;z-index:2}
+.payment-method-card:disabled{opacity:.7;cursor:wait;transform:none}
+.checkout-mp-fee{animation:checkoutFeeIn .24s ease both}
+.checkout-mp-fee span{max-width:72%;line-height:1.25}
+@keyframes checkoutFeeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(max-width:380px){.payment-method-grid{gap:7px}.payment-method-card{padding:10px}.payment-method-copy strong{font-size:10px}.payment-method-copy small{font-size:6px}.payment-method-mp-logo,.payment-method-icon{width:33px;height:33px}}

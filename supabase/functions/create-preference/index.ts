@@ -112,6 +112,13 @@ Deno.serve(async (req) => {
       return json({ error: 'ERROR_PEDIDO' }, 500);
     }
 
+    // Cargo informado al comprador por utilizar Mercado Pago:
+    // comisión 6,29% + IVA 21%, calculada siempre sobre el total base del servidor.
+    const baseTotal = Number(orderRow.total);
+    const mercadoPagoFeeRate = 0.0629 * 1.21;
+    const mercadoPagoFee = Number((baseTotal * mercadoPagoFeeRate).toFixed(2));
+    const mercadoPagoTotal = Number((baseTotal + mercadoPagoFee).toFixed(2));
+
     const mpItems = (orderRow.items || []).map((row) => ({
       title: String(row.name || 'Merch Doblevida').slice(0, 200),
       description: `Talle ${row.size}`.slice(0, 200),
@@ -129,12 +136,30 @@ Deno.serve(async (req) => {
       });
     }
 
+    mpItems.push({
+      title: 'Cargo de servicio Mercado Pago',
+      description: '6,29% + IVA por procesamiento del pago',
+      quantity: 1,
+      unit_price: mercadoPagoFee.toFixed(2)
+    });
+
+    // El total guardado debe coincidir con el cobrado y con confirm-payment.
+    const { error: totalUpdateError } = await supabase
+      .from('orders')
+      .update({ total: mercadoPagoTotal })
+      .eq('id', orderId);
+    if (totalUpdateError) {
+      console.error('update Mercado Pago fee:', totalUpdateError.message);
+      await cancelOrder();
+      return json({ error: 'ERROR_ACTUALIZANDO_TOTAL' }, 500);
+    }
+
     // Orders API (Checkout Pro moderno): permite excluir account_money,
     // cosa que la API de preferencias clásica no deja hacer.
     const orderPayload = {
       type: 'online',
       processing_mode: 'manual',
-      total_amount: Number(orderRow.total).toFixed(2),
+      total_amount: mercadoPagoTotal.toFixed(2),
       external_reference: externalReference,
       payer: { email: customerEmail },
       items: mpItems,
@@ -183,7 +208,8 @@ Deno.serve(async (req) => {
       sandbox_init_point: mpOrder.checkout_url,
       order_id: orderId,
       public_order_number: orderRow.public_order_number,
-      total: orderRow.total
+      total: mercadoPagoTotal,
+      mercado_pago_fee: mercadoPagoFee
     });
   } catch (e) {
     console.error('create-preference fatal:', e?.message || e);
