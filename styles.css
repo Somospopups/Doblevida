@@ -761,3 +761,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 
 /* v104: firma secundaria POPUPS más legible. */
 @media(min-width:851px){.final-footer-bar .popups-seal__copy>span{font-size:6.5px!important;letter-spacing:.55px!important}}
+
+/* v105: ritmo vertical equilibrado entre catálogo y footer musical móvil. */
+@media(max-width:850px){.collection{padding-bottom:22px!important}}
