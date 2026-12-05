@@ -2,9 +2,9 @@ const products = [
   {id:1,name:'A LA MIERDA EL RESTO — Remera blanca',price:26000,img:'assets/oficial-a-la-mierda-el-resto.png',tag:'OFICIAL'},
   {id:4,name:'MINIVAN — Remera negra',price:26000,img:'assets/oficial-minivan.png',tag:'OFICIAL'},
   {id:5,name:'PESADILLAS — Remera negra',price:26000,img:'assets/oficial-pesadillas.png',tag:'OFICIAL'},
-  {id:6,name:'REFLEJO — Remera negra',price:26000,img:'assets/oficial-reflejo.png',tag:'OFICIAL'},
   {id:7,name:'RESPIRAR — Remera negra',price:26000,img:'assets/oficial-respirar.png',tag:'OFICIAL'},
   {id:8,name:'DONDE TODO — Remera blanca',price:26000,img:'assets/oficial-donde-todo.png',tag:'OFICIAL'},
+  {id:6,name:'REFLEJO — Remera negra',price:26000,img:'assets/oficial-reflejo.png',tag:'OFICIAL'},
   {id:2,name:'ICON DARK — Remera negra',price:26000,img:'assets/oficial-icon-dark.png',tag:'OFICIAL'},
   {id:3,name:'ICON WHITE — Remera blanca',price:26000,img:'assets/oficial-icon-white.png',tag:'OFICIAL'}
 ];
