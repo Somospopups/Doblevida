@@ -18,3 +18,7 @@
 /* Definición suave para prendas blancas sin cambiar el fondo blanco puro. */
 .white-shirt .product-image img{filter:drop-shadow(0 5px 5px rgba(0,0,0,.16)) drop-shadow(0 0 1px rgba(0,0,0,.22))}
 @media (hover:none){.card:hover .product-image img{transform:scale(.94)}}
+
+/* v009: pie mínimo, completamente blanco. */
+footer{display:block!important;background:#fff!important;padding:50px 5vw!important;border:0!important}
+footer img{display:block;width:90px;height:90px;object-fit:contain}
