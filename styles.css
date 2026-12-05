@@ -533,3 +533,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   #checkoutForm label.shipping-option{padding:13px 14px}
 }
 @media(prefers-reduced-motion:reduce){.checkout-modal,.checkout-inner,.checkout-close,.ship-radio::after{transition:none!important}}
+
+/* v065: encabezado sin palabras de navegación. */
+.header #nav,.header .menu-button{display:none!important}
