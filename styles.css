@@ -62,3 +62,10 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .modal-sizes{display:flex;flex-wrap:nowrap!important;gap:5px!important;width:max-content;max-width:100%}
 .modal-sizes::before{width:40px;height:44px;transform:translate(calc(var(--size-index) * 43px),-50%)}
 .modal-sizes button,.modal-sizes button.selected{width:38px!important;min-width:38px!important;height:38px!important;font-size:9px!important;flex:0 0 38px}
+
+/* v018: ficha más compacta y centrada, sin grandes vacíos laterales. */
+.product-modal{inset:50% auto auto 50%!important;width:min(1080px,calc(100vw - 48px));height:min(82vh,650px);max-height:calc(100vh - 32px);grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr);transform:translate(-50%,calc(-50% + 10px));box-shadow:0 24px 80px rgba(0,0,0,.18)}
+.product-modal.open{transform:translate(-50%,-50%)}
+.modal-product-preview{padding:10px 18px}
+.modal-detail{padding:36px 34px 24px}
+@media(max-width:850px){.product-modal{inset:50% auto auto 50%!important;width:calc(100vw - 16px);height:calc(100vh - 16px);max-height:calc(100vh - 16px);grid-template-columns:1fr;grid-template-rows:minmax(170px,42vh) minmax(0,1fr);transform:translate(-50%,calc(-50% + 8px))}.product-modal.open{transform:translate(-50%,-50%)}.modal-product-preview{padding:8px}.modal-detail{padding:12px 18px 14px}}
