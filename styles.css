@@ -325,3 +325,18 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .cart-size-picker>div{display:flex;gap:4px;flex-wrap:wrap}
 .cart-size-picker button{width:31px;height:29px;padding:0;border:1px solid #bbb!important;background:#fff!important;border-radius:0!important;font-size:8px;font-weight:800;cursor:pointer}
 .cart-size-picker button:hover{background:#111!important;color:#fff;transform:none}
+
+/* v046: carrito sin barra visible, laureles y retiro por talle. */
+#cartItems{scrollbar-width:none;-ms-overflow-style:none}
+#cartItems::-webkit-scrollbar{display:none;width:0;height:0}
+.drawer.cart-many .cart-row{padding:8px 0;grid-template-columns:52px minmax(0,1fr) 28px;gap:9px}
+.drawer.cart-many .cart-row>img{width:52px;height:62px}
+.drawer.cart-many .cart-row h4{margin:1px 0;font-size:10px}
+.drawer.cart-many .cart-product-data>span,.drawer.cart-many .cart-product-data>small{font-size:8px}
+.drawer.cart-many .qty{margin-top:5px}.drawer.cart-many .qty button{width:22px;height:22px}
+.cart-size-picker button{position:relative;isolation:isolate;overflow:visible}
+.cart-size-picker.add-picker button.selected{border-color:transparent!important;background:transparent!important;color:#111!important}
+.cart-size-picker.add-picker button.selected::before{content:'';position:absolute;z-index:-1;inset:-6px;background:url('assets/size-laurels.png') center/contain no-repeat;pointer-events:none}
+.cart-size-picker.remove-picker{border-color:#b51620}
+.cart-size-picker.remove-picker>span{color:#b51620}
+.cart-size-picker.remove-picker button{width:auto;min-width:38px;padding:0 7px}
