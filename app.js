@@ -219,7 +219,7 @@ function renderShippingOptions(){
   if(storeShipping.national) opts.push({v:'national',l:'Envío nacional',p:shippingCostFor('national')});
   if(!opts.length) opts.push({v:'pickup',l:'Retiro coordinado',p:0});
   if(!opts.find(o=>o.v===checkoutShippingMethod)) checkoutShippingMethod=opts[0].v;
-  wrap.innerHTML=opts.map(o=>`<label class="shipping-option"><input type="radio" name="shipping" value="${o.v}" ${o.v===checkoutShippingMethod?'checked':''}> <span>${o.l}</span><span class="ship-price">${o.p>0?money(o.p):'GRATIS'}</span></label>`).join('');
+  wrap.innerHTML=opts.map(o=>`<label class="shipping-option"><input type="radio" name="shipping" value="${o.v}" ${o.v===checkoutShippingMethod?'checked':''}><span class="ship-radio" aria-hidden="true"></span><span class="ship-label">${o.l}<small>${o.v==='pickup'?'Coordinamos día y lugar por WhatsApp':o.v==='local'?'Córdoba ciudad':'A todo el país'}</small></span><span class="ship-price${o.p>0?'':' free'}">${o.p>0?money(o.p):'GRATIS'}</span></label>`).join('');
   wrap.querySelectorAll('input[name=shipping]').forEach(r=>r.onchange=()=>{checkoutShippingMethod=r.value;updateCheckoutTotals();$('#addressWrap').classList.toggle('hidden',checkoutShippingMethod==='pickup');});
 }
 function updateCheckoutTotals(){
@@ -251,6 +251,8 @@ function openCheckout(){
 }
 $('#checkout').addEventListener('click',openCheckout);
 $('#checkoutClose').addEventListener('click',closeLayers);
+$('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLayers();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#checkoutModal').classList.contains('open'))closeLayers();});
 
 $('#checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -291,7 +293,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const payloadItems=Object.values(byKey).map(x=>({product_id:x.product_id,size:x.size,quantity:x.quantity}));
 
   payBtn.disabled=true;
-  payBtn.textContent='PROCESANDO…';
+  payBtn.querySelector('span').textContent='PROCESANDO…';
 
   try {
     const client=supabaseClient();
@@ -320,7 +322,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
     else if(s.includes('MP_NOT_CONFIGURED')) msg='El pago está siendo configurado. Probá más tarde.';
     err.textContent=msg; err.classList.remove('hidden');
     payBtn.disabled=false;
-    payBtn.textContent='IR A PAGAR CON MERCADO PAGO';
+    payBtn.querySelector('span').textContent='IR A PAGAR CON MERCADO PAGO';
   }
 });
 

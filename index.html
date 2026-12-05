@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tienda oficial de merchandising de Doblevida.">
   <title>DOBLEVIDA — Tienda Oficial</title>
-  <link rel="stylesheet" href="styles.css?v=063">
-  <script src="config.js?v=063"></script>
+  <link rel="stylesheet" href="styles.css?v=064">
+  <script src="config.js?v=064"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-  <script src="app.js?v=063" defer></script>
+  <script src="app.js?v=064" defer></script>
 </head>
 <body>
   <header class="header">
@@ -34,31 +34,37 @@
   </section>
 
   <!-- Checkout: datos del comprador y envío -->
-  <section class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-label="Finalizar compra">
-    <button class="modal-close" id="checkoutClose" type="button" aria-label="Cerrar">×</button>
+  <section class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="checkout-inner">
-      <p class="checkout-eyebrow">FINALIZAR COMPRA</p>
-      <h2>TUS DATOS</h2>
+      <header class="checkout-head">
+        <div>
+          <p class="checkout-eyebrow">FINALIZAR COMPRA</p>
+          <h2 id="checkoutTitle">Tus datos</h2>
+        </div>
+        <button class="checkout-close" id="checkoutClose" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
       <form id="checkoutForm" novalidate>
-        <label>Nombre y apellido *<input name="name" type="text" required autocomplete="name" maxlength="120" placeholder="Tu nombre"></label>
-        <label>Correo electrónico *<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder="tu@email.com"></label>
-        <label>Teléfono / WhatsApp *<input name="phone" type="tel" required autocomplete="tel" maxlength="40" placeholder="351 000 0000"></label>
-        <label>DNI (opcional)<input name="document" type="text" maxlength="40" placeholder="Solo si lo pedimos"></label>
+        <div class="checkout-fields">
+          <label class="field-full">Nombre y apellido *<input name="name" type="text" required autocomplete="name" maxlength="120" placeholder="Tu nombre"></label>
+          <label class="field-full">Correo electrónico *<input name="email" type="email" required autocomplete="email" maxlength="160" placeholder="tu@email.com"></label>
+          <label>Teléfono / WhatsApp *<input name="phone" type="tel" required autocomplete="tel" maxlength="40" placeholder="351 000 0000"></label>
+          <label><span>DNI <em>(opcional)</em></span><input name="document" type="text" inputmode="numeric" maxlength="40" placeholder="Sin puntos"></label>
+        </div>
         <fieldset class="shipping-fieldset">
-          <legend>FORMA DE ENTREGA *</legend>
+          <legend>Forma de entrega *</legend>
           <div id="shippingOptions" class="shipping-options"></div>
         </fieldset>
         <div id="addressWrap" class="address-wrap hidden">
           <label>Dirección de envío<textarea name="address" rows="2" maxlength="300" placeholder="Calle, número, depto, referencias"></textarea></label>
         </div>
         <div class="checkout-summary">
-          <div><span>SUBTOTAL</span><b id="checkoutSubtotal">$0</b></div>
-          <div><span>ENVÍO</span><b id="checkoutShipping">—</b></div>
-          <div class="checkout-total"><span>TOTAL</span><b id="checkoutTotal">$0</b></div>
+          <div><span>Subtotal</span><b id="checkoutSubtotal">$0</b></div>
+          <div><span>Envío</span><b id="checkoutShipping">—</b></div>
+          <div class="checkout-total"><span>Total</span><b id="checkoutTotal">$0</b></div>
         </div>
-        <p class="checkout-error hidden" id="checkoutError"></p>
-        <button class="checkout-pay" id="checkoutPay" type="submit">IR A PAGAR CON MERCADO PAGO</button>
-        <p class="checkout-note">Pagás de forma segura con Mercado Pago. Tus datos no se guardan en esta web.</p>
+        <p class="checkout-error hidden" id="checkoutError" role="alert"></p>
+        <button class="checkout-pay" id="checkoutPay" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span>IR A PAGAR CON MERCADO PAGO</span></button>
+        <p class="checkout-note">Pago procesado de forma segura por Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
       </form>
     </div>
   </section>
