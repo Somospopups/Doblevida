@@ -135,3 +135,10 @@ footer.music-footer{position:relative!important;height:250px!important;padding:2
 @keyframes musicRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(max-width:850px){footer.music-footer{height:210px!important;padding:15px 0!important}.music-lines{inset:14px 0}.music-logo{left:18px;width:115px;height:115px}.music-footer::after{width:190px;background:linear-gradient(90deg,#fff 0 45%,rgba(255,255,255,.94) 60%,rgba(255,255,255,0) 100%)}.row-1 a{font-size:9px}.row-2 a{font-size:14px}.row-3 a{font-size:10px}.row-4 a{font-size:17px}.row-5 a{font-size:9px}.song-set i{margin:0 11px}}
 @media(prefers-reduced-motion:reduce){.music-track{animation-duration:120s!important}}
+
+/* v025: logo principal exactamente centrado en la cabecera móvil. */
+@media(max-width:850px){
+  .header{position:sticky}
+  .header>.brand-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2}
+  .header>.menu-button,.header>.actions{position:relative;z-index:3}
+}
