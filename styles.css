@@ -722,3 +722,13 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .header #nav .mobile-menu-popups .popups-seal{width:auto!important;max-width:176px!important;min-height:36px!important;margin:0 auto!important;transform:none!important;-webkit-touch-callout:none!important;user-select:none!important;transition:transform .18s ease,box-shadow .18s ease!important}
   .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:0 0 0 2px #c5f711,0 4px 10px rgba(0,0,0,.14)!important}
 }
+
+/* v098: arte exacto de la píldora POPUPS en el menú móvil. */
+.mobile-popups-art{display:none}
+@media(max-width:850px){
+  .header #nav .mobile-menu-popups{height:58px!important;min-height:58px!important;flex-basis:58px!important}
+  .header #nav .mobile-menu-popups .popups-seal{display:block!important;width:181px!important;max-width:100%!important;height:54px!important;min-height:54px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal>.popups-seal__mark,.header #nav .mobile-menu-popups .popups-seal>.popups-seal__copy{display:none!important}
+  .header #nav .mobile-menu-popups .mobile-popups-art{display:block!important;width:181px!important;max-width:100%!important;height:54px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
+  .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #c5f711)!important}
+}
