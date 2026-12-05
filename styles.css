@@ -255,3 +255,12 @@ footer.always-music-footer{position:relative!important;display:block!important;h
 .always-music-logo{position:absolute;z-index:30;left:5vw;top:50%;transform:translateY(-50%);width:125px;height:125px;display:block}.always-music-logo img{width:100%!important;height:100%!important;object-fit:contain}
 .always-music-footer::after{content:'';position:absolute;z-index:25;left:0;top:0;bottom:0;width:250px;background:linear-gradient(90deg,#fff 0 48%,rgba(255,255,255,.96) 58%,rgba(255,255,255,.65) 75%,transparent 100%);pointer-events:none}
 @media(max-width:850px){footer.always-music-footer{height:148px!important;min-height:148px!important;padding:5px 0!important}.always-music-lines{inset:4px 0!important}.always-music-row{height:27px!important;line-height:27px!important}.always-music-logo{left:18px;width:94px;height:94px}.always-music-footer::after{width:155px}.always-music-row i{margin:0 7px}.always-music-row a:nth-of-type(6n+1){font-size:8px}.always-music-row a:nth-of-type(6n+2){font-size:14px}.always-music-row a:nth-of-type(6n+3){font-size:10px}.always-music-row a:nth-of-type(6n+4){font-size:16px}.always-music-row a:nth-of-type(6n+5){font-size:9px}.always-music-row a:nth-of-type(6n){font-size:12px}}
+
+/* v037: movimiento permanente dentro de contenido sobrado; nunca descubre un hueco. */
+.always-music-row{animation:alwaysDrift 22s ease-in-out infinite alternate!important;will-change:transform}
+.always-music-row:nth-child(even){animation-direction:alternate-reverse!important;animation-duration:26s!important}
+.always-music-row:nth-child(3){animation-duration:18s!important}
+.always-music-row:nth-child(5){animation-duration:24s!important}
+@keyframes alwaysDrift{from{transform:translate3d(-140px,0,0)}to{transform:translate3d(-560px,0,0)}}
+@media(max-width:850px){@keyframes alwaysDrift{from{transform:translate3d(-90px,0,0)}to{transform:translate3d(-360px,0,0)}}}
+@media(prefers-reduced-motion:reduce){.always-music-row{animation-duration:60s!important}}
