@@ -773,3 +773,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @keyframes copyButtonSuccess{0%{transform:scale(1)}28%{transform:scale(.86)}58%{transform:scale(1.09)}78%{transform:scale(.98)}100%{transform:scale(1)}}
 @keyframes copyRowSuccess{0%{transform:scale(1)}45%{transform:scale(1.015);background:#ededeb}100%{transform:scale(1);background:#fff}}
 @media(prefers-reduced-motion:reduce){.transfer-copy-row.copy-success,.transfer-copy-row .copy-bank-data.copied{animation:none!important}}
+
+/* v107: una sola confirmación de copiado, exclusivamente en el botón. */
+.transfer-copy-row::after,.transfer-copy-row.copy-success::after{content:none!important;display:none!important}
