@@ -840,3 +840,15 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @media(max-width:520px){.salesperson-popup{min-height:470px}.salesperson-circles{width:300px;height:300px}.salesperson-circle{width:128px;height:128px}.salesperson-circle:nth-child(1),.salesperson-circle:nth-child(3){left:12px}.salesperson-circle:nth-child(2),.salesperson-circle:nth-child(4){right:12px}.salesperson-heading{padding:0 18px}.salesperson-status{bottom:-4px}}
 @media(max-width:350px){.salesperson-circles{width:270px;height:280px}.salesperson-circle{width:116px;height:116px}}
 @media(prefers-reduced-motion:reduce){.salesperson-overlay.open .salesperson-circle{animation:salespersonCircleIn .01ms linear forwards}}
+
+/* Ayuda para escuchar canciones */
+.music-listen-hint{position:absolute;z-index:40;top:8px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#111;color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;white-space:nowrap;animation:musicHintPulse 2.4s ease-in-out 2}
+.music-listen-hint span{color:#c5f711;margin-right:5px}.always-music-row a{cursor:pointer}.always-music-row a:hover{text-decoration:underline;text-underline-offset:4px}
+@keyframes musicHintPulse{0%,100%{opacity:.78;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.025)}}
+@media(max-width:850px){.music-listen-hint{top:5px;max-width:calc(100% - 24px);font-size:7px;white-space:normal;text-align:center;padding:6px 9px}}
+
+/* Legibilidad de escritorio sin alterar el diseño móvil */
+@media(min-width:901px){
+  body{font-size:16px}.nav a,.menu-button,.actions button{font-size:12px}.section-head p,.card p,.checkout-note{font-size:13px;line-height:1.55}
+  .card h3{font-size:18px}.price{font-size:18px}.checkout-modal label,.shipping-option,.payment-method-copy small{font-size:12px}
+}

@@ -6,8 +6,8 @@ const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 
 let sb = null;
 let session = null;
-let state = { products: [], orders: [], trashedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
-let showingOrderTrash = false;
+let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let orderView = 'active';
 let page = 'dashboard';
 
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
@@ -101,8 +101,9 @@ async function loadAll(){
   ]);
   state.products = prods.data || [];
   const allOrders = ords.data || [];
-  state.orders = allOrders.filter(order=>!order.deleted_at);
-  state.trashedOrders = allOrders.filter(order=>order.deleted_at);
+  state.orders = allOrders.filter(order=>!order.deleted_at&&!order.archived_at);
+  state.trashedOrders = allOrders.filter(order=>order.deleted_at&&!order.archived_at);
+  state.archivedOrders = allOrders.filter(order=>order.archived_at);
   state.inventory = inv.data || [];
   state.movements = movs.data || [];
   state.data = {};
@@ -272,34 +273,46 @@ function orderStatusLabel(s){
 function payStatusLabel(s){
   return ({pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',cancelled:'Cancelado',refunded:'Reembolsado'})[s]||s;
 }
-function orderTable(list,trash=false){
-  if(!list.length) return `<div class="empty">${trash?'La papelera está vacía.':'Todavía no hay pedidos.'}</div>`;
+function orderTable(list,view='active'){
+  if(!list.length) return `<div class="empty">${view==='trash'?'La papelera está vacía.':view==='archive'?'El archivo está vacío.':'Todavía no hay pedidos.'}</div>`;
   return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>VENDEDOR</th><th>ENTREGA</th><th>ESTADO</th><th>ACCIÓN</th></tr></thead><tbody>${list.map(o=>{
     const items=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} ${i.size} ×${i.quantity}`).join('<br>');
     const protectedOrder=o.payment_status==='approved';
-    const action=trash?`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido">↶</button>`:`<button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados están protegidos':'Enviar a la papelera'}" ${protectedOrder?'disabled':''}>⌫</button>`;
+    let action='';
+    if(view==='archive') action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar desde archivo">↶</button>`;
+    else if(view==='trash') action=`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido">↶</button>`;
+    else action=`<span class="order-actions"><button class="order-action archive" data-archive-order="${o.id}" title="Archivar pedido">▣</button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Enviar a la papelera'}" ${protectedOrder?'disabled':''}>⌫</button></span>`;
     return `<tr data-order="${o.id}" style="cursor:pointer"><td data-label="Pedido"><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td data-label="Fecha">${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td data-label="Cliente">${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td data-label="Total" class="order-total">${money(o.total)}</td><td data-label="Pago"><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td data-label="Vendedor"><b>${o.salesperson||'—'}</b></td><td data-label="Entrega">${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td data-label="Estado"><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td data-label="Acción">${action}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 async function moveOrderToTrash(id,restore=false){
   const source=restore?state.trashedOrders:state.orders;
   const order=source.find(item=>item.id===id); if(!order)return;
-  if(!restore&&order.payment_status==='approved'){alert('Los pedidos con pago aprobado están protegidos.');return;}
+  if(!restore&&order.payment_status==='approved'){alert('Los pedidos aprobados se conservan usando ARCHIVAR.');return;}
   if(!restore&&!confirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
   const {error}=await getClient().from('orders').update({deleted_at:restore?null:new Date().toISOString()}).eq('id',id);
-  if(error){alert(error.message);return;}
-  await loadAll(); orders(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
+  if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
+}
+async function archiveOrder(id,restore=false){
+  const source=restore?state.archivedOrders:state.orders;
+  const order=source.find(item=>item.id===id); if(!order)return;
+  if(!restore&&!confirm(`¿Archivar ${order.public_order_number||'este pedido'}? Saldrá de los conteos activos.`))return;
+  const {error}=await getClient().from('orders').update({archived_at:restore?null:new Date().toISOString(),deleted_at:null}).eq('id',id);
+  if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
 }
 function orders(){
-  const list=showingOrderTrash?state.trashedOrders:state.orders;
-  $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${showingOrderTrash?'PAPELERA DE PEDIDOS':'GESTIÓN DE VENTAS'}</span><button class="secondary" id="toggleOrderTrash">${showingOrderTrash?'← VOLVER A PEDIDOS':`PAPELERA (${state.trashedOrders.length})`}</button></div><section class="panel">${orderTable(list,showingOrderTrash)}</section>`;
-  $('#toggleOrderTrash').onclick=()=>{showingOrderTrash=!showingOrderTrash;orders();};
+  const lists={active:state.orders,trash:state.trashedOrders,archive:state.archivedOrders};
+  const titles={active:'GESTIÓN DE VENTAS',trash:'PAPELERA DE PEDIDOS',archive:'ARCHIVO PERMANENTE'};
+  $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${titles[orderView]}</span><div class="order-view-buttons"><button class="secondary" data-order-view="active">PEDIDOS (${state.orders.length})</button><button class="secondary" data-order-view="archive">ARCHIVO (${state.archivedOrders.length})</button><button class="secondary" data-order-view="trash">PAPELERA (${state.trashedOrders.length})</button></div></div><section class="panel">${orderTable(lists[orderView],orderView)}</section>`;
+  document.querySelectorAll('[data-order-view]').forEach(btn=>btn.onclick=()=>{orderView=btn.dataset.orderView;orders();});
   document.querySelectorAll('[data-order]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.order-action'))return;orderDetail(Number(tr.dataset.order));});
   document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
   document.querySelectorAll('[data-restore-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.restoreOrder),true));
+  document.querySelectorAll('[data-archive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.archiveOrder)));
+  document.querySelectorAll('[data-unarchive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.unarchiveOrder),true));
 }
 function orderDetail(id){
-  const o=state.orders.find(x=>x.id===id); if(!o) return;
+  const o=[...state.orders,...state.trashedOrders,...state.archivedOrders].find(x=>x.id===id); if(!o) return;
   const items=(o.items||[]).map(i=>`<tr><td>${i.name}</td><td>${i.size}</td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${money(i.price*i.quantity)}</td></tr>`).join('');
   openDialog(`<h2>${o.public_order_number||('#'+o.id)}</h2>
     <p><b>${o.customer_name||''}</b><br>${o.customer_phone||''} · ${o.customer_email||''}${o.customer_document?`<br>DNI: ${o.customer_document}`:''}</p>

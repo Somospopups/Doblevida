@@ -116,3 +116,10 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
   .orders-toolbar+.panel .status{display:inline-block;width:max-content;padding:6px 8px;font-size:9px}
   .orders-toolbar+.panel .order-action{width:42px;height:42px;font-size:20px}
 }
+
+/* Archivo permanente y tipografía de escritorio */
+.order-actions{display:flex;gap:6px}.order-action.archive:hover{color:#174ea6;border-color:#174ea6;background:#eef4ff}.order-view-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:901px){
+  .side nav button{font-size:12px}.top h2{font-size:24px}.top small,.eyebrow{font-size:9px}.table th{font-size:9px}.table td{font-size:12px;line-height:1.5}.table td small{font-size:10px}.stat small,.stat span{font-size:10px}.stat strong{font-size:26px}.panel h3{font-size:17px}.form-grid label,.settings-card p{font-size:12px}button,input,select,textarea{font-size:12px}
+}
+@media(max-width:700px){.order-view-buttons{width:100%;justify-content:flex-start}.orders-toolbar{align-items:flex-start;flex-direction:column}.order-actions{justify-content:flex-start}}
