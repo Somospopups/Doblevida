@@ -135,15 +135,21 @@ function dashboard(){
   const sales = state.orders.filter(o=>['paid','preparing','ready_for_pickup','shipped','delivered'].includes(o.status)).reduce((n,o)=>n+Number(o.total||0),0);
   const stock = state.inventory.reduce((n,i)=>n+Number(i.stock||0),0);
   const pending = state.orders.filter(o=>o.payment_status==='pending'||o.status==='pending_payment').length;
-  $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="inventory">Actualizar inventario</button><button data-go="payments">Configurar cobros</button></div></article></section>`;
+  $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="products">Actualizar stock por producto</button><button data-go="payments">Configurar cobros</button></div></article></section>`;
   bindCommon();
 }
 
 // ---------- PRODUCTS ----------
 function saleBadge(m){return m==='preorder'?'PREVENTA':m==='soldout'?'AGOTADO':'EN STOCK'}
 function products(){
-  $('#content').innerHTML=`<div class="toolbar"><div><span class="eyebrow">${state.products.length} PRODUCTOS</span></div><button class="primary" data-action="new-product">＋ AGREGAR PRODUCTO</button></div><section class="product-grid">${state.products.map(p=>`<article class="admin-product ${p.active?'':'off'}"><div class="sale-badge ${p.sale_mode||'stock'}">${saleBadge(p.sale_mode||'stock')}</div><img src="${p.image_url||'assets/doblevida-logo-black.png'}"><h3>${p.name}</h3><strong>${money(p.price)}</strong><footer><button data-edit="${p.id}">EDITAR</button><button class="mode-button ${p.sale_mode==='preorder'?'selected':''}" aria-pressed="${p.sale_mode==='preorder'}" data-mode="${p.id}" data-next="preorder">PREVENTA</button><button class="mode-button ${p.sale_mode==='soldout'?'selected':''}" aria-pressed="${p.sale_mode==='soldout'}" data-mode="${p.id}" data-next="soldout">AGOTADO</button><button class="mode-button ${p.sale_mode==='stock'?'selected':''}" aria-pressed="${p.sale_mode==='stock'}" data-mode="${p.id}" data-next="stock">STOCK</button><button data-toggle="${p.id}">${p.active?'OCULTAR':'PUBLICAR'}</button><button class="danger" data-delete="${p.id}">ELIMINAR</button></footer></article>`).join('')}</section>`;
+  $('#content').innerHTML=`<div class="toolbar"><div><span class="eyebrow">${state.products.length} PRODUCTOS · STOCK INTEGRADO</span></div><button class="primary" data-action="new-product">＋ AGREGAR PRODUCTO</button></div><section class="product-grid">${state.products.map(p=>`<article class="admin-product ${p.active?'':'off'}"><div class="sale-badge ${p.sale_mode||'stock'}">${saleBadge(p.sale_mode||'stock')}</div>${p.active?'':'<div class="visibility-badge">◉ OCULTO EN LA TIENDA</div>'}<img src="${p.image_url||'assets/doblevida-logo-black.png'}"><h3>${p.name}</h3><strong>${money(p.price)}</strong><section class="card-stock"><div><span>STOCK POR TALLE</span><small>${SIZES.reduce((a,size)=>a+invFor(p.id,size),0)} unidades</small></div><div class="card-stock-grid">${SIZES.map(size=>`<label><span>${size}</span><input data-card-stock="${p.id}" data-size="${size}" type="number" min="0" value="${invFor(p.id,size)}"></label>`).join('')}</div></section><footer><button data-edit="${p.id}">EDITAR</button><button class="mode-button ${p.sale_mode==='preorder'?'selected':''}" aria-pressed="${p.sale_mode==='preorder'}" data-mode="${p.id}" data-next="preorder">PREVENTA</button><button class="mode-button ${p.sale_mode==='soldout'?'selected':''}" aria-pressed="${p.sale_mode==='soldout'}" data-mode="${p.id}" data-next="soldout">AGOTADO</button><button class="mode-button ${p.sale_mode==='stock'?'selected':''}" aria-pressed="${p.sale_mode==='stock'}" data-mode="${p.id}" data-next="stock">STOCK</button><button data-toggle="${p.id}">${p.active?'OCULTAR':'PUBLICAR'}</button><button class="danger" data-delete="${p.id}">ELIMINAR</button></footer></article>`).join('')}</section>`;
   bindCommon();
+  document.querySelectorAll('[data-card-stock]').forEach(i=>i.onchange=async()=>{
+    const client=getClient();
+    const {error}=await client.rpc('adjust_inventory',{p_product_id:Number(i.dataset.cardStock),p_size:i.dataset.size,p_new_stock:Math.max(0,Number(i.value)||0),p_note:'Ajuste desde tarjeta de producto'});
+    if(error){toast('No se pudo actualizar: '+error.message);return;}
+    await loadAll(); products(); toast('Stock '+i.dataset.size+' actualizado');
+  });
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>productForm(Number(b.dataset.edit)));
   document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{
     const p=state.products.find(x=>x.id==b.dataset.toggle);
@@ -152,10 +158,7 @@ function products(){
     await loadAll(); render(); toast(p.active?'Producto oculto':'Producto publicado');
   });
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
-    const p=state.products.find(x=>x.id==b.dataset.mode);
-    const requested=b.dataset.next;
-    // PREVENTA y AGOTADO son toggles: al pulsar nuevamente la opción activa,
-    // se desactiva y el producto vuelve al modo normal STOCK.
+    const p=state.products.find(x=>x.id==b.dataset.mode),requested=b.dataset.next;
     const next=(p.sale_mode===requested && requested!=='stock')?'stock':requested;
     const client=getClient();
     const {error}=await client.from('products').update({sale_mode:next}).eq('id',p.id);
@@ -305,15 +308,34 @@ function inventory(){
 // ---------- DATA ----------
 function data(){
   const d=state.data;
-  $('#content').innerHTML=`<section class="panel"><div class="panel-head"><h3>Datos públicos de la tienda</h3></div><form id="dataForm" class="form-grid"><label>Instagram<input name="instagram" value="${d.instagram||''}"></label><label>YouTube<input name="youtube" value="${d.youtube||''}"></label><label>Spotify<input name="spotify" value="${d.spotify||''}"></label><label>WhatsApp<input name="whatsapp" value="${d.whatsapp||''}"></label><label>Teléfono<input name="phone" value="${d.phone||''}"></label><label>Correo<input name="email" type="email" value="${d.email||''}"></label><label class="wide">Ciudad<input name="city" value="${d.city||''}"></label><label>Titular de la cuenta<input name="transferHolder" value="${d.transferHolder||'Juan Manuel Córdoba'}"></label><label>Banco<input name="transferBank" value="${d.transferBank||'Banco Macro'}"></label><label>Tipo de cuenta<input name="transferAccountType" value="${d.transferAccountType||'Caja de ahorro'}"></label><label>Alias para transferencias<input name="transferAlias" value="${d.transferAlias||'doblevida.merch'}" placeholder="doblevida.merch"></label><label class="wide">CBU<input name="transferCbu" inputmode="numeric" value="${d.transferCbu||'2850320040095531034408'}" maxlength="22"><small>Estos datos aparecen en el checkout. El CUIL no se publica.</small></label><label class="wide">Texto legal<textarea name="legal" rows="3">${d.legal||''}</textarea></label><button class="primary wide">GUARDAR DATOS</button></form></section>`;
-  $('#dataForm').onsubmit=async e=>{
-    e.preventDefault();
-    const client=getClient();
-    const value=Object.fromEntries(new FormData(e.target));
-    const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});
-    if(error){alert(error.message);return;}
-    await loadAll(); toast('Datos guardados');
+  const brandIcons={
+    instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
+    youtube:'<svg viewBox="0 0 24 24"><path d="M22 12s0-4-1-6c-.5-1-1.5-1.5-2.5-1.7C16.5 4 12 4 12 4s-4.5 0-6.5.3C4.5 4.5 3.5 5 3 6c-1 2-1 6-1 6s0 4 1 6c.5 1 1.5 1.5 2.5 1.7C7.5 20 12 20 12 20s4.5 0 6.5-.3c1-.2 2-.7 2.5-1.7 1-2 1-6 1-6Z"/><path class="solid" d="m10 9 5 3-5 3Z"/></svg>',
+    spotify:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M6.5 9.2c3.9-1.2 8.2-.8 11.2 1M7.3 12.4c3.3-1 7-.6 9.6.8M8 15.4c2.7-.7 5.6-.4 7.8.7"/></svg>',
+    whatsapp:'<svg viewBox="0 0 24 24"><path d="M20 11.7a8 8 0 0 1-11.8 7L4 20l1.3-4A8 8 0 1 1 20 11.7Z"/><path d="M8.3 7.8c.5 3 2.2 4.8 5.5 6l1.5-1.4 2 .9c-.5 2-1.8 2.7-3.3 2.5-4.7-.7-7.3-3.6-7.8-7.5-.1-1.2.8-2 2.1-.5Z"/></svg>'
   };
+  const icon=n=>`<span class="data-icon" aria-hidden="true">${brandIcons[n]||n}</span>`;
+  $('#content').innerHTML=`<form id="dataForm" class="data-settings">
+    <section class="settings-card social-settings"><div class="settings-heading"><div>${icon('◎')}<span><small>PRESENCIA DIGITAL</small><h3>Redes y contacto</h3></span></div><p>Canales públicos que aparecen en la tienda.</p></div><div class="settings-grid">
+      <label>${icon('instagram')}<span>Instagram<small>Perfil oficial de la banda</small></span><input name="instagram" value="${d.instagram||''}"></label>
+      <label>${icon('youtube')}<span>YouTube<small>Canal de videos</small></span><input name="youtube" value="${d.youtube||''}"></label>
+      <label>${icon('spotify')}<span>Spotify<small>Perfil del artista</small></span><input name="spotify" value="${d.spotify||''}"></label>
+      <label>${icon('whatsapp')}<span>WhatsApp<small>Consultas y coordinación</small></span><input name="whatsapp" value="${d.whatsapp||''}"></label>
+      <label>${icon('☎')}<span>Teléfono<small>Número público</small></span><input name="phone" value="${d.phone||''}"></label>
+      <label>${icon('@')}<span>Correo<small>Contacto administrativo</small></span><input name="email" type="email" value="${d.email||''}"></label>
+      <label class="wide">${icon('⌖')}<span>Ciudad<small>Ubicación de la tienda</small></span><input name="city" value="${d.city||''}"></label>
+    </div></section>
+    <section class="settings-card bank-settings"><div class="settings-heading"><div>${icon('$')}<span><small>COBROS</small><h3>Transferencia bancaria</h3></span></div><p>Estos son los datos que verá el cliente al finalizar la compra.</p></div><div class="settings-grid">
+      <label>${icon('☺')}<span>Titular de la cuenta</span><input name="transferHolder" value="${d.transferHolder||'Juan Manuel Córdoba'}"></label>
+      <label>${icon('B')}<span>Banco</span><input name="transferBank" value="${d.transferBank||'Banco Macro'}"></label>
+      <label>${icon('▤')}<span>Tipo de cuenta</span><input name="transferAccountType" value="${d.transferAccountType||'Caja de ahorro'}"></label>
+      <label>${icon('A')}<span>Alias</span><input name="transferAlias" value="${d.transferAlias||'doblevida.merch'}"></label>
+      <label class="wide">${icon('#')}<span>CBU<small>El CUIL nunca se publica.</small></span><input name="transferCbu" inputmode="numeric" value="${d.transferCbu||'2850320040095531034408'}" maxlength="22"></label>
+    </div></section>
+    <section class="settings-card legal-settings"><div class="settings-heading"><div>${icon('§')}<span><small>INFORMACIÓN</small><h3>Texto legal</h3></span></div></div><textarea name="legal" rows="4" placeholder="Información legal y condiciones de la tienda">${d.legal||''}</textarea></section>
+    <div class="data-save"><span>Revisá los datos antes de publicarlos.</span><button class="primary">GUARDAR CAMBIOS</button></div>
+  </form>`;
+  $('#dataForm').onsubmit=async e=>{e.preventDefault();const client=getClient();const value=Object.fromEntries(new FormData(e.target));const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){alert(error.message);return;}await loadAll();toast('Datos guardados');};
 }
 
 // ---------- PAYMENTS ----------
