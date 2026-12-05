@@ -6,7 +6,8 @@ const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 
 let sb = null;
 let session = null;
-let state = { products: [], orders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let state = { products: [], orders: [], trashedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let showingOrderTrash = false;
 let page = 'dashboard';
 
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
@@ -99,7 +100,9 @@ async function loadAll(){
     client.from('store_settings').select('*')
   ]);
   state.products = prods.data || [];
-  state.orders = ords.data || [];
+  const allOrders = ords.data || [];
+  state.orders = allOrders.filter(order=>!order.deleted_at);
+  state.trashedOrders = allOrders.filter(order=>order.deleted_at);
   state.inventory = inv.data || [];
   state.movements = movs.data || [];
   state.data = {};
@@ -269,16 +272,31 @@ function orderStatusLabel(s){
 function payStatusLabel(s){
   return ({pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',cancelled:'Cancelado',refunded:'Reembolsado'})[s]||s;
 }
-function orderTable(list){
-  if(!list.length) return '<div class="empty">Todavía no hay pedidos.</div>';
-  return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>VENDEDOR</th><th>ENTREGA</th><th>ESTADO</th></tr></thead><tbody>${list.map(o=>{
+function orderTable(list,trash=false){
+  if(!list.length) return `<div class="empty">${trash?'La papelera está vacía.':'Todavía no hay pedidos.'}</div>`;
+  return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>VENDEDOR</th><th>ENTREGA</th><th>ESTADO</th><th>ACCIÓN</th></tr></thead><tbody>${list.map(o=>{
     const items=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} ${i.size} ×${i.quantity}`).join('<br>');
-    return `<tr data-order="${o.id}" style="cursor:pointer"><td><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td>${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td>${money(o.total)}</td><td><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td><b>${o.salesperson||'—'}</b></td><td>${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td></tr>`;
+    const protectedOrder=o.payment_status==='approved';
+    const action=trash?`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido">↶</button>`:`<button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados están protegidos':'Enviar a la papelera'}" ${protectedOrder?'disabled':''}>⌫</button>`;
+    return `<tr data-order="${o.id}" style="cursor:pointer"><td><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td>${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td>${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td>${money(o.total)}</td><td><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td><b>${o.salesperson||'—'}</b></td><td>${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td>${action}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
+async function moveOrderToTrash(id,restore=false){
+  const source=restore?state.trashedOrders:state.orders;
+  const order=source.find(item=>item.id===id); if(!order)return;
+  if(!restore&&order.payment_status==='approved'){alert('Los pedidos con pago aprobado están protegidos.');return;}
+  if(!restore&&!confirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
+  const {error}=await getClient().from('orders').update({deleted_at:restore?null:new Date().toISOString()}).eq('id',id);
+  if(error){alert(error.message);return;}
+  await loadAll(); orders(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
+}
 function orders(){
-  $('#content').innerHTML=`<div class="toolbar"><span class="eyebrow">GESTIÓN DE VENTAS</span></div><section class="panel">${orderTable(state.orders)}</section>`;
-  document.querySelectorAll('[data-order]').forEach(tr=>tr.onclick=()=>orderDetail(Number(tr.dataset.order)));
+  const list=showingOrderTrash?state.trashedOrders:state.orders;
+  $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${showingOrderTrash?'PAPELERA DE PEDIDOS':'GESTIÓN DE VENTAS'}</span><button class="secondary" id="toggleOrderTrash">${showingOrderTrash?'← VOLVER A PEDIDOS':`PAPELERA (${state.trashedOrders.length})`}</button></div><section class="panel">${orderTable(list,showingOrderTrash)}</section>`;
+  $('#toggleOrderTrash').onclick=()=>{showingOrderTrash=!showingOrderTrash;orders();};
+  document.querySelectorAll('[data-order]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.order-action'))return;orderDetail(Number(tr.dataset.order));});
+  document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
+  document.querySelectorAll('[data-restore-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.restoreOrder),true));
 }
 function orderDetail(id){
   const o=state.orders.find(x=>x.id===id); if(!o) return;

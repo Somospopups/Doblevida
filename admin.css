@@ -95,3 +95,7 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 .salesperson-admin-row{margin:15px 0}.salesperson-admin-row>div{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-bottom:7px}.salesperson-admin-row strong{font-size:10px}.salesperson-admin-row>div>span{text-align:right}.salesperson-admin-row>div>span b{display:block;font-size:9px}.salesperson-admin-row>div>span small{font-size:7px;color:var(--muted)}
 .salesperson-admin-row>i{display:block;height:9px;background:#eee}.salesperson-admin-row>i>em{display:block;height:100%;background:#111;transition:width .45s ease}.salesperson-admin-row.leader>i>em{background:#25d366}.salesperson-admin-row.leader>div>strong:after{content:' · LÍDER';font-size:6px;color:var(--ok);letter-spacing:.7px}
 .salesperson-chart>p{font-size:7px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin:18px 0 0}
+
+/* Papelera recuperable de pedidos */
+.orders-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-action{width:32px;height:32px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:17px;line-height:1}.order-action.delete:hover{color:#b42318;border-color:#b42318;background:#fff4f2}.order-action.restore:hover{color:#08783e;border-color:#08783e;background:#effcf5}.order-action:disabled{opacity:.25;cursor:not-allowed}
