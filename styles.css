@@ -34,3 +34,11 @@ footer img{display:block;width:90px;height:90px;object-fit:contain}
 .modal-buy,#modalAdd{height:42px;min-height:42px}
 .modal-detail>p:last-child{margin:12px 0 0}
 @media(max-width:850px){.product-modal{display:grid;grid-template-rows:minmax(180px,42vh) minmax(0,1fr);height:calc(100vh - 16px);max-height:calc(100vh - 16px);overflow:hidden}.modal-product-preview{height:100%;padding:10px}.modal-detail{height:100%;padding:12px 18px 14px;justify-content:flex-start}.modal-detail h2{font-size:clamp(20px,6vw,28px);margin:6px 0}.modal-size-title{margin-top:12px}.modal-sizes{margin:6px 0 10px}.modal-sizes button{height:32px}.modal-buy,#modalAdd{height:38px;min-height:38px}.modal-detail>p:last-child{display:none}}
+
+/* v011: definición de prendas blancas también dentro de la ficha. */
+.product-modal.white-product .modal-product-preview img{filter:drop-shadow(0 8px 7px rgba(0,0,0,.20)) drop-shadow(0 0 2px rgba(0,0,0,.28))}
+/* El talle elegido queda enmarcado por los laureles oficiales. */
+.modal-sizes button{position:relative;isolation:isolate;overflow:visible}
+.modal-sizes button.selected{background:#fff;color:#111;border:2px solid #111}
+.modal-sizes button.selected::before{content:'';position:absolute;z-index:-1;inset:-5px;background:url('assets/size-laurels.png') center/contain no-repeat;opacity:.9;pointer-events:none}
+.modal-sizes button.selected::after{content:'';position:absolute;z-index:-2;inset:3px;background:#fff}

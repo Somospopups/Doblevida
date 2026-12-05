@@ -42,6 +42,7 @@ function closeLayers(){drawer.classList.remove('open');modal.classList.remove('o
 function openProduct(id){
   const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;
   $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name;
+  modal.classList.toggle('white-product',p.name.includes('blanca'));
   modal.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow='hidden';
 }
 
