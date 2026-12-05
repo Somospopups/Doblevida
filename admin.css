@@ -99,3 +99,20 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 /* Papelera recuperable de pedidos */
 .orders-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .order-action{width:32px;height:32px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:17px;line-height:1}.order-action.delete:hover{color:#b42318;border-color:#b42318;background:#fff4f2}.order-action.restore:hover{color:#08783e;border-color:#08783e;background:#effcf5}.order-action:disabled{opacity:.25;cursor:not-allowed}
+
+/* Pedidos legibles como tarjetas en celular */
+@media (max-width:700px){
+  .orders-toolbar{align-items:center;margin-bottom:12px}.orders-toolbar .secondary{padding:10px 12px;white-space:nowrap}
+  .orders-toolbar+.panel{padding:0;background:transparent;border:0;box-shadow:none}
+  .orders-toolbar+.panel .table-wrap{overflow:visible}
+  .orders-toolbar+.panel .table,.orders-toolbar+.panel tbody,.orders-toolbar+.panel tr,.orders-toolbar+.panel td{display:block;width:100%}
+  .orders-toolbar+.panel thead{display:none}
+  .orders-toolbar+.panel tr{box-sizing:border-box;margin:0 0 14px;padding:14px 14px 10px;background:#fff;border:1px solid #ddd;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .orders-toolbar+.panel td{box-sizing:border-box;display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0!important;border:0;border-bottom:1px solid #eee;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+  .orders-toolbar+.panel td:before{content:attr(data-label);font-size:8px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#777;padding-top:2px}
+  .orders-toolbar+.panel td:first-child{padding-top:0!important;font-size:14px}.orders-toolbar+.panel td:first-child b{font-size:15px}.orders-toolbar+.panel td:first-child small{display:block;margin-top:4px;color:#555}
+  .orders-toolbar+.panel td.order-total{font-size:17px;font-weight:900}
+  .orders-toolbar+.panel td:last-child{border-bottom:0;padding-bottom:0!important;align-items:center}
+  .orders-toolbar+.panel .status{display:inline-block;width:max-content;padding:6px 8px;font-size:9px}
+  .orders-toolbar+.panel .order-action{width:42px;height:42px;font-size:20px}
+}
