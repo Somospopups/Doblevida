@@ -567,3 +567,9 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .grid .card.sold-out .product-image img{opacity:.75!important}
 }
 @media(max-width:480px){.grid .product-image{min-height:65vw!important}}
+
+/* v072: wordmark horizontal en encabezado, monograma reservado para el pie. */
+.header .brand-wordmark{width:210px!important;height:58px!important;display:flex;align-items:center}
+.header .brand-wordmark img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center}
+@media(max-width:850px){.header .brand-wordmark{width:176px!important;height:50px!important}.header .brand-wordmark img{object-position:center!important}}
+@media(max-width:390px){.header .brand-wordmark{width:150px!important}}
