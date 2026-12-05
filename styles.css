@@ -851,3 +851,8 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   body{font-size:16px}.nav a,.menu-button,.actions button{font-size:12px}.section-head p,.card p,.checkout-note{font-size:13px;line-height:1.55}
   .card h3{font-size:18px}.price{font-size:18px}.checkout-modal label,.shipping-option,.payment-method-copy small{font-size:12px}
 }
+
+/* Aviso musical siempre por encima de todas las canciones */
+.music-listen-hint{top:9px!important;left:160px!important}
+.always-music-lines{top:31px!important}
+@media(max-width:850px){.music-listen-hint{top:7px!important;left:106px!important}.always-music-lines{top:27px!important}}
