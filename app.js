@@ -13,6 +13,7 @@ const FALLBACK_PRODUCTS = [
 let products = FALLBACK_PRODUCTS.slice();
 let stockMap = {}; // product_id -> {size: available}
 let storeShipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
+let storeData = {transferAlias:'doblevida.merch'};
 let usingSupabase = false;
 
 // Estado del carrito (siempre derivado del catálogo vivo)
@@ -73,6 +74,9 @@ async function loadCatalog(){
       .select('key,value');
     const ship = (settings||[]).find(s => s.key === 'shipping');
     if(ship && ship.value) storeShipping = {...storeShipping, ...ship.value};
+    const publicData=(settings||[]).find(s=>s.key==='store_data');
+    if(publicData&&publicData.value) storeData={...storeData,...publicData.value};
+    const aliasEl=$('#transferAlias'); if(aliasEl) aliasEl.textContent=storeData.transferAlias||'doblevida.merch';
 
     usingSupabase = true;
     renderProducts();
@@ -254,6 +258,27 @@ $('#checkoutClose').addEventListener('click',closeLayers);
 $('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLayers();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#checkoutModal').classList.contains('open'))closeLayers();});
 
+function validateCheckoutCustomer(){
+  const form=$('#checkoutForm'),err=$('#checkoutError');
+  err.classList.add('hidden');
+  const name=(form.name.value||'').trim(),email=(form.email.value||'').trim(),phone=(form.phone.value||'').trim();
+  if(!name||!email||!phone){err.textContent='Completá nombre, correo y teléfono.';err.classList.remove('hidden');return false;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Ingresá un correo válido.';err.classList.remove('hidden');return false;}
+  return true;
+}
+$('#checkoutTransfer').addEventListener('click',()=>{
+  if(!validateCheckoutCustomer())return;
+  const box=$('#transferDetails'),alias=$('#transferAlias');
+  alias.textContent=storeData.transferAlias||'doblevida.merch';
+  box.classList.remove('hidden');
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('#copyTransferAlias').addEventListener('click',async e=>{
+  const alias=$('#transferAlias').textContent.trim();
+  try{await navigator.clipboard.writeText(alias);e.currentTarget.textContent='COPIADO ✓';setTimeout(()=>e.currentTarget.textContent='COPIAR',1200);}
+  catch(_){const r=document.createRange();r.selectNodeContents($('#transferAlias'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+});
+
 $('#checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.target;
@@ -267,12 +292,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   const document=(form.document.value||'').trim();
   const address=(form.address.value||'').trim();
 
-  if(!name||!email||!phone){
-    err.textContent='Completá nombre, correo y teléfono.'; err.classList.remove('hidden'); return;
-  }
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
-    err.textContent='Ingresá un correo válido.'; err.classList.remove('hidden'); return;
-  }
+  if(!validateCheckoutCustomer()) return;
 
   const items=cartEntries().map(([id,q])=>{
     const variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S');

@@ -19,3 +19,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}.app,.top,.app main,.panel
 .admin-product footer .mode-button.selected::before{content:'✓';margin-right:6px;font-weight:900}
 .admin-product footer .mode-button:not(.selected):hover{background:#eee}
 .admin-product footer .mode-button:active{transform:scale(.97)}
+
+/* v068: ayuda para el alias de transferencias. */
+.form-grid label small{font-weight:400;color:#777;line-height:1.4}

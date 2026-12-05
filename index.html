@@ -63,8 +63,14 @@
           <div class="checkout-total"><span>Total</span><b id="checkoutTotal">$0</b></div>
         </div>
         <p class="checkout-error hidden" id="checkoutError" role="alert"></p>
-        <button class="checkout-pay" id="checkoutPay" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span>IR A PAGAR CON MERCADO PAGO</span></button>
-        <p class="checkout-note">Pago procesado de forma segura por Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
+        <button class="checkout-transfer" id="checkoutTransfer" type="button"><span>REALIZAR TRANSFERENCIA</span></button>
+        <div class="transfer-details hidden" id="transferDetails">
+          <span>ALIAS DE TRANSFERENCIA</span>
+          <div><strong id="transferAlias">doblevida.merch</strong><button id="copyTransferAlias" type="button">COPIAR</button></div>
+          <p>Transferí el total indicado y conservá el comprobante. Doblevida coordinará la confirmación y entrega.</p>
+        </div>
+        <button class="checkout-pay checkout-pay-secondary" id="checkoutPay" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span>PAGAR CON MERCADO PAGO</span></button>
+        <p class="checkout-note">Elegí transferencia o Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
       </form>
     </div>
   </section>
