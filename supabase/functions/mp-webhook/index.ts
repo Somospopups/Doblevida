@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
       auth: { persistSession: false }
     });
 
-    // Identifica el pago desde el body o la query (IPN y webhooks nuevos)
+    // Identifica el recurso desde el body o la query (IPN y webhooks nuevos)
     let paymentId = null;
     let topic = null;
 
@@ -38,8 +38,11 @@ Deno.serve(async (req) => {
         if (body?.type === 'payment' || body?.topic === 'payment') {
           topic = 'payment';
           paymentId = body?.data?.id ? String(body.data.id) : paymentId;
+        } else if (body?.type === 'order') {
+          // Orders API (Checkout Pro moderno) avisa type=order
+          topic = 'order';
+          paymentId = body?.data?.id ? String(body.data.id) : paymentId;
         } else if (body?.type === 'merchant_order') {
-          // Checkout Pro también puede avisar merchant_order; el pago se consulta igual
           topic = body.type;
           paymentId = body?.data?.id ? String(body.data.id) : paymentId;
         }
@@ -50,7 +53,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (topic && topic !== 'payment' && !paymentId) {
+    if (topic && topic !== 'payment' && topic !== 'order' && !paymentId) {
       return json({ ok: true, ignored: topic });
     }
 
@@ -58,19 +61,57 @@ Deno.serve(async (req) => {
       return json({ ok: true, ignored: 'sin_payment_id' });
     }
 
-    // CONSULTA AUTORITATIVA en Mercado Pago con el Access Token del servidor
-    const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
-      headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` }
-    });
+    let externalReference = null;
+    let mpStatus = null;
+    let paymentIdStr = null;
+    let preferenceId = null;
 
-    if (!mpRes.ok) {
-      console.error('payments fetch:', mpRes.status, await mpRes.text());
-      return json({ error: 'MP_QUERY_FAILED' }, 502);
+    if (topic === 'order') {
+      // ---- Orders API: consulta la orden y mapea su estado ----
+      const oRes = await fetch(`https://api.mercadopago.com/v1/orders/${paymentId}`, {
+        headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` }
+      });
+      if (!oRes.ok) {
+        console.error('orders fetch:', oRes.status, await oRes.text());
+        return json({ error: 'MP_QUERY_FAILED' }, 502);
+      }
+      const mpOrder = await oRes.json();
+      externalReference = mpOrder.external_reference;
+      preferenceId = mpOrder.id;
+
+      const txPay = mpOrder?.transactions?.payments?.[0];
+      paymentIdStr = String(txPay?.id || mpOrder.id);
+
+      const st = mpOrder.status;
+      const detail = mpOrder.status_detail;
+      if (st === 'processed' && (detail === 'accredited' || detail === 'partially_refunded')) {
+        mpStatus = 'approved';
+      } else if (st === 'failed') {
+        mpStatus = 'rejected';
+      } else if (st === 'canceled') {
+        mpStatus = 'cancelled';
+      } else if (st === 'refunded') {
+        mpStatus = 'refunded';
+      } else {
+        mpStatus = 'pending'; // created | processing | action_required
+      }
+    } else {
+      // ---- Pagos clásicos: consulta el pago directamente en MP ----
+      const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+        headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` }
+      });
+
+      if (!mpRes.ok) {
+        console.error('payments fetch:', mpRes.status, await mpRes.text());
+        return json({ error: 'MP_QUERY_FAILED' }, 502);
+      }
+
+      const payment = await mpRes.json();
+      externalReference = payment.external_reference;
+      mpStatus = payment.status; // approved | pending | in_process | rejected | cancelled | refunded | charged_back
+      paymentIdStr = String(payment.id);
+      preferenceId = payment.preference_id || null;
     }
-
-    const payment = await mpRes.json();
-    const externalReference = payment.external_reference;
-    const mpStatus = payment.status; // approved | pending | in_process | rejected | cancelled | refunded | charged_back
 
     if (!externalReference) {
       return json({ ok: true, ignored: 'sin_external_reference' });
@@ -92,14 +133,12 @@ Deno.serve(async (req) => {
       return json({ ok: true, ignored: 'pedido_inexistente' });
     }
 
-    const paymentIdStr = String(payment.id);
-
     // ---- PAGO APROBADO ----
     if (mpStatus === 'approved') {
       const { data: result, error } = await supabase.rpc('approve_order_stock', {
         p_order_id: orderId,
         p_payment_id: paymentIdStr,
-        p_preference_id: payment.preference_id || null
+        p_preference_id: preferenceId
       });
 
       if (error) {

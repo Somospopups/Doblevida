@@ -15,12 +15,17 @@
     <p class="pay-order" id="payOrder"></p>
     <a class="pay-button" href="index.html">VOLVER A LA TIENDA</a>
   </main>
+  <script src="config.js?v=061"></script>
   <script>
     (function () {
       var ref = new URLSearchParams(location.search).get('ref');
       var el = document.getElementById('payOrder');
       if (ref && /^\d+$/.test(ref)) {
         el.textContent = 'PEDIDO Nº DV-' + String(ref).padStart(5, '0');
+        // Confirma el pago contra Mercado Pago al volver del checkout
+        fetch('https://ujtmgwxmvdguglfrwemt.supabase.co/functions/v1/confirm-payment?ref=' + encodeURIComponent(ref), {
+          headers: { apikey: (window.DV_CONFIG && window.DV_CONFIG.supabaseAnonKey) || '' }
+        }).catch(function () {});
       }
     })();
   </script>

@@ -113,68 +113,74 @@ Deno.serve(async (req) => {
     }
 
     const mpItems = (orderRow.items || []).map((row) => ({
-      id: `${row.product_id}-${row.size}`,
       title: String(row.name || 'Merch Doblevida').slice(0, 200),
       description: `Talle ${row.size}`.slice(0, 200),
-      picture_url: row.image_url ? absoluteUrl(row.image_url, SITE_URL) : undefined,
       quantity: Number(row.quantity),
-      unit_price: Number(row.price),
-      currency_id: 'ARS'
+      unit_price: Number(row.price).toFixed(2)
     }));
 
-    const functionsBase = `${SUPABASE_URL}/functions/v1`;
+    // El envío va como ítem aparte para que la suma coincida con total_amount
+    if (Number(orderRow.shipping_cost) > 0) {
+      mpItems.push({
+        title: 'Envío',
+        description: 'Costo de envío',
+        quantity: 1,
+        unit_price: Number(orderRow.shipping_cost).toFixed(2)
+      });
+    }
 
-    const preference = {
-      items: mpItems,
-      payer: {
-        name: customerName.slice(0, 60),
-        email: customerEmail
-      },
-      back_urls: {
-        success: `${SITE_URL}/pago-exito.html?ref=${externalReference}`,
-        pending: `${SITE_URL}/pago-pendiente.html?ref=${externalReference}`,
-        failure: `${SITE_URL}/pago-rechazado.html?ref=${externalReference}`
-      },
-      auto_return: 'approved',
+    // Orders API (Checkout Pro moderno): permite excluir account_money,
+    // cosa que la API de preferencias clásica no deja hacer.
+    const orderPayload = {
+      type: 'online',
+      processing_mode: 'manual',
+      total_amount: Number(orderRow.total).toFixed(2),
       external_reference: externalReference,
-      notification_url: `${functionsBase}/mp-webhook`,
-      statement_descriptor: 'DOBLEVIDA',
-      payment_methods: {
-        excluded_payment_types: [],
-        installments: 12
-      },
-      metadata: {
-        order_id: String(orderId),
-        public_order_number: orderRow.public_order_number
+      payer: { email: customerEmail },
+      items: mpItems,
+      config: {
+        // notification_url no existe en Orders API: el webhook se configura
+        // desde el panel de MP. La confirmación al volver la hace confirm-payment.
+        payment_method: {
+          not_allowed_types: ['account_money'],
+          max_installments: 12
+        },
+        online: {
+          success_url: `${SITE_URL}/pago-exito.html?ref=${externalReference}`,
+          failure_url: `${SITE_URL}/pago-rechazado.html?ref=${externalReference}`,
+          pending_url: `${SITE_URL}/pago-pendiente.html?ref=${externalReference}`,
+          auto_return: 'approved'
+        }
       }
     };
 
-    const mpRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    const mpRes = await fetch('https://api.mercadopago.com/v1/orders', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'X-Idempotency-Key': crypto.randomUUID()
       },
-      body: JSON.stringify(preference)
+      body: JSON.stringify(orderPayload)
     });
 
     if (!mpRes.ok) {
       const errText = await mpRes.text();
-      console.error('Mercado Pago preference error:', mpRes.status, errText);
+      console.error('Mercado Pago order error:', mpRes.status, errText);
       await cancelOrder();
       return json({ error: 'ERROR_MERCADO_PAGO' }, 502);
     }
 
-    const pref = await mpRes.json();
+    const mpOrder = await mpRes.json();
 
     await supabase
       .from('orders')
-      .update({ mercado_pago_preference_id: pref.id })
+      .update({ mercado_pago_preference_id: mpOrder.id })
       .eq('id', orderId);
 
     return json({
-      init_point: pref.init_point,
-      sandbox_init_point: pref.sandbox_init_point,
+      init_point: mpOrder.checkout_url,
+      sandbox_init_point: mpOrder.checkout_url,
       order_id: orderId,
       public_order_number: orderRow.public_order_number,
       total: orderRow.total
@@ -184,8 +190,3 @@ Deno.serve(async (req) => {
     return json({ error: 'ERROR_INTERNO' }, 500);
   }
 });
-
-function absoluteUrl(path, siteUrl) {
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${siteUrl}/${String(path).replace(/^\/+/, '')}`;
-}
