@@ -154,3 +154,8 @@ footer.music-footer{visibility:visible!important;opacity:1!important;min-height:
 @keyframes musicLeft{from{transform:translate(0,-50%)}to{transform:translate(-50%,-50%)}}
 @keyframes musicRight{from{transform:translate(-50%,-50%)}to{transform:translate(0,-50%)}}
 @media(max-width:850px){.header>.brand-logo{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;z-index:2}.header>.menu-button,.header>.actions{position:relative;z-index:3}footer.music-footer{min-height:210px!important}.music-row{height:36px!important}}
+
+/* v028: revelado suave al desplazarse, sin comprometer accesibilidad. */
+.reveal-ready .section-head,.reveal-ready .card,.reveal-ready .music-footer{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .75s cubic-bezier(.2,.8,.2,1) var(--reveal-delay,0ms)}
+.reveal-ready .section-head.is-visible,.reveal-ready .card.is-visible,.reveal-ready .music-footer.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.section-head,.card,.music-footer{opacity:1!important;transform:none!important;transition:none!important}}

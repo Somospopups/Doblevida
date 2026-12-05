@@ -68,11 +68,22 @@ $('#modalBuy').addEventListener('click',()=>{if(selectedProduct){add(selectedPro
 $('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart;if(act==='plus')cart[id]=(cart[id]||0)+1;if(act==='minus'){cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];}if(act==='remove')delete cart[id];persist();});
 $('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));});
 $('#menuBtn').addEventListener('click',()=>{$('#nav').classList.toggle('open');overlay.classList.toggle('open');});
-$('#searchBtn').addEventListener('click',()=>$('#searchbar').classList.add('open')); $('#closeSearch').addEventListener('click',()=>$('#searchbar').classList.remove('open'));
-$('#searchInput').addEventListener('input',e=>renderProducts(products.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))));
 $('#checkout').addEventListener('click',()=>alert('El pago con Mercado Pago se conectará en la próxima etapa.'));
 renderProducts();
 renderCart();
+
+// Aparición progresiva al hacer scroll, con fallback visible si no hay soporte.
+function initScrollReveal(){
+  const items=[...document.querySelectorAll('.section-head,.card,.music-footer')];
+  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.documentElement.classList.add('reveal-ready');
+  items.forEach((el,i)=>el.style.setProperty('--reveal-delay',`${Math.min(i%4,3)*70}ms`));
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+  }),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
+  items.forEach(el=>observer.observe(el));
+}
+initScrollReveal();
 // Failsafe: no invisible layer may intercept storefront clicks.
 document.querySelectorAll('.intro-loader').forEach(el => el.remove());
 
