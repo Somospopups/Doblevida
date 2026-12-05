@@ -369,7 +369,28 @@ function initScrollReveal(){
   items.forEach(el=>observer.observe(el));
 }
 initScrollReveal();
-document.querySelectorAll('.intro-loader').forEach(el => el.remove());
+function playIntro(){
+  const loader=$('#introLoader'),logo=loader?.querySelector('img'),target=document.querySelector('.header .brand-logo');
+  if(!loader||!logo||!target)return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){loader.remove();return;}
+  const finish=()=>{loader.classList.add('leaving');setTimeout(()=>loader.remove(),360)};
+  requestAnimationFrame(()=>{
+    const r=target.getBoundingClientRect();
+    const startWidth=Math.min(430,window.innerWidth*.72);
+    const startLeft=(window.innerWidth-startWidth)/2;
+    const naturalRatio=(logo.naturalHeight&&logo.naturalWidth)?logo.naturalHeight/logo.naturalWidth:.86;
+    const startHeight=startWidth*naturalRatio;
+    const startTop=(window.innerHeight-startHeight)/2;
+    const anim=logo.animate([
+      {left:startLeft+'px',top:startTop+'px',width:startWidth+'px',height:startHeight+'px',opacity:0,transform:'scale(.86)'},
+      {left:startLeft+'px',top:startTop+'px',width:startWidth+'px',height:startHeight+'px',opacity:1,transform:'scale(1)',offset:.2},
+      {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1,transform:'scale(1)'}
+    ],{duration:1250,easing:'cubic-bezier(.22,.8,.2,1)',fill:'forwards'});
+    anim.onfinish=finish;
+    anim.oncancel=finish;
+  });
+}
+if(document.readyState==='complete')playIntro();else window.addEventListener('load',playIntro,{once:true});
 
 // Lupa de la ficha: amplía el estampado siguiendo el cursor o el dedo.
 const zoomPreview=$('#modalPreview'), zoomImg=$('#modalProductImage'), zoomLens=$('#zoomLens');

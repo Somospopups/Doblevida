@@ -590,3 +590,9 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .header .brand-stereo-v2{width:122px!important;height:70px!important;padding:3px 0!important;overflow:visible!important}
 .header .brand-stereo-v2 img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:left center!important;transform:none!important;clip-path:none!important}
 @media(max-width:850px){.header .brand-stereo-v2{width:104px!important;height:60px!important;padding:3px 0!important}.header .brand-stereo-v2 img{object-position:center!important}}
+
+/* v078: animación de entrada hacia el logo permanente. */
+.intro-loader{position:fixed;z-index:200;inset:0;background:#fff;overflow:hidden;opacity:1;visibility:visible;transition:opacity .32s ease,visibility 0s .32s;pointer-events:none}
+.intro-loader img{position:fixed;display:block;object-fit:contain;will-change:left,top,width,height,transform,opacity}
+.intro-loader.leaving{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.intro-loader{display:none!important}}
