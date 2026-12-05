@@ -295,3 +295,6 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .always-music-lines{bottom:86px!important}
 .always-music-footer::after{bottom:86px!important}
 @media(max-width:850px){footer.always-music-footer{height:186px!important;min-height:186px!important}.always-music-lines{bottom:94px!important}.always-music-footer::after{bottom:94px!important}}
+
+/* v043: pie legal sin línea divisoria. */
+.final-footer-bar{border-top:0!important}
