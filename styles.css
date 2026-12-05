@@ -22,3 +22,15 @@
 /* v009: pie mínimo, completamente blanco. */
 footer{display:block!important;background:#fff!important;padding:50px 5vw!important;border:0!important}
 footer img{display:block;width:90px;height:90px;object-fit:contain}
+
+/* v010: ficha completa dentro del viewport, sin barra de desplazamiento. */
+.product-modal{height:90vh;max-height:90vh;overflow:hidden;align-items:stretch}
+.modal-product-preview{min-height:0;height:100%;padding:22px}
+.modal-product-preview img{height:100%;max-height:100%;object-fit:contain}
+.modal-detail{height:100%;padding:7vh 3vw 20px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.modal-detail h2{font-size:clamp(24px,3vw,40px);line-height:.98;margin:10px 0}
+.modal-detail>strong{font-size:17px}
+.modal-size-title{margin:22px 0 0}.modal-sizes{margin:8px 0 14px}
+.modal-buy,#modalAdd{height:42px;min-height:42px}
+.modal-detail>p:last-child{margin:12px 0 0}
+@media(max-width:850px){.product-modal{display:grid;grid-template-rows:minmax(180px,42vh) minmax(0,1fr);height:calc(100vh - 16px);max-height:calc(100vh - 16px);overflow:hidden}.modal-product-preview{height:100%;padding:10px}.modal-detail{height:100%;padding:12px 18px 14px;justify-content:flex-start}.modal-detail h2{font-size:clamp(20px,6vw,28px);margin:6px 0}.modal-size-title{margin-top:12px}.modal-sizes{margin:6px 0 10px}.modal-sizes button{height:32px}.modal-buy,#modalAdd{height:38px;min-height:38px}.modal-detail>p:last-child{display:none}}
