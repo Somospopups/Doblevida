@@ -428,3 +428,32 @@ zoomPreview.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){zoomP
 ['pointerup','pointercancel'].forEach(t=>zoomPreview.addEventListener(t,e=>{if(e.pointerType!=='mouse'){delete zoomPreview.dataset.touching;hideZoom();}}));
 zoomPreview.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideZoom();});
 window.addEventListener('resize',hideZoom);
+
+// Acceso administrativo oculto: en celular se abre manteniendo presionado
+// el sello POPUPS. Un toque normal conserva el enlace al portfolio.
+const mobilePopupsTrigger=document.querySelector('.mobile-menu-popups .popups-seal');
+if(mobilePopupsTrigger){
+  let adminHoldTimer=null;
+  let adminHoldActivated=false;
+  const cancelAdminHold=()=>{
+    clearTimeout(adminHoldTimer);
+    adminHoldTimer=null;
+    mobilePopupsTrigger.classList.remove('is-holding');
+  };
+  mobilePopupsTrigger.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'||!window.matchMedia('(max-width:850px)').matches)return;
+    adminHoldActivated=false;
+    mobilePopupsTrigger.classList.add('is-holding');
+    adminHoldTimer=setTimeout(()=>{
+      adminHoldActivated=true;
+      window.location.href='admin.html';
+    },750);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>mobilePopupsTrigger.addEventListener(type,cancelAdminHold));
+  mobilePopupsTrigger.addEventListener('click',e=>{
+    if(adminHoldActivated){e.preventDefault();e.stopPropagation();adminHoldActivated=false;}
+  },true);
+  mobilePopupsTrigger.addEventListener('contextmenu',e=>{
+    if(window.matchMedia('(max-width:850px)').matches)e.preventDefault();
+  });
+}

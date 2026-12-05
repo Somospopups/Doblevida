@@ -713,3 +713,12 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .header #nav .mobile-menu-popups .popups-seal{max-width:100%!important;margin:0 auto!important;transform:none!important;box-shadow:0 0 0 1px #0b0b0b,0 5px 12px rgba(0,0,0,.12)!important}
   .header #nav .mobile-menu-popups .popups-seal:hover,.header #nav .mobile-menu-popups .popups-seal:focus-visible{transform:none!important}
 }
+
+/* v097: píldora POPUPS limpia y acceso administrativo oculto por pulsación. */
+@media(max-width:850px){
+  .header #nav .mobile-admin-link{display:none!important}
+  .header #nav .mobile-menu-bottom{position:absolute!important;left:22px!important;right:22px!important;bottom:max(26px,env(safe-area-inset-bottom))!important;width:auto!important;margin:0!important;padding:0!important;gap:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups{width:100%!important;height:44px!important;min-height:44px!important;flex-basis:44px!important;overflow:visible!important}
+  .header #nav .mobile-menu-popups .popups-seal{width:auto!important;max-width:176px!important;min-height:36px!important;margin:0 auto!important;transform:none!important;-webkit-touch-callout:none!important;user-select:none!important;transition:transform .18s ease,box-shadow .18s ease!important}
+  .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:0 0 0 2px #c5f711,0 4px 10px rgba(0,0,0,.14)!important}
+}
