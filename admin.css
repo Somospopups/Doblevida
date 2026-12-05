@@ -69,3 +69,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}.app,.top,.app main,.panel
 .card-stock.is-hiding{max-height:0!important;opacity:0!important;transform:translateY(-8px) scaleY(.94)!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important}
 @keyframes stockPanelIn{from{max-height:0;opacity:0;transform:translateY(-8px) scaleY(.94);margin-bottom:0}to{max-height:150px;opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card-stock{animation:none;transition:none}}
+
+/* v093: campos numéricos limpios, sin flechas nativas recortadas. */
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+.card-stock-grid input[type="number"]{line-height:32px!important;text-align:center!important;padding:0 4px!important;overflow:visible!important}
