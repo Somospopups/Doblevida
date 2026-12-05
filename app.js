@@ -48,7 +48,7 @@ function renderCart(){
 }
 function toast(){const t=$('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500);}
 function add(id,size){const chosen=size||cartSizes[id]||'S';cart[id]=(cart[id]||0)+1;cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);persist();toast();}
-function openCart(){$('#nav').classList.remove('open');drawer.classList.add('open','drawer-arrive');overlay.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>drawer.classList.remove('drawer-arrive'),420);}
+function openCart(){$('#nav').classList.remove('open');drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
 function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';}
 function openProduct(id){
   const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;

@@ -381,3 +381,15 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 @keyframes itemUpdate{0%{transform:none}45%{transform:scale(1.018);background:#f6f6f6}100%{transform:none;background:#fff}}
 @keyframes itemRemove{to{opacity:0;transform:translateX(28px) scale(.96);max-height:0;padding-top:0;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){.drawer.open,.drawer.drawer-arrive,.cart-row,.cart-row.item-updated,.cart-row.item-removing{animation-duration:.01ms!important}}
+
+/* v050: animaciones estables sin parpadeos y avisos siempre legibles. */
+.cart-row{animation:none!important;backface-visibility:hidden;transform:translateZ(0)}
+.drawer.open,.drawer.drawer-arrive{animation:none!important}
+.cart-row.item-updated{animation:itemUpdateStable .3s ease-out!important}
+.cart-row.item-removing{animation:itemRemoveStable .25s ease-in forwards!important}
+.drawer,.header #nav,.cart-size-picker{backface-visibility:hidden;-webkit-font-smoothing:antialiased}
+.toast{z-index:100!important;top:88px!important;right:24px!important;bottom:auto!important;left:auto!important;min-width:230px;padding:14px 18px!important;border:1px solid #111;background:#fff!important;color:#111!important;box-shadow:0 12px 32px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-10px)!important;pointer-events:none;transition:opacity .2s ease,transform .25s ease,visibility 0s .25s!important}
+.toast.show{opacity:1;visibility:visible;transform:none!important;transition:opacity .2s ease,transform .25s ease,visibility 0s!important}
+@keyframes itemUpdateStable{0%{background:#fff}45%{background:#ededed}100%{background:#fff}}
+@keyframes itemRemoveStable{from{opacity:1;transform:translateZ(0)}to{opacity:0;transform:translate3d(20px,0,0)}}
+@media(max-width:850px){.toast{top:78px!important;right:12px!important;left:12px!important;min-width:0;text-align:center}}
