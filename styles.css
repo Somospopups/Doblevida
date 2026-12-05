@@ -732,3 +732,9 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
   .header #nav .mobile-menu-popups .mobile-popups-art{display:block!important;width:181px!important;max-width:100%!important;height:54px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
   .header #nav .mobile-menu-popups .popups-seal.is-holding{transform:scale(.96)!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #c5f711)!important}
 }
+
+/* v099: píldora POPUPS vectorial, nítida en pantallas de alta densidad. */
+@media(max-width:850px){
+  .header #nav .mobile-menu-popups .popups-seal{width:184px!important;height:56px!important;min-height:56px!important}
+  .header #nav .mobile-menu-popups .mobile-popups-art{width:184px!important;height:56px!important;image-rendering:auto!important;object-fit:contain!important}
+}
