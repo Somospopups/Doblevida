@@ -346,3 +346,17 @@ footer.always-music-footer{height:198px!important;min-height:198px!important}
 .cart-size-picker.open{max-height:110px;margin:10px 0 2px!important;padding:11px 10px!important;border-width:1px!important;opacity:1;visibility:visible;transform:none!important;transition:max-height .38s cubic-bezier(.2,.8,.2,1),padding .28s,margin .28s,opacity .22s,transform .3s,visibility 0s!important}
 .cart-row:has(.cart-size-picker.open){padding-bottom:12px}
 .cart-bottom>small{display:none!important}
+
+/* v048: cesto inmóvil y menú móvil lateral como el carrito. */
+.cart-row .trash-button{position:absolute!important;right:0!important;top:50px!important;align-self:auto!important}
+.drawer.cart-many .cart-row .trash-button{top:34px!important}
+@media(max-width:850px){
+  .header:has(#nav.open){z-index:55!important}
+  .header #nav{position:fixed!important;z-index:56!important;top:0!important;right:0!important;left:auto!important;bottom:0!important;width:min(360px,88vw)!important;height:100dvh!important;padding:96px 30px 30px!important;background:#fff!important;box-shadow:none!important;transform:translateX(105%)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s!important}
+  .header #nav.open{transform:none!important;visibility:visible!important;pointer-events:auto!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
+  .header #nav a{display:block;padding:18px 0;border-bottom:1px solid #e5e5e5;font-size:13px!important}
+  .header:has(#nav.open) .menu-button{position:fixed!important;z-index:57!important;top:19px!important;right:22px!important;left:auto!important;width:28px;height:28px;font-size:0;background:transparent!important}
+  .header:has(#nav.open) .menu-button::before,.header:has(#nav.open) .menu-button::after{content:'';position:absolute;left:4px;top:13px;width:20px;height:2px;background:#111}
+  .header:has(#nav.open) .menu-button::before{transform:rotate(45deg)}
+  .header:has(#nav.open) .menu-button::after{transform:rotate(-45deg)}
+}
