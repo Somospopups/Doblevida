@@ -289,3 +289,9 @@ footer.always-music-footer{height:184px!important;min-height:184px!important;pad
 .final-footer-bar nav svg .fill{fill:#111;stroke:none}.final-footer-bar nav svg .fill-white{fill:#fff;stroke:none}.final-footer-bar nav svg .line-white{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round}
 .final-footer-bar nav a:nth-child(2) svg,.final-footer-bar nav a:nth-child(3) svg{fill:#111;stroke:none}
 @media(max-width:850px){.final-footer-bar nav{order:initial!important;width:auto!important}.final-footer-bar nav a{width:28px;height:28px}.final-footer-bar{flex-wrap:nowrap!important}.final-footer-bar>span:first-child{overflow:hidden;text-overflow:ellipsis}.final-footer-bar>span:last-child{display:none}}
+
+/* v042: aire entre el banner musical y la información legal. */
+footer.always-music-footer{height:198px!important;min-height:198px!important}
+.always-music-lines{bottom:86px!important}
+.always-music-footer::after{bottom:86px!important}
+@media(max-width:850px){footer.always-music-footer{height:186px!important;min-height:186px!important}.always-music-lines{bottom:94px!important}.always-music-footer::after{bottom:94px!important}}
