@@ -317,6 +317,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
     if(s.includes('STOCK_INSUFICIENTE')) msg='No hay stock suficiente para uno de los productos.';
     else if(s.includes('PRODUCTO_AGOTADO')) msg='Hay un producto agotado en tu carrito.';
     else if(s.includes('FALTAN_DATOS')) msg='Completá todos los datos obligatorios.';
+    else if(s.includes('PRECIO_INVALIDO')) msg='Hay un producto sin precio válido en tu carrito. Avisá a la tienda.';
     else if(s.includes('MP_NOT_CONFIGURED')) msg='El pago está siendo configurado. Probá más tarde.';
     err.textContent=msg; err.classList.remove('hidden');
     payBtn.disabled=false;

@@ -82,12 +82,22 @@ Deno.serve(async (req) => {
       if (msg.includes('PRODUCTO_AGOTADO')) return json({ error: 'PRODUCTO_AGOTADO' }, 409);
       if (msg.includes('PRODUCTO_NO_DISPONIBLE')) return json({ error: 'PRODUCTO_NO_DISPONIBLE' }, 409);
       if (msg.includes('CARRITO_VACIO')) return json({ error: 'CARRITO_VACIO' }, 400);
+      if (msg.includes('PRECIO_INVALIDO')) return json({ error: 'PRECIO_INVALIDO' }, 400);
       console.error('create_pending_order:', orderError.message);
       return json({ error: 'ERROR_CREANDO_PEDIDO' }, 500);
     }
 
     const orderId = orderData.order_id;
     const externalReference = String(orderId);
+
+    // Si algo falla más adelante, el pedido no queda colgado como pendiente
+    const cancelOrder = async () => {
+      await supabase
+        .from('orders')
+        .update({ status: 'cancelled', payment_status: 'cancelled' })
+        .eq('id', orderId)
+        .eq('status', 'pending_payment');
+    };
 
     // Lee el pedido recién creado para armar los items con precios de la base
     const { data: orderRow, error: fetchError } = await supabase
@@ -98,6 +108,7 @@ Deno.serve(async (req) => {
 
     if (fetchError || !orderRow) {
       console.error('fetch order:', fetchError?.message);
+      await cancelOrder();
       return json({ error: 'ERROR_PEDIDO' }, 500);
     }
 
@@ -150,6 +161,7 @@ Deno.serve(async (req) => {
     if (!mpRes.ok) {
       const errText = await mpRes.text();
       console.error('Mercado Pago preference error:', mpRes.status, errText);
+      await cancelOrder();
       return json({ error: 'ERROR_MERCADO_PAGO' }, 502);
     }
 
