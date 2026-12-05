@@ -153,11 +153,15 @@ function products(){
   });
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
     const p=state.products.find(x=>x.id==b.dataset.mode);
-    const next=b.dataset.next;
+    const requested=b.dataset.next;
+    // PREVENTA y AGOTADO son toggles: al pulsar nuevamente la opción activa,
+    // se desactiva y el producto vuelve al modo normal STOCK.
+    const next=(p.sale_mode===requested && requested!=='stock')?'stock':requested;
     const client=getClient();
-    await client.from('products').update({sale_mode:next}).eq('id',p.id);
+    const {error}=await client.from('products').update({sale_mode:next}).eq('id',p.id);
+    if(error){toast('No se pudo cambiar: '+error.message);return;}
     await loadAll(); render();
-    toast(next==='preorder'?'Preventa activada':next==='soldout'?'Producto agotado':'Venta con stock activada');
+    toast(next==='preorder'?'Preventa activada':next==='soldout'?'Producto marcado como agotado':requested===next?'Venta con stock activada':requested==='preorder'?'Preventa desactivada':'Agotado desactivado');
   });
   document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{
     if(!confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')) return;
