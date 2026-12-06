@@ -157,9 +157,10 @@ function openProduct(id){
   $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name.split(' — ')[0];
   $('#modalPrice').textContent=money(p.price);
   const eyebrow=$('#modalEyebrow');
-  if(p.sale_mode==='preorder') eyebrow.textContent='PREVENTA — COMPRÁ AHORA, PRODUCIMOS DESPUÉS';
+  if(p.sale_mode==='preorder') eyebrow.textContent='';
   else if(p.sale_mode==='soldout') eyebrow.textContent='AGOTADO';
   else eyebrow.textContent='MERCH OFICIAL';
+  eyebrow.classList.toggle('hidden',!eyebrow.textContent);
   modal.classList.toggle('white-product',p.name.includes('blanca'));
   const sizePicker=$('.modal-sizes');
   sizePicker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('selected',i===0));
