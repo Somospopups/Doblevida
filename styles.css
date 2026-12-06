@@ -926,3 +926,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 /* Nombre a la izquierda y precio a la derecha */
 .modal-product-heading{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:16px;margin:10px 0 0}.modal-product-heading h2{min-width:0;margin:0!important}.modal-product-heading>strong{font-size:19px;line-height:1;white-space:nowrap;padding-bottom:3px;text-align:right}
 @media(max-width:850px){.modal-product-heading{gap:10px;margin-top:6px}.modal-product-heading h2{font-size:clamp(20px,6vw,28px)!important}.modal-product-heading>strong{font-size:15px;padding-bottom:2px}.modal-product-heading+.modal-size-title{margin-top:12px!important}}
+
+/* Centrar el mensaje de preventa en celulares */
+@media(max-width:850px){#modalEyebrow{display:block!important;width:100%!important;text-align:center!important}}
