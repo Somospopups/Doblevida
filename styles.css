@@ -916,3 +916,9 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 
 /* Centrar únicamente el selector de talles en celulares */
 @media(max-width:850px){.modal-sizes{justify-content:center!important;width:100%!important}}
+
+/* Centrado móvil correcto sin romper el indicador de laureles */
+@media(max-width:850px){
+  .modal-size-title{text-align:center!important;width:100%!important}
+  .modal-sizes{justify-content:flex-start!important;width:max-content!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
+}
