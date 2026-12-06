@@ -909,3 +909,7 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 
 /* Centrar el grupo de medidas y guía en celulares */
 @media(max-width:850px){.size-summary{justify-content:center!important;width:100%!important}.size-summary button{margin-left:1px!important}}
+
+/* Corrección móvil visible: desplazar el grupo completo hacia el centro real */
+@media(max-width:850px){.size-summary{position:relative!important;left:14px!important;width:calc(100% - 28px)!important;margin-left:0!important;margin-right:0!important;justify-content:center!important}}
+@media(max-width:390px){.size-summary{left:9px!important;width:calc(100% - 18px)!important}}
