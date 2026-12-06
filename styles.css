@@ -906,3 +906,6 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 .size-summary button{justify-self:start!important;text-align:left!important;margin-left:2px!important}
 @media(max-width:850px){.size-summary{grid-template-columns:max-content 1px max-content max-content!important;justify-content:start!important}.size-summary button{justify-self:start!important;text-align:left!important;margin-left:1px!important}}
 @media(max-width:390px){.size-summary{column-gap:3px!important}.size-summary button{font-size:6.25px!important;letter-spacing:0!important}}
+
+/* Centrar el grupo de medidas y guía en celulares */
+@media(max-width:850px){.size-summary{justify-content:center!important;width:100%!important}.size-summary button{margin-left:1px!important}}
