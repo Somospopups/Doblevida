@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tienda oficial de merchandising de Doblevida.">
   <title>DOBLEVIDA — Tienda Oficial</title>
-  <link rel="stylesheet" href="styles.css?v=120">
+  <link rel="stylesheet" href="styles.css?v=121">
   <script src="config.js?v=107"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-  <script src="app.js?v=107" defer></script>
+  <script src="app.js?v=121" defer></script>
 </head>
 <body>
   <div class="intro-loader intro-loader-original" id="introLoader" aria-hidden="true"><div class="intro-mark"><img class="intro-outline" src="assets/doblevida-logo-black.png" alt=""><div class="intro-fill"><img src="assets/doblevida-logo-black.png" alt=""></div></div></div>
   <header class="header">
     <button class="icon menu-button" id="menuBtn" type="button" aria-label="Abrir menú">☰</button>
-    <a class="brand-logo brand-stereo brand-stereo-v2" href="#inicio" aria-label="Doblevida"><img src="assets/doblevida-stereo-header-v2.png" alt="Doblevida"></a>
+    <a class="brand-logo brand-stereo brand-stereo-v2" href="#inicio" aria-label="Doblevida"><img src="assets/doblevida-header-horizontal.png" alt="Doblevida"></a>
     <nav id="nav" aria-label="Redes sociales">
       <span>SEGUINOS</span>
       <div class="mobile-social-links">
@@ -42,9 +42,10 @@
   <section class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Ficha del producto">
     <button class="modal-close" id="modalClose" type="button" aria-label="Cerrar">×</button>
     <div class="modal-product-preview" id="modalPreview"><img id="modalProductImage" src="" alt=""><div class="zoom-lens" id="zoomLens" aria-hidden="true"></div><span class="zoom-hint" id="zoomHint">Pasá el cursor para ver el estampado</span></div>
-    <div class="modal-detail"><span id="modalEyebrow">MERCH OFICIAL</span><h2 id="modalTitle"></h2><strong id="modalPrice">$28.000</strong><p class="modal-size-title">TALLE</p><div class="modal-sizes"><button class="selected" type="button">S</button><button type="button">M</button><button type="button">L</button><button type="button">XL</button><button type="button">2XL</button><button type="button">3XL</button></div><button class="modal-buy" id="modalBuy" type="button">COMPRAR</button><button id="modalAdd" type="button">AGREGAR AL CARRITO</button><p>Producto oficial realizado por encargo.</p></div>
+    <div class="modal-detail"><span id="modalEyebrow">MERCH OFICIAL</span><h2 id="modalTitle"></h2><strong id="modalPrice">$28.000</strong><p class="modal-size-title">TALLE</p><div class="modal-sizes"><button class="selected" type="button">S</button><button type="button">M</button><button type="button">L</button><button type="button">XL</button><button type="button">2XL</button><button type="button">3XL</button></div><div class="size-summary" id="sizeSummary"><span>ANCHO <b id="guideWidth">52 CM</b></span><i></i><span>LARGO <b id="guideLength">70 CM</b></span><button type="button" id="openSizeGuide">¿CÓMO MEDIR?</button></div><button class="modal-buy" id="modalBuy" type="button">COMPRAR</button><button id="modalAdd" type="button">AGREGAR AL CARRITO</button><p>Producto oficial realizado por encargo.</p></div>
   </section>
 
+<section class="size-guide-modal" id="sizeGuideModal" aria-hidden="true"><button type="button" id="closeSizeGuide" aria-label="Cerrar guía">×</button><div><span>GUÍA DE TALLES</span><h2>ENCONTRÁ TU TALLE</h2><p>Medí una remera que te quede bien, extendida sobre una superficie plana.</p><img src="assets/guia-talles-doblevida.png" alt="Tabla de talles Doblevida: ancho y largo por talle"><small>Las medidas corresponden a la prenda extendida. Puede existir una variación mínima de confección.</small></div></section>
   <!-- Checkout: datos del comprador y envío -->
   <section class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="checkout-inner">

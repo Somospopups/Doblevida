@@ -91,6 +91,8 @@ async function loadCatalog(){
 }
 
 const grid=$('#productGrid'), drawer=$('#drawer'), overlay=$('#overlay'), modal=$('#productModal');
+const SIZE_MEASURES={S:[52,70],M:[54,72],L:[56,75],XL:[58,77],'2XL':[64,82],'3XL':[70,93]};
+function updateSizeMeasures(size){const values=SIZE_MEASURES[size]||SIZE_MEASURES.S;$('#guideWidth').textContent=values[0]+' CM';$('#guideLength').textContent=values[1]+' CM';}
 let selectedProduct = null;
 
 function saleLabel(p){
@@ -162,6 +164,7 @@ function openProduct(id){
   const sizePicker=$('.modal-sizes');
   sizePicker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('selected',i===0));
   sizePicker.style.setProperty('--size-index',0);
+  updateSizeMeasures('S');
   const buyBtn=$('#modalBuy'), addBtn=$('#modalAdd');
   if(!canBuy(p)){
     buyBtn.textContent='AGOTADO'; buyBtn.disabled=true;
@@ -210,7 +213,10 @@ $('#modalBuy').addEventListener('click',e=>{
   },280);
 });
 $('#cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-cart]');if(!b)return;const id=b.dataset.id,act=b.dataset.cart,row=b.closest('.cart-row');const toggle=picker=>{document.querySelectorAll('.cart-size-picker.open').forEach(x=>{if(x!==picker)x.classList.remove('open')});picker.classList.toggle('open');};const refresh=()=>{persist();const next=document.querySelector(`.cart-row [data-id="${id}"]`)?.closest('.cart-row');if(next){next.classList.add('item-updated');setTimeout(()=>next.classList.remove('item-updated'),380);}};if(act==='plus'){toggle(row.querySelector('.add-picker'));return;}if(act==='size-add'){const size=b.dataset.size;const p=products.find(x=>x.id==id);if(p&&p.sale_mode==='stock'){const next=(cart[id]||0)+1;if(next>availableFor(p,size)){const toast=$('#toast');toast.textContent='Sin stock en talle '+size;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);return;}}cartSizes[id]=size;cart[id]=(cart[id]||0)+1;(cartVariants[id]||(cartVariants[id]=[])).push(size);refresh();return;}if(act==='minus'){if((cart[id]||0)>1){toggle(row.querySelector('.remove-picker'));return;}row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);return;}if(act==='size-remove'){row.classList.add('item-removing');setTimeout(()=>{const list=cartVariants[id]||[],index=list.indexOf(b.dataset.size);if(index>=0)list.splice(index,1);cart[id]=Math.max(0,(cart[id]||0)-1);if(!cart[id]){delete cart[id];delete cartSizes[id];delete cartVariants[id];}else{cartSizes[id]=list[list.length-1]||'S';}refresh();},250);return;}if(act==='remove'){row.classList.add('item-removing');setTimeout(()=>{delete cart[id];delete cartSizes[id];delete cartVariants[id];persist();},280);}});
-$('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));});
+$('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const buttons=[...e.currentTarget.querySelectorAll('button')];buttons.forEach(x=>x.classList.remove('selected'));b.classList.add('selected');e.currentTarget.style.setProperty('--size-index',buttons.indexOf(b));updateSizeMeasures(b.textContent.trim());});
+$('#openSizeGuide').addEventListener('click',()=>{$('#sizeGuideModal').classList.add('open');$('#sizeGuideModal').setAttribute('aria-hidden','false');});
+$('#closeSizeGuide').addEventListener('click',()=>{$('#sizeGuideModal').classList.remove('open');$('#sizeGuideModal').setAttribute('aria-hidden','true');});
+$('#sizeGuideModal').addEventListener('click',e=>{if(e.target===e.currentTarget)$('#closeSizeGuide').click();});
 $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.classList.contains('open');drawer.classList.remove('open');nav.classList.toggle('open',willOpen);overlay.classList.toggle('open',willOpen);document.body.style.overflow=willOpen?'hidden':'';});
 
 // ---------- CHECKOUT ----------
