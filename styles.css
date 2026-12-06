@@ -890,3 +890,8 @@ body.pay-page{min-height:100vh;display:flex;align-items:center;justify-content:c
 @media(max-width:390px){.size-summary{grid-template-columns:max-content 1px max-content minmax(88px,1fr)!important;column-gap:4px!important}.size-summary span{letter-spacing:.35px!important}.size-summary span b{margin-left:2px!important}.size-summary button{font-size:6px!important;letter-spacing:.2px!important}}
 .size-summary button.label-changing{opacity:0;transform:translateY(2px)}
 .size-summary button{transform:translateY(0);transition:color .2s ease,border-color .2s ease,opacity .14s ease,transform .18s ease!important}
+
+/* Acercar ¿Cómo medir? a LARGO manteniendo el borde derecho alineado */
+.size-summary button{font-size:9px!important;letter-spacing:.35px!important;text-align:right!important;padding-left:0!important;padding-right:0!important}
+@media(max-width:850px){.size-summary button{font-size:7.5px!important;letter-spacing:.15px!important}}
+@media(max-width:390px){.size-summary button{font-size:6.5px!important}}
