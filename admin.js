@@ -9,10 +9,12 @@ let session = null;
 let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
 let orderView = 'active';
 let page = 'dashboard';
+let ordersFontScale=Math.max(80,Math.min(150,Number(localStorage.getItem('dv-orders-font-scale')||100)));
+document.documentElement.style.setProperty('--orders-font-scale',ordersFontScale/100);
 
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function openDialog(html){$('#dialogBody').innerHTML=html;$('#dialog').classList.remove('hidden')}
-function closeDialog(){$('#dialog').classList.add('hidden')}
+function closeDialog(){$('#dialog').classList.add('hidden');$('#dialog').classList.remove('order-detail-dialog')}
 
 function getClient(){
   if(sb) return sb;
@@ -129,9 +131,9 @@ function invReserved(productId, size){
 }
 
 // ---------- NAV ----------
-const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos'};
-function openPage(p){page=p;document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#pageTitle').textContent=titles[p];$('#crumb').textContent='PANEL / '+titles[p].toUpperCase();$('.side').classList.remove('open');render()}
-function render(){({dashboard,products,orders,inventory,data,payments,shipping})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length}
+const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos',settings:'Configuración'};
+function openPage(p){page=p;$('#content').classList.toggle('orders-font-scope',p==='orders');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#pageTitle').textContent=titles[p];$('#crumb').textContent='PANEL / '+titles[p].toUpperCase();$('.side').classList.remove('open');render()}
+function render(){({dashboard,products,orders,inventory,data,payments,shipping,settings})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length}
 function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}
 
 // ---------- DASHBOARD ----------
@@ -312,6 +314,7 @@ function orders(){
   document.querySelectorAll('[data-unarchive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.unarchiveOrder),true));
 }
 function orderDetail(id){
+  $('#dialog').classList.add('order-detail-dialog');
   const o=[...state.orders,...state.trashedOrders,...state.archivedOrders].find(x=>x.id===id); if(!o) return;
   const items=(o.items||[]).map(i=>`<tr><td>${i.name}</td><td>${i.size}</td><td>${i.quantity}</td><td>${money(i.price)}</td><td>${money(i.price*i.quantity)}</td></tr>`).join('');
   openDialog(`<h2>${o.public_order_number||('#'+o.id)}</h2>
@@ -363,6 +366,13 @@ function inventory(){
     if(error){alert(error.message);return;}
     await loadAll(); toast('Stock actualizado');
   });
+}
+
+// ---------- CONFIGURACIÓN ----------
+function settings(){
+  $('#content').innerHTML=`<section class="panel font-settings"><div class="panel-head"><div><span class="eyebrow">ACCESIBILIDAD</span><h3>Tamaño de letra en Pedidos</h3></div><b id="fontScaleValue">${ordersFontScale}%</b></div><p>Ajustá la lectura de pedidos en esta computadora. Afecta la tabla, las tarjetas de celular y el detalle del pedido.</p><label for="ordersFontRange"><span>Más pequeña</span><input id="ordersFontRange" type="range" min="80" max="150" step="5" value="${ordersFontScale}"><span>Más grande</span></label><div class="font-preview"><small>VISTA PREVIA</small><strong>DV-00027 · Cliente de ejemplo</strong><span>Producto talle M × 2 · Total $50.000 · Pago aprobado</span></div><button class="secondary" id="resetOrdersFont">RESTABLECER 100%</button></section>`;
+  const range=$('#ordersFontRange'),apply=value=>{ordersFontScale=Number(value);localStorage.setItem('dv-orders-font-scale',String(ordersFontScale));document.documentElement.style.setProperty('--orders-font-scale',ordersFontScale/100);$('#fontScaleValue').textContent=ordersFontScale+'%';$('.font-preview').style.fontSize=`calc(13px * ${ordersFontScale/100})`;};
+  range.oninput=()=>apply(range.value);$('#resetOrdersFont').onclick=()=>{range.value=100;apply(100);toast('Tamaño restablecido');};apply(ordersFontScale);
 }
 
 // ---------- DATA ----------
