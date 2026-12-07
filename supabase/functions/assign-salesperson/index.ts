@@ -1,5 +1,6 @@
 // DOBLEVIDA — Asigna una única persona vendedora a un pedido pagado.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {sendOrderEmail} from '../_shared/order-email.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -49,6 +50,7 @@ Deno.serve(async req => {
       const {data:current}=await supabase.from('orders').select('salesperson').eq('id',orderId).single();
       return json({ok:true,salesperson:current?.salesperson||null,locked:true});
     }
+    await sendOrderEmail(supabase,orderId,'salesperson_assigned');
     return json({ok:true,salesperson:updated.salesperson,locked:false});
   }catch(error){
     console.error('assign-salesperson:',error?.message||error);

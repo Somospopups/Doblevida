@@ -1,6 +1,7 @@
 // DOBLEVIDA — Crea una preferencia Mercado Pago Checkout Pro.
 // Precios y stock se recalculan SIEMPRE en el servidor. Nunca se confía en el navegador.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {sendOrderEmail} from '../_shared/order-email.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -209,6 +210,8 @@ Deno.serve(async (req) => {
       .from('orders')
       .update({ mercado_pago_preference_id: mpOrder.id })
       .eq('id', orderId);
+
+    await sendOrderEmail(supabase, orderId, 'created_mp');
 
     return json({
       init_point: mpOrder.checkout_url,

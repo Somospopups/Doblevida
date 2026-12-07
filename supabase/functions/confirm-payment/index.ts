@@ -2,6 +2,7 @@
 // Consulta la orden en MP (fuente de verdad) y aprueba/rechaza el pedido.
 // Complementa al webhook: funciona aunque el webhook no esté configurado en MP.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {sendOrderEmail} from '../_shared/order-email.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -96,6 +97,7 @@ Deno.serve(async (req) => {
         }
         return json({ error: 'APPROVE_FAILED' }, 500);
       }
+      await sendOrderEmail(supabase,orderId,'payment_approved');
       return json({ ok: true, result: result?.result || 'approved', order_id: orderId });
     }
 
@@ -112,6 +114,7 @@ Deno.serve(async (req) => {
           .eq('id', orderId)
           .eq('payment_status', 'pending');
       }
+      await sendOrderEmail(supabase,orderId,'payment_rejected');
       return json({ ok: true, result: st, order_id: orderId });
     }
 

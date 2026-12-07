@@ -2,6 +2,7 @@
 // Verifica el pago consultándolo directamente en Mercado Pago (nunca confía en el payload).
 // Procesamiento idempotente vía approve_order_stock / restore_order_stock.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import {sendOrderEmail} from '../_shared/order-email.ts';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -158,6 +159,7 @@ Deno.serve(async (req) => {
         return json({ error: 'APPROVE_FAILED' }, 500);
       }
 
+      await sendOrderEmail(supabase,orderId,'payment_approved');
       return json({ ok: true, result: result?.result || 'approved', order_id: orderId });
     }
 
@@ -175,6 +177,7 @@ Deno.serve(async (req) => {
           .eq('id', orderId)
           .eq('payment_status', 'pending'); // no pisa un estado ya avanzado
       }
+      await sendOrderEmail(supabase,orderId,'payment_rejected');
       return json({ ok: true, result: mpStatus, order_id: orderId });
     }
 

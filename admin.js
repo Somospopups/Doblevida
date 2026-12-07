@@ -328,7 +328,7 @@ function orderDetail(id){
     </div>`);
   if(o.payment_method==='bank_transfer'&&o.transfer_receipt_submitted_at){
     getClient().functions.invoke('get-transfer-receipt',{body:{ref:id}}).then(({data,error})=>{const box=$('#transferReceiptAdmin');if(!box)return;box.innerHTML=!error&&data?.url?`<a class="receipt-link" href="${data.url}" target="_blank" rel="noopener">VER COMPROBANTE ↗</a>`:'No se pudo abrir el comprobante.';});
-    const review=async approved=>{if(!confirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const payload=approved?{payment_status:'approved',status:'paid'}:{payment_status:'rejected',status:'cancelled'};payload.transfer_reviewed_at=new Date().toISOString();payload.transfer_reviewed_by=session?.user?.id||null;const {error}=await getClient().from('orders').update(payload).eq('id',id).eq('payment_method','bank_transfer');if(error){alert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
+    const review=async approved=>{if(!confirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const {error}=await getClient().functions.invoke('review-transfer',{body:{ref:id,approved}});if(error){alert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
     if($('#approveTransfer'))$('#approveTransfer').onclick=()=>review(true);if($('#rejectTransfer'))$('#rejectTransfer').onclick=()=>review(false);
   }
   $('#saveOrder').onclick=async()=>{
