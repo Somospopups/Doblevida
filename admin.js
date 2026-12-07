@@ -9,8 +9,8 @@ let session = null;
 let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
 let orderView = 'active';
 let page = 'dashboard';
-let ordersFontScale=Math.max(80,Math.min(150,Number(localStorage.getItem('dv-orders-font-scale')||100)));
-document.documentElement.style.setProperty('--orders-font-scale',ordersFontScale/100);
+let ordersFontScale=Math.max(80,Math.min(150,Number(localStorage.getItem('dv-admin-font-scale-v2')||100)));
+function applyAdminFontScale(value=ordersFontScale){const scale=Number(value)/100;document.documentElement.style.setProperty('--admin-font-scale',scale);document.querySelectorAll('#app *').forEach(el=>{if(el.closest('svg')||['SCRIPT','STYLE'].includes(el.tagName))return;if(!el.dataset.baseFontSize){const size=parseFloat(getComputedStyle(el).fontSize);if(size)el.dataset.baseFontSize=String(size);}const base=Number(el.dataset.baseFontSize);if(base)el.style.fontSize=(base*scale)+'px';});}
 
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function openDialog(html){$('#dialogBody').innerHTML=html;$('#dialog').classList.remove('hidden')}
@@ -133,7 +133,7 @@ function invReserved(productId, size){
 // ---------- NAV ----------
 const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos',settings:'Configuración'};
 function openPage(p){page=p;$('#content').classList.toggle('orders-font-scope',p==='orders');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#pageTitle').textContent=titles[p];$('#crumb').textContent='PANEL / '+titles[p].toUpperCase();$('.side').classList.remove('open');render()}
-function render(){({dashboard,products,orders,inventory,data,payments,shipping,settings})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length}
+function render(){({dashboard,products,orders,inventory,data,payments,shipping,settings})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length;requestAnimationFrame(()=>applyAdminFontScale())}
 function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}
 
 // ---------- DASHBOARD ----------
@@ -281,9 +281,9 @@ function orderTable(list,view='active'){
     const items=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} ${i.size} ×${i.quantity}`).join('<br>');
     const protectedOrder=o.payment_status==='approved';
     let action='';
-    if(view==='archive') action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar desde archivo">↶</button>`;
-    else if(view==='trash') action=`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido">↶</button>`;
-    else action=`<span class="order-actions"><button class="order-action archive" data-archive-order="${o.id}" title="Archivar pedido">▣</button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Enviar a la papelera'}" ${protectedOrder?'disabled':''}>⌫</button></span>`;
+    if(view==='archive') action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar desde archivo" aria-label="Restaurar pedido"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
+    else if(view==='trash') action=`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido" aria-label="Restaurar pedido"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
+    else action=`<span class="order-actions"><button class="order-action archive" data-archive-order="${o.id}" title="Archivar pedido" aria-label="Archivar pedido"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Enviar a la papelera'}" aria-label="Enviar a la papelera" ${protectedOrder?'disabled':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     return `<tr data-order="${o.id}" style="cursor:pointer"><td data-label="Pedido"><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td data-label="Fecha">${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td data-label="Cliente">${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td data-label="Total" class="order-total">${money(o.total)}</td><td data-label="Pago"><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td data-label="Vendedor"><b>${o.salesperson||'—'}</b></td><td data-label="Entrega">${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td data-label="Estado"><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td data-label="Acción">${action}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
@@ -385,8 +385,8 @@ function inventory(){
 
 // ---------- CONFIGURACIÓN ----------
 function settings(){
-  $('#content').innerHTML=`<section class="panel font-settings"><div class="panel-head"><div><span class="eyebrow">ACCESIBILIDAD</span><h3>Tamaño de letra en Pedidos</h3></div><b id="fontScaleValue">${ordersFontScale}%</b></div><p>Ajustá la lectura de pedidos en esta computadora. Afecta la tabla, las tarjetas de celular y el detalle del pedido.</p><label for="ordersFontRange"><span>Más pequeña</span><input id="ordersFontRange" type="range" min="80" max="150" step="5" value="${ordersFontScale}"><span>Más grande</span></label><div class="font-preview"><small>VISTA PREVIA</small><strong>DV-00027 · Cliente de ejemplo</strong><span>Producto talle M × 2 · Total $50.000 · Pago aprobado</span></div><button class="secondary" id="resetOrdersFont">RESTABLECER 100%</button></section>`;
-  const range=$('#ordersFontRange'),apply=value=>{ordersFontScale=Number(value);localStorage.setItem('dv-orders-font-scale',String(ordersFontScale));document.documentElement.style.setProperty('--orders-font-scale',ordersFontScale/100);$('#fontScaleValue').textContent=ordersFontScale+'%';$('.font-preview').style.fontSize=`calc(13px * ${ordersFontScale/100})`;};
+  $('#content').innerHTML=`<section class="panel font-settings"><div class="panel-head"><div><span class="eyebrow">ACCESIBILIDAD</span><h3>Tamaño de letra del panel</h3></div><b id="fontScaleValue">${ordersFontScale}%</b></div><p>Ajustá la tipografía de toda la administración en esta computadora: menú, resumen, productos, pedidos, formularios y configuración.</p><label for="ordersFontRange"><span>Más pequeña</span><input id="ordersFontRange" type="range" min="80" max="150" step="5" value="${ordersFontScale}"><span>Más grande</span></label><div class="font-preview"><small>VISTA PREVIA</small><strong>DV-00027 · Cliente de ejemplo</strong><span>Producto talle M × 2 · Total $50.000 · Pago aprobado</span></div><button class="secondary" id="resetOrdersFont">RESTABLECER 100%</button></section>`;
+  const range=$('#ordersFontRange'),apply=value=>{ordersFontScale=Number(value);localStorage.setItem('dv-admin-font-scale-v2',String(ordersFontScale));applyAdminFontScale(ordersFontScale);$('#fontScaleValue').textContent=ordersFontScale+'%';$('.font-preview').style.fontSize=`calc(13px * ${ordersFontScale/100})`;};
   range.oninput=()=>apply(range.value);$('#resetOrdersFont').onclick=()=>{range.value=100;apply(100);toast('Tamaño restablecido');};apply(ordersFontScale);
 }
 

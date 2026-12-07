@@ -133,3 +133,8 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 
 /* Exportación de producción */
 .export-orders{white-space:nowrap}.order-view-buttons .export-orders{padding-left:14px;padding-right:14px}@media(max-width:700px){.order-view-buttons .export-orders{width:100%;order:-1;min-height:42px}.order-view-buttons{display:grid!important;grid-template-columns:repeat(3,1fr)!important}.order-view-buttons .secondary{padding:8px 5px!important;font-size:7px!important}}
+
+/* Iconos administrativos nítidos y visibles */
+.order-action{display:inline-grid!important;place-items:center!important;min-width:34px!important;min-height:34px!important;padding:7px!important;color:#111!important;background:#fff!important;border:1px solid #999!important}.order-action svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}.order-action:disabled{color:#999!important;background:#eee!important;border-color:#ddd!important;opacity:.6!important}.order-action.archive:not(:disabled):hover{color:#174ea6!important}.order-action.delete:not(:disabled):hover{color:#b42318!important}
+/* Escala global elegida por el administrador */
+#app{font-size:calc(14px * var(--admin-font-scale,1))}.orders-font-scope .table td:before{font-size:calc(8px * var(--admin-font-scale,1))!important}
