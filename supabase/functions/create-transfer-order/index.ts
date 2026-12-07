@@ -1,0 +1,13 @@
+import {createClient} from 'npm:@supabase/supabase-js@2';
+const H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const out=(b:any,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...H,'Content-Type':'application/json'}});
+Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response('ok',{headers:H});if(req.method!=='POST')return out({error:'METHOD_NOT_ALLOWED'},405);
+try{const b=await req.json(),c=b.customer||{},items=Array.isArray(b.items)?b.items:[];if(!c.name||!c.email||!c.phone||!items.length)return out({error:'FALTAN_DATOS'},400);
+const mime=String(b.receipt_type||'');const ext:any={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'};if(!ext[mime])return out({error:'ARCHIVO_INVALIDO'},400);
+const sb=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
+const clean=items.map((i:any)=>({product_id:Number(i.product_id),size:String(i.size||'').toUpperCase(),quantity:Number(i.quantity)}));
+const {data,error}=await sb.rpc('create_pending_order',{p_items:clean,p_shipping_method:['pickup','local','national'].includes(b.shipping_method)?b.shipping_method:'pickup',p_customer_name:String(c.name).trim().slice(0,120),p_customer_email:String(c.email).trim().toLowerCase().slice(0,160),p_customer_phone:String(c.phone).trim().slice(0,40),p_customer_document:c.document?String(c.document).slice(0,40):null,p_shipping_address:b.shipping_address||{}});if(error)return out({error:error.message.includes('STOCK')?'STOCK_INSUFICIENTE':'ERROR_CREANDO_PEDIDO'},409);
+const id=data.order_id,path=`${id}/${crypto.randomUUID()}.${ext[mime]}`;await sb.from('orders').update({payment_method:'bank_transfer',transfer_receipt_path:path}).eq('id',id);
+const {data:signed,error:se}=await sb.storage.from('transfer-receipts').createSignedUploadUrl(path);if(se)throw se;
+const {data:order}=await sb.from('orders').select('public_order_number,total').eq('id',id).single();return out({order_id:id,public_order_number:order.public_order_number,total:order.total,path,token:signed.token});
+}catch(e){console.error(e);return out({error:'ERROR_INTERNO'},500)}});

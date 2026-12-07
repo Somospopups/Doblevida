@@ -28,11 +28,11 @@ Deno.serve(async req => {
     );
     const {data:order,error:readError}=await supabase
       .from('orders')
-      .select('id,payment_status,status,salesperson')
+      .select('id,payment_status,status,salesperson,payment_method,transfer_receipt_submitted_at')
       .eq('id',orderId)
       .single();
     if(readError||!order) return json({error:'ORDER_NOT_FOUND'},404);
-    if(order.payment_status!=='approved') return json({error:'PAYMENT_NOT_APPROVED'},409);
+    if(order.payment_status!=='approved' && !(order.payment_method==='bank_transfer'&&order.transfer_receipt_submitted_at)) return json({error:'PAYMENT_NOT_APPROVED'},409);
     if(order.salesperson){
       return json({ok:true,salesperson:order.salesperson,locked:true});
     }

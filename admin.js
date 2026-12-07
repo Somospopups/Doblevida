@@ -320,11 +320,17 @@ function orderDetail(id){
     <table class="table"><thead><tr><th>PRODUCTO</th><th>TALLE</th><th>CTD</th><th>PRECIO</th><th>SUBTOTAL</th></tr></thead><tbody>${items}</tbody></table>
     <p>Subtotal: ${money(o.subtotal)} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
     <p>Vendedor: <b>${o.salesperson||'Sin asignar'}</b></p>
-    <p>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
+    <p>Método: <b>${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</b><br>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
+    ${o.payment_method==='bank_transfer'?`<section class="transfer-admin"><h3>Comprobante de transferencia</h3><div id="transferReceiptAdmin">${o.transfer_receipt_submitted_at?'Cargando comprobante…':'Todavía no fue enviado.'}</div>${o.transfer_receipt_submitted_at&&o.payment_status==='pending'?`<div><button class="primary" id="approveTransfer">APROBAR TRANSFERENCIA</button><button class="secondary" id="rejectTransfer">RECHAZAR</button></div>`:''}</section>`:''}
     <div class="form-grid">
       <label>Cambiar estado<select id="orderStatus">${['pending_payment','paid','preparing','ready_for_pickup','shipped','delivered','cancelled','refunded'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${orderStatusLabel(s)}</option>`).join('')}</select></label>
       <button class="primary wide" id="saveOrder">GUARDAR ESTADO</button>
     </div>`);
+  if(o.payment_method==='bank_transfer'&&o.transfer_receipt_submitted_at){
+    getClient().functions.invoke('get-transfer-receipt',{body:{ref:id}}).then(({data,error})=>{const box=$('#transferReceiptAdmin');if(!box)return;box.innerHTML=!error&&data?.url?`<a class="receipt-link" href="${data.url}" target="_blank" rel="noopener">VER COMPROBANTE ↗</a>`:'No se pudo abrir el comprobante.';});
+    const review=async approved=>{if(!confirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const payload=approved?{payment_status:'approved',status:'paid'}:{payment_status:'rejected',status:'cancelled'};payload.transfer_reviewed_at=new Date().toISOString();payload.transfer_reviewed_by=session?.user?.id||null;const {error}=await getClient().from('orders').update(payload).eq('id',id).eq('payment_method','bank_transfer');if(error){alert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
+    if($('#approveTransfer'))$('#approveTransfer').onclick=()=>review(true);if($('#rejectTransfer'))$('#rejectTransfer').onclick=()=>review(false);
+  }
   $('#saveOrder').onclick=async()=>{
     const client=getClient();
     const newStatus=$('#orderStatus').value;

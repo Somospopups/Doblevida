@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tienda oficial de merchandising de Doblevida.">
   <title>DOBLEVIDA — Tienda Oficial</title>
-  <link rel="stylesheet" href="styles.css?v=134">
+  <link rel="stylesheet" href="styles.css?v=135">
   <script src="config.js?v=107"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-  <script src="app.js?v=133" defer></script>
+  <script src="app.js?v=135" defer></script>
 </head>
 <body>
   <div class="intro-loader intro-loader-original" id="introLoader" aria-hidden="true"><div class="intro-mark"><img class="intro-outline" src="assets/doblevida-logo-black.png" alt=""><div class="intro-fill"><img src="assets/doblevida-logo-black.png" alt=""></div></div></div>
@@ -98,7 +98,7 @@
           </dl>
           <div class="transfer-copy-row"><span><small>ALIAS</small><strong id="transferAlias">doblevida.merch</strong></span><button class="copy-bank-data" data-copy-target="transferAlias" type="button">COPIAR</button></div>
           <div class="transfer-copy-row"><span><small>CBU</small><strong id="transferCbu">2850320040095531034408</strong></span><button class="copy-bank-data" data-copy-target="transferCbu" type="button">COPIAR</button></div>
-          <p>Antes de confirmar, verificá que el destinatario sea <b id="transferVerifyHolder">Juan Manuel Córdoba</b>. Conservá el comprobante para coordinar la confirmación y entrega.</p>
+          <p>Antes de confirmar, verificá que el destinatario sea <b id="transferVerifyHolder">Juan Manuel Córdoba</b>. Conservá el comprobante para coordinar la confirmación y entrega.</p><div class="transfer-upload"><span id="transferOrderNumber">GENERAREMOS TU NÚMERO DE PEDIDO</span><label>COMPROBANTE (JPG, PNG, WEBP O PDF · MÁX. 5 MB)<input id="transferReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label><button id="submitTransferReceipt" type="button">REGISTRAR PEDIDO Y COMPROBANTE</button><p id="transferUploadStatus" role="status"></p></div><div class="transfer-seller hidden" id="transferSeller"><span>¿CON QUIÉN QUERÉS COORDINAR LA ENTREGA?</span><div><button type="button" data-transfer-seller="Juanma">Juanma</button><button type="button" data-transfer-seller="Javi">Javi</button><button type="button" data-transfer-seller="Colo">Colo</button><button type="button" data-transfer-seller="Seba">Seba</button></div></div>
         </div>
         <p class="checkout-note">Elegí transferencia o Mercado Pago. Usamos tus datos solo para gestionar tu pedido.</p>
       </form>

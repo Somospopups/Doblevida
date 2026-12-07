@@ -222,6 +222,7 @@ $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.cl
 // ---------- CHECKOUT ----------
 let checkoutShippingMethod='pickup';
 let checkoutPaymentMethod='';
+let pendingTransfer=null;
 const MP_FEE_RATE=0.0629*1.21;
 
 function cartEntries(){
@@ -273,7 +274,8 @@ function openCheckout(){
     }
   }
   drawer.classList.remove('open');
-  checkoutPaymentMethod='';
+  checkoutPaymentMethod=''; pendingTransfer=null;
+  $('#transferDetails').classList.add('hidden');$('#transferSeller').classList.add('hidden');$('#transferReceipt').value='';$('#transferUploadStatus').textContent='';$('#submitTransferReceipt').disabled=false;
   renderShippingOptions();
   document.querySelectorAll('.payment-method-card').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});
   $('#checkoutPay').querySelector('strong').innerHTML='PAGAR CON<br>MERCADO PAGO';
@@ -333,6 +335,32 @@ document.querySelectorAll('.copy-bank-data').forEach(button=>button.addEventList
   if(copied&&navigator.vibrate)navigator.vibrate(35);
   if(!copied){const range=document.createRange();range.selectNodeContents(target);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);}
   clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(()=>{btn.textContent='COPIAR';btn.classList.remove('copied');row.classList.remove('copy-success');},1700);
+}));
+
+$('#submitTransferReceipt').addEventListener('click',async()=>{
+  if(!validateCheckoutCustomer())return;
+  const file=$('#transferReceipt').files[0],status=$('#transferUploadStatus'),button=$('#submitTransferReceipt');
+  if(!file){status.textContent='Seleccioná el comprobante.';return;}
+  if(file.size>5*1024*1024){status.textContent='El archivo supera los 5 MB.';return;}
+  if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){status.textContent='Usá JPG, PNG, WEBP o PDF.';return;}
+  button.disabled=true;button.textContent='REGISTRANDO…';status.textContent='Creando el pedido de forma segura…';
+  try{
+    const form=$('#checkoutForm'),byKey={};
+    cartEntries().forEach(([id,q])=>{const variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S');variants.slice(0,q).forEach(size=>{const key=id+'-'+size;if(!byKey[key])byKey[key]={product_id:Number(id),size,quantity:0};byKey[key].quantity++;});});
+    const client=supabaseClient();if(!client)throw new Error('SIN_SUPABASE');
+    const {data,error}=await client.functions.invoke('create-transfer-order',{body:{items:Object.values(byKey),shipping_method:checkoutShippingMethod,customer:{name:form.name.value.trim(),email:form.email.value.trim(),phone:form.phone.value.trim(),document:form.document.value.trim()},shipping_address:form.address.value.trim()?{line1:form.address.value.trim()}:{},receipt_type:file.type}});
+    if(error||!data?.token)throw new Error(data?.error||error?.message||'ERROR_PEDIDO');
+    pendingTransfer=data;$('#transferOrderNumber').textContent=`PEDIDO ${data.public_order_number} · TOTAL ${money(data.total)}`;status.textContent='Subiendo comprobante…';
+    const {error:uploadError}=await client.storage.from('transfer-receipts').uploadToSignedUrl(data.path,data.token,file,{contentType:file.type});if(uploadError)throw uploadError;
+    const {error:submitError}=await client.functions.invoke('submit-transfer-receipt',{body:{ref:data.order_id,path:data.path}});if(submitError)throw submitError;
+    status.textContent='COMPROBANTE REGISTRADO ✓ Elegí con quién coordinar.';button.textContent='COMPROBANTE ENVIADO ✓';$('#transferSeller').classList.remove('hidden');
+    cart={};cartSizes={};cartVariants={};persist();
+  }catch(ex){console.error(ex);status.textContent='No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
+});
+const transferPhones={Juanma:'5493517714662',Javi:'5493518095748',Colo:'5493513289924',Seba:'5493516520788'};
+document.querySelectorAll('[data-transfer-seller]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!pendingTransfer)return;const salesperson=button.dataset.transferSeller;button.disabled=true;
+  try{const client=supabaseClient();const {error}=await client.functions.invoke('assign-salesperson',{body:{ref:pendingTransfer.order_id,salesperson}});if(error)throw error;const text=encodeURIComponent(`Hola ${salesperson}, quiero coordinar la entrega del pedido ${pendingTransfer.public_order_number}. El comprobante quedó enviado para revisión.`);location.href=`https://wa.me/${transferPhones[salesperson]}?text=${text}`;}catch(_){button.disabled=false;$('#transferUploadStatus').textContent='No pudimos guardar la persona elegida. Intentá nuevamente.';}
 }));
 
 $('#checkoutPay').addEventListener('click',()=>{

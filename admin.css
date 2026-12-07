@@ -123,3 +123,6 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
   .side nav button{font-size:12px}.top h2{font-size:24px}.top small,.eyebrow{font-size:9px}.table th{font-size:9px}.table td{font-size:12px;line-height:1.5}.table td small{font-size:10px}.stat small,.stat span{font-size:10px}.stat strong{font-size:26px}.panel h3{font-size:17px}.form-grid label,.settings-card p{font-size:12px}button,input,select,textarea{font-size:12px}
 }
 @media(max-width:700px){.order-view-buttons{width:100%;justify-content:flex-start}.orders-toolbar{align-items:flex-start;flex-direction:column}.order-actions{justify-content:flex-start}}
+
+/* Revisión administrativa de transferencias */
+.transfer-admin{margin:16px 0;padding:15px;border:1px solid #111;background:#f7f7f5}.transfer-admin h3{margin:0 0 10px}.transfer-admin>div:last-child{display:flex;gap:8px;margin-top:12px}.receipt-link{display:inline-block;border:1px solid #111;padding:10px 13px;color:#111;font-size:10px;font-weight:900;text-decoration:none;background:#fff}
