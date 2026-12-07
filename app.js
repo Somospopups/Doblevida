@@ -363,7 +363,7 @@ $('#submitTransferReceipt').addEventListener('click',async()=>{
     const {error:submitError}=await client.functions.invoke('submit-transfer-receipt',{body:{ref:data.order_id,path:data.path}});if(submitError)throw submitError;
     status.textContent='COMPROBANTE REGISTRADO ✓';button.textContent='COMPROBANTE ENVIADO ✓';document.querySelector('.transfer-upload').classList.add('completed');$('#transferSeller').classList.remove('hidden');
     cart={};cartSizes={};cartVariants={};persist();
-  }catch(ex){console.error(ex);status.textContent='No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
+  }catch(ex){console.error(ex);const detail=String(ex?.message||'');status.textContent=detail.includes('STOCK')?'No hay disponibilidad para uno de los productos.':detail.includes('ARCHIVO')?'No pudimos validar el archivo seleccionado.':'No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
 });
 const transferPhones={Juanma:'5493517714662',Javi:'5493518095748',Colo:'5493513289924',Seba:'5493516520788'};
 document.querySelectorAll('[data-transfer-seller]').forEach(button=>button.addEventListener('click',async()=>{
