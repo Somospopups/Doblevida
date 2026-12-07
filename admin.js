@@ -308,7 +308,7 @@ function orderTable(list,view='active'){
   if(!list.length)return `<div class="empty">${view==='trash'?'La papelera está vacía.':view==='archive'?'El archivo está vacío.':'Todavía no hay pedidos.'}</div>`;
   return `<div class="table-wrap compact-orders"><table class="table"><thead><tr><th>PRODUCTO</th><th>COMPRADOR</th><th>VENDIÓ</th><th>ESTADO</th><th>ACCIÓN</th></tr></thead><tbody>${list.map(o=>{
     const products=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} · ${i.size} × ${i.quantity}`).join(' / '),protectedOrder=o.payment_status==='approved';let action='';
-    if(view==='archive')action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
+    if(view==='archive')action=`<span class="order-actions"><button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="Enviar a la papelera"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     else if(view==='trash')action=`<span class="order-actions"><button class="order-action restore" data-restore-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button><button class="order-action delete" data-delete-forever="${o.id}" title="Eliminar definitivamente"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     else action=`<span class="order-actions"><button class="order-action receipt" data-receipt-order="${o.id}" title="Descargar comprobante"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14v2H5z"/></svg></button><button class="order-action whatsapp" data-whatsapp-order="${o.id}" title="WhatsApp" ${o.customer_phone?'':'disabled'}><svg class="whatsapp-brand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M8.1 7.3c.4-.4 1-.3 1.2.2l.8 2c.1.3 0 .6-.2.8l-.7.6c.7 1.5 1.8 2.6 3.3 3.3l.6-.7c.2-.2.5-.3.8-.2l2 .8c.5.2.6.8.2 1.2-.7.8-1.7 1.2-2.7 1-3.2-.7-5.7-3.2-6.4-6.4-.2-1 .3-2 1.1-2.6Z"/></svg></button><button class="order-action archive" data-archive-order="${o.id}" title="Archivar"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="Enviar a la papelera"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     return `<tr class="order-summary-row" data-expand-order="${o.id}" tabindex="0"><td data-label="Producto"><b>${products}</b><small>${o.public_order_number||('#'+o.id)}</small></td><td data-label="Comprador"><b>${o.customer_name||'—'}</b></td><td data-label="Vendió"><b>${o.salesperson||'—'}</b></td><td data-label="Estado"><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td data-label="Acción">${action}</td></tr><tr class="order-detail-row" data-detail-order="${o.id}"><td colspan="5">${orderExpandedDetail(o)}</td></tr>`;
@@ -318,14 +318,20 @@ function bindOrderTableInteractions(){
   document.querySelectorAll('[data-expand-order]').forEach(row=>{const toggle=e=>{if(e?.target?.closest('.order-action'))return;const detail=document.querySelector(`[data-detail-order="${row.dataset.expandOrder}"]`);if(!detail)return;const open=detail.classList.toggle('open');row.classList.toggle('expanded',open);};row.onclick=toggle;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(e);}};});
   document.querySelectorAll('[data-manage-order]').forEach(btn=>btn.onclick=()=>orderDetail(Number(btn.dataset.manageOrder)));
   document.querySelectorAll('[data-receipt-order]').forEach(btn=>btn.onclick=()=>{const order=state.orders.find(o=>o.id===Number(btn.dataset.receiptOrder));if(order)downloadOrderReceipt(order);});
-  document.querySelectorAll('[data-whatsapp-order]').forEach(btn=>btn.onclick=()=>{const order=state.orders.find(o=>o.id===Number(btn.dataset.whatsappOrder));if(order)openOrderWhatsApp(order);});
+  document.querySelectorAll('[data-whatsapp-order]').forEach(btn=>btn.onclick=()=>{const order=[...state.orders,...state.archivedOrders,...state.trashedOrders].find(o=>o.id===Number(btn.dataset.whatsappOrder));if(order)openOrderWhatsApp(order);});
+  document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
+  document.querySelectorAll('[data-restore-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.restoreOrder),true));
+  document.querySelectorAll('[data-delete-forever]').forEach(btn=>btn.onclick=()=>permanentlyDeleteOrder(Number(btn.dataset.deleteForever)));
+  document.querySelectorAll('[data-archive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.archiveOrder)));
+  document.querySelectorAll('[data-unarchive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.unarchiveOrder),true));
 }
 async function moveOrderToTrash(id,restore=false){
-  const source=restore?state.trashedOrders:state.orders;
+  const source=restore?state.trashedOrders:[...state.orders,...state.archivedOrders];
   const order=source.find(item=>item.id===id); if(!order)return;
   if(!restore&&!confirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
-  const {error}=await getClient().from('orders').update({deleted_at:restore?null:new Date().toISOString()}).eq('id',id);
-  if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
+  const payload=restore?{deleted_at:null}:{deleted_at:new Date().toISOString(),archived_at:null,archive_folder_id:null};
+  const {error}=await getClient().from('orders').update(payload).eq('id',id);
+  if(error){alert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
 }
 async function createArchiveFolder(name){
   const clean=String(name||'').trim();if(!clean)return null;
@@ -345,7 +351,7 @@ async function archiveOrder(id,restore=false){
   let folder=null;if(!restore){folder=await chooseArchiveFolder();if(!folder)return;if(!confirm(`¿Archivar ${order.public_order_number||'este pedido'} en “${folder.name}”?`))return;}
   const payload=restore?{archived_at:null,archive_folder_id:null,deleted_at:null}:{archived_at:new Date().toISOString(),archive_folder_id:folder.id,deleted_at:null};
   const {error}=await getClient().from('orders').update(payload).eq('id',id);
-  if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
+  if(error){alert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
 }
 async function closePresale(){
   if(!state.orders.length){alert('No hay pedidos activos para archivar.');return;}
@@ -359,12 +365,12 @@ async function closePresale(){
 async function permanentlyDeleteOrder(id){
   const order=state.trashedOrders.find(o=>o.id===id);if(!order)return;
   if(!confirm(`ELIMINACIÓN DEFINITIVA\n\n¿Eliminar ${order.public_order_number||'este pedido'}? Esta acción no se puede deshacer.`))return;
-  const {error}=await getClient().from('orders').delete().eq('id',id);if(error){alert(error.message);return;}await loadAll();orders();toast('Pedido eliminado definitivamente');
+  const {error}=await getClient().from('orders').delete().eq('id',id);if(error){alert(error.message);return;}await loadAll();render();toast('Pedido eliminado definitivamente');
 }
 async function emptyTrash(){
   if(!state.trashedOrders.length)return;
   const text=prompt(`Se eliminarán definitivamente ${state.trashedOrders.length} pedidos.\nEscribí VACIAR para confirmar:`);if(text!=='VACIAR')return;
-  const {error}=await getClient().from('orders').delete().not('deleted_at','is',null);if(error){alert(error.message);return;}await loadAll();orders();toast('Papelera vaciada');
+  const {error}=await getClient().from('orders').delete().not('deleted_at','is',null);if(error){alert(error.message);return;}await loadAll();render();toast('Papelera vaciada');
 }
 function exportArchivePdf(list,title){
   if(!list.length){alert('No hay pedidos para exportar.');return;}
