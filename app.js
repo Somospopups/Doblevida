@@ -370,8 +370,8 @@ $('#submitTransferReceipt').addEventListener('click',async()=>{
 });
 const transferPhones={Juanma:'5493517714662',Javi:'5493518095748',Colo:'5493513289924',Seba:'5493516520788'};
 document.querySelectorAll('[data-transfer-seller]').forEach(button=>button.addEventListener('click',async()=>{
-  if(!pendingTransfer)return;const salesperson=button.dataset.transferSeller;button.disabled=true;
-  try{const client=supabaseClient();const {error}=await client.functions.invoke('assign-salesperson',{body:{ref:pendingTransfer.order_id,salesperson}});if(error)throw error;const text=encodeURIComponent(`Hola ${salesperson}, quiero coordinar la entrega del pedido ${pendingTransfer.public_order_number}. El comprobante quedó enviado para revisión.`);location.href=`https://wa.me/${transferPhones[salesperson]}?text=${text}`;}catch(_){button.disabled=false;$('#transferUploadStatus').textContent='No pudimos guardar la persona elegida. Intentá nuevamente.';}
+  if(!pendingTransfer)return;const salesperson=button.dataset.transferSeller;document.querySelectorAll('[data-transfer-seller]').forEach(b=>b.disabled=true);button.classList.add('chosen');
+  try{const client=supabaseClient();let result=await client.functions.invoke('assign-salesperson',{body:{ref:pendingTransfer.order_id,salesperson}});if(result.error){await new Promise(resolve=>setTimeout(resolve,350));result=await client.functions.invoke('assign-salesperson',{body:{ref:pendingTransfer.order_id,salesperson}});}if(result.error)throw result.error;$('#transferUploadStatus').textContent=`¡MUCHAS GRACIAS! ${salesperson} quedó registrado. Te llevamos a la conversación…`;const text=encodeURIComponent(`Hola ${salesperson}, quiero coordinar la entrega del pedido ${pendingTransfer.public_order_number}. El comprobante quedó enviado para revisión.`);setTimeout(()=>{location.href=`https://wa.me/${transferPhones[salesperson]}?text=${text}`;},850);}catch(_){document.querySelectorAll('[data-transfer-seller]').forEach(b=>b.disabled=false);button.classList.remove('chosen');$('#transferUploadStatus').textContent='No pudimos confirmar la elección. Tocá nuevamente.';}
 }));
 
 $('#checkoutPay').addEventListener('click',()=>{
