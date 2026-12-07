@@ -283,7 +283,7 @@ function openCheckout(){
   }
   drawer.classList.remove('open');
   checkoutPaymentMethod=''; pendingTransfer=null;
-  $('#transferDetails').classList.add('hidden');$('#transferSeller').classList.add('hidden');$('#transferReceipt').value='';$('#transferUploadStatus').textContent='';$('#submitTransferReceipt').disabled=false;
+  $('#transferDetails').classList.add('hidden');$('#transferSeller').classList.add('hidden');$('#transferReceipt').value='';$('#transferUploadStatus').textContent='';$('#submitTransferReceipt').disabled=false;document.querySelector('.transfer-upload').classList.remove('completed');
   renderShippingOptions();
   document.querySelectorAll('.payment-method-card').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});
   $('#checkoutPay').querySelector('strong').innerHTML='PAGAR CON<br>MERCADO PAGO';
@@ -361,7 +361,7 @@ $('#submitTransferReceipt').addEventListener('click',async()=>{
     pendingTransfer=data;$('#transferOrderNumber').textContent=`PEDIDO ${data.public_order_number} · TOTAL ${money(data.total)}`;status.textContent='Subiendo comprobante…';
     const {error:uploadError}=await client.storage.from('transfer-receipts').uploadToSignedUrl(data.path,data.token,file,{contentType:file.type});if(uploadError)throw uploadError;
     const {error:submitError}=await client.functions.invoke('submit-transfer-receipt',{body:{ref:data.order_id,path:data.path}});if(submitError)throw submitError;
-    status.textContent='COMPROBANTE REGISTRADO ✓ Elegí con quién coordinar.';button.textContent='COMPROBANTE ENVIADO ✓';$('#transferSeller').classList.remove('hidden');
+    status.textContent='COMPROBANTE REGISTRADO ✓';button.textContent='COMPROBANTE ENVIADO ✓';document.querySelector('.transfer-upload').classList.add('completed');$('#transferSeller').classList.remove('hidden');
     cart={};cartSizes={};cartVariants={};persist();
   }catch(ex){console.error(ex);status.textContent='No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
 });
