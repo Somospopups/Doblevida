@@ -6,8 +6,9 @@ const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 
 let sb = null;
 let session = null;
-let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], archiveFolders: [], data: {}, shipping: {}, payments: {}, movements: [] };
 let orderView = 'active';
+let archiveFolderFilter = 'all';
 let page = 'dashboard';
 let ordersFontScale=Math.max(80,Math.min(150,Number(localStorage.getItem('dv-admin-font-scale-v2')||100)));
 function applyAdminFontScale(value=ordersFontScale){const scale=Number(value)/100;document.documentElement.style.setProperty('--admin-font-scale',scale);document.querySelectorAll('#app *').forEach(el=>{if(el.closest('svg')||['SCRIPT','STYLE'].includes(el.tagName))return;if(!el.dataset.baseFontSize){const size=parseFloat(getComputedStyle(el).fontSize);if(size)el.dataset.baseFontSize=String(size);}const base=Number(el.dataset.baseFontSize);if(base)el.style.fontSize=(base*scale)+'px';});}
@@ -94,12 +95,13 @@ $('#sideNav').onclick = e => { const b = e.target.closest('[data-page]'); if(!b)
 async function loadAll(){
   const client = getClient();
   if(!client) return;
-  const [prods, ords, inv, movs, sets] = await Promise.all([
+  const [prods, ords, inv, movs, sets, folders] = await Promise.all([
     client.from('products').select('*').order('position'),
     client.from('orders').select('*').order('created_at', {ascending:false}).limit(200),
     client.from('inventory').select('*'),
     client.from('inventory_movements').select('*').order('created_at', {ascending:false}).limit(100),
-    client.from('store_settings').select('*')
+    client.from('store_settings').select('*'),
+    client.from('order_archive_folders').select('*').order('created_at', {ascending:false})
   ]);
   state.products = prods.data || [];
   const allOrders = ords.data || [];
@@ -108,6 +110,7 @@ async function loadAll(){
   state.archivedOrders = allOrders.filter(order=>order.archived_at);
   state.inventory = inv.data || [];
   state.movements = movs.data || [];
+  state.archiveFolders = folders.data || [];
   state.data = {};
   state.shipping = {};
   state.payments = {};
@@ -306,8 +309,8 @@ function orderTable(list,view='active'){
   return `<div class="table-wrap compact-orders"><table class="table"><thead><tr><th>PRODUCTO</th><th>COMPRADOR</th><th>VENDIÓ</th><th>ESTADO</th><th>ACCIÓN</th></tr></thead><tbody>${list.map(o=>{
     const products=(o.items||[]).map(i=>`${i.name.split(' — ')[0]} · ${i.size} × ${i.quantity}`).join(' / '),protectedOrder=o.payment_status==='approved';let action='';
     if(view==='archive')action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
-    else if(view==='trash')action=`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
-    else action=`<span class="order-actions"><button class="order-action receipt" data-receipt-order="${o.id}" title="Descargar comprobante"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14v2H5z"/></svg></button><button class="order-action whatsapp" data-whatsapp-order="${o.id}" title="WhatsApp" ${o.customer_phone?'':'disabled'}><svg class="whatsapp-brand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M8.1 7.3c.4-.4 1-.3 1.2.2l.8 2c.1.3 0 .6-.2.8l-.7.6c.7 1.5 1.8 2.6 3.3 3.3l.6-.7c.2-.2.5-.3.8-.2l2 .8c.5.2.6.8.2 1.2-.7.8-1.7 1.2-2.7 1-3.2-.7-5.7-3.2-6.4-6.4-.2-1 .3-2 1.1-2.6Z"/></svg></button><button class="order-action archive" data-archive-order="${o.id}" title="Archivar"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Papelera'}" ${protectedOrder?'disabled':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
+    else if(view==='trash')action=`<span class="order-actions"><button class="order-action restore" data-restore-order="${o.id}" title="Restaurar"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button><button class="order-action delete" data-delete-forever="${o.id}" title="Eliminar definitivamente"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
+    else action=`<span class="order-actions"><button class="order-action receipt" data-receipt-order="${o.id}" title="Descargar comprobante"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14v2H5z"/></svg></button><button class="order-action whatsapp" data-whatsapp-order="${o.id}" title="WhatsApp" ${o.customer_phone?'':'disabled'}><svg class="whatsapp-brand" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M8.1 7.3c.4-.4 1-.3 1.2.2l.8 2c.1.3 0 .6-.2.8l-.7.6c.7 1.5 1.8 2.6 3.3 3.3l.6-.7c.2-.2.5-.3.8-.2l2 .8c.5.2.6.8.2 1.2-.7.8-1.7 1.2-2.7 1-3.2-.7-5.7-3.2-6.4-6.4-.2-1 .3-2 1.1-2.6Z"/></svg></button><button class="order-action archive" data-archive-order="${o.id}" title="Archivar"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="Enviar a la papelera"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     return `<tr class="order-summary-row" data-expand-order="${o.id}" tabindex="0"><td data-label="Producto"><b>${products}</b><small>${o.public_order_number||('#'+o.id)}</small></td><td data-label="Comprador"><b>${o.customer_name||'—'}</b></td><td data-label="Vendió"><b>${o.salesperson||'—'}</b></td><td data-label="Estado"><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td data-label="Acción">${action}</td></tr><tr class="order-detail-row" data-detail-order="${o.id}"><td colspan="5">${orderExpandedDetail(o)}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
@@ -320,18 +323,57 @@ function bindOrderTableInteractions(){
 async function moveOrderToTrash(id,restore=false){
   const source=restore?state.trashedOrders:state.orders;
   const order=source.find(item=>item.id===id); if(!order)return;
-  if(!restore&&order.payment_status==='approved'){alert('Los pedidos aprobados se conservan usando ARCHIVAR.');return;}
   if(!restore&&!confirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
   const {error}=await getClient().from('orders').update({deleted_at:restore?null:new Date().toISOString()}).eq('id',id);
   if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
 }
+async function createArchiveFolder(name){
+  const clean=String(name||'').trim();if(!clean)return null;
+  const {data,error}=await getClient().from('order_archive_folders').insert({name:clean}).select('*').single();
+  if(error){alert(error.message);return null;}state.archiveFolders.unshift(data);return data;
+}
+async function chooseArchiveFolder(){
+  if(!state.archiveFolders.length){const name=prompt('Nombre de la carpeta de archivo (ej.: Preventa diciembre 2026):');return name?await createArchiveFolder(name):null;}
+  const options=state.archiveFolders.map((f,i)=>`${i+1}. ${f.name}`).join('\n');
+  const answer=prompt(`Elegí la carpeta escribiendo su número, o escribí un nombre nuevo:\n\n${options}`);if(!answer)return null;
+  const index=Number(answer)-1;if(Number.isInteger(index)&&state.archiveFolders[index])return state.archiveFolders[index];
+  return await createArchiveFolder(answer);
+}
 async function archiveOrder(id,restore=false){
   const source=restore?state.archivedOrders:state.orders;
   const order=source.find(item=>item.id===id); if(!order)return;
-  if(!restore&&!confirm(`¿Archivar ${order.public_order_number||'este pedido'}? Saldrá de los conteos activos.`))return;
-  const {error}=await getClient().from('orders').update({archived_at:restore?null:new Date().toISOString(),deleted_at:null}).eq('id',id);
+  let folder=null;if(!restore){folder=await chooseArchiveFolder();if(!folder)return;if(!confirm(`¿Archivar ${order.public_order_number||'este pedido'} en “${folder.name}”?`))return;}
+  const payload=restore?{archived_at:null,archive_folder_id:null,deleted_at:null}:{archived_at:new Date().toISOString(),archive_folder_id:folder.id,deleted_at:null};
+  const {error}=await getClient().from('orders').update(payload).eq('id',id);
   if(error){alert(error.message);return;} await loadAll(); orders(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
 }
+async function closePresale(){
+  if(!state.orders.length){alert('No hay pedidos activos para archivar.');return;}
+  const suggested='Preventa '+new Date().toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  const name=prompt('Nombre para la preventa que vas a cerrar:',suggested);if(!name)return;
+  const folder=await createArchiveFolder(name);if(!folder)return;
+  if(!confirm(`Se archivarán ${state.orders.length} pedidos activos en “${folder.name}”. ¿Continuar?`))return;
+  const ids=state.orders.map(o=>o.id),{error}=await getClient().from('orders').update({archived_at:new Date().toISOString(),archive_folder_id:folder.id,deleted_at:null}).in('id',ids);
+  if(error){alert(error.message);return;}await loadAll();orderView='archive';archiveFolderFilter=String(folder.id);orders();toast('Preventa cerrada y archivada');
+}
+async function permanentlyDeleteOrder(id){
+  const order=state.trashedOrders.find(o=>o.id===id);if(!order)return;
+  if(!confirm(`ELIMINACIÓN DEFINITIVA\n\n¿Eliminar ${order.public_order_number||'este pedido'}? Esta acción no se puede deshacer.`))return;
+  const {error}=await getClient().from('orders').delete().eq('id',id);if(error){alert(error.message);return;}await loadAll();orders();toast('Pedido eliminado definitivamente');
+}
+async function emptyTrash(){
+  if(!state.trashedOrders.length)return;
+  const text=prompt(`Se eliminarán definitivamente ${state.trashedOrders.length} pedidos.\nEscribí VACIAR para confirmar:`);if(text!=='VACIAR')return;
+  const {error}=await getClient().from('orders').delete().not('deleted_at','is',null);if(error){alert(error.message);return;}await loadAll();orders();toast('Papelera vaciada');
+}
+function exportArchivePdf(list,title){
+  if(!list.length){alert('No hay pedidos para exportar.');return;}
+  const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rows=list.flatMap(o=>(o.items||[]).map(i=>`<tr><td>${esc(o.public_order_number||o.id)}</td><td>${esc(o.customer_name)}</td><td>${esc(i.name)}</td><td>${esc(i.size)}</td><td>${Number(i.quantity||0)}</td><td>${esc(o.salesperson)}</td><td>${money(o.total)}</td></tr>`)).join('');
+  const win=window.open('','_blank');if(!win){alert('Permití ventanas emergentes para exportar.');return;}
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial;color:#111}header{border-bottom:3px solid #111;padding-bottom:12px}h1{margin:0;font-size:22px}p{font-size:10px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:9px}th{background:#111;color:#fff;padding:7px;text-align:left}td{border:1px solid #bbb;padding:6px}</style></head><body><header><h1>DOBLEVIDA · ${esc(title)}</h1><p>${list.length} pedidos archivados · Generado ${new Date().toLocaleString('es-AR')}</p></header><table><thead><tr><th>PEDIDO</th><th>CLIENTE</th><th>PRODUCTO</th><th>TALLE</th><th>CANT.</th><th>VENDEDOR</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table><script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`);win.document.close();
+}
+
 function exportProductionPdf(){
   const approved=state.orders.filter(order=>order.payment_status==='approved');
   if(!approved.length){alert('No hay pedidos pagados activos para exportar.');return;}
@@ -347,17 +389,25 @@ function exportProductionPdf(){
 }
 
 function orders(){
-  const lists={active:state.orders,trash:state.trashedOrders,archive:state.archivedOrders};
-  const titles={active:'GESTIÓN DE VENTAS',trash:'PAPELERA DE PEDIDOS',archive:'ARCHIVO PERMANENTE'};
-  $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${titles[orderView]}</span><div class="order-view-buttons"><button class="primary export-orders" id="exportOrdersPdf">EXPORTAR PDF</button><button class="secondary" data-order-view="active">PEDIDOS (${state.orders.length})</button><button class="secondary" data-order-view="archive">ARCHIVO (${state.archivedOrders.length})</button><button class="secondary" data-order-view="trash">PAPELERA (${state.trashedOrders.length})</button></div></div><section class="panel">${orderTable(lists[orderView],orderView)}</section>`;
-  $('#exportOrdersPdf').onclick=exportProductionPdf;
+  const filteredArchive=archiveFolderFilter==='all'?state.archivedOrders:state.archivedOrders.filter(o=>String(o.archive_folder_id||'none')===archiveFolderFilter);
+  const lists={active:state.orders,trash:state.trashedOrders,archive:filteredArchive};
+  const titles={active:'GESTIÓN DE VENTAS',trash:'PAPELERA DE PEDIDOS',archive:'ARCHIVO DE PREVENTAS'};
+  const folderBar=orderView==='archive'?`<div class="archive-folders"><button class="secondary ${archiveFolderFilter==='all'?'selected':''}" data-archive-folder="all">TODO EL ARCHIVO (${state.archivedOrders.length})</button>${state.archiveFolders.map(f=>`<button class="secondary ${archiveFolderFilter===String(f.id)?'selected':''}" data-archive-folder="${f.id}">${f.name} (${state.archivedOrders.filter(o=>o.archive_folder_id===f.id).length})</button>`).join('')}</div>`:'';
+  const special=orderView==='active'?`<button class="secondary" id="closePresale">CERRAR PREVENTA</button>`:orderView==='trash'&&state.trashedOrders.length?`<button class="secondary danger" id="emptyTrash">VACIAR PAPELERA</button>`:'';
+  const exportLabel=orderView==='archive'?'EXPORTAR ARCHIVO PDF':'EXPORTAR PDF';
+  $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${titles[orderView]} · SOLO LOS ACTIVOS SUMAN EN LOS CONTADORES</span><div class="order-view-buttons"><button class="primary export-orders" id="exportOrdersPdf">${exportLabel}</button>${special}<button class="secondary" data-order-view="active">PEDIDOS (${state.orders.length})</button><button class="secondary" data-order-view="archive">ARCHIVO (${state.archivedOrders.length})</button><button class="secondary" data-order-view="trash">PAPELERA (${state.trashedOrders.length})</button></div></div>${folderBar}<section class="panel">${orderTable(lists[orderView],orderView)}</section>`;
+  $('#exportOrdersPdf').onclick=()=>orderView==='archive'?exportArchivePdf(filteredArchive,archiveFolderFilter==='all'?'Archivo general':(state.archiveFolders.find(f=>String(f.id)===archiveFolderFilter)?.name||'Archivo')):exportProductionPdf();
+  if($('#closePresale'))$('#closePresale').onclick=closePresale;if($('#emptyTrash'))$('#emptyTrash').onclick=emptyTrash;
   document.querySelectorAll('[data-order-view]').forEach(btn=>btn.onclick=()=>{orderView=btn.dataset.orderView;orders();});
+  document.querySelectorAll('[data-archive-folder]').forEach(btn=>btn.onclick=()=>{archiveFolderFilter=btn.dataset.archiveFolder;orders();});
   bindOrderTableInteractions();
   document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
   document.querySelectorAll('[data-restore-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.restoreOrder),true));
+  document.querySelectorAll('[data-delete-forever]').forEach(btn=>btn.onclick=()=>permanentlyDeleteOrder(Number(btn.dataset.deleteForever)));
   document.querySelectorAll('[data-archive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.archiveOrder)));
   document.querySelectorAll('[data-unarchive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.unarchiveOrder),true));
 }
+
 function orderDetail(id){
   $('#dialog').classList.add('order-detail-dialog');
   const o=[...state.orders,...state.trashedOrders,...state.archivedOrders].find(x=>x.id===id); if(!o) return;
