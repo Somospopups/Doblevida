@@ -286,8 +286,8 @@ function openOrderWhatsApp(order){
 }
 async function downloadOrderReceipt(order){
   const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1240,1754);ctx.strokeStyle='#ccc';ctx.lineWidth=3;ctx.strokeRect(70,70,1100,1614);
-  const logo=new Image();logo.src='assets/doblevida-header-horizontal.png';try{await logo.decode();ctx.drawImage(logo,120,120,390,120);}catch(_){}
-  ctx.textAlign='right';ctx.fillStyle='#111';ctx.font='900 42px Arial';ctx.fillText('COMPROBANTE DE COMPRA',1110,160);ctx.font='700 25px Arial';ctx.fillStyle='#666';ctx.fillText(order.public_order_number||('#'+order.id),1110,205);
+  const logo=new Image();logo.src='assets/doblevida-header-horizontal.png';try{await logo.decode();ctx.drawImage(logo,120,105,280,117);}catch(_){}
+  ctx.textAlign='right';ctx.fillStyle='#111';ctx.font='900 32px Arial';ctx.fillText('COMPROBANTE DE COMPRA',1110,150);ctx.font='700 22px Arial';ctx.fillStyle='#666';ctx.fillText(order.public_order_number||('#'+order.id),1110,195);
   ctx.textAlign='left';ctx.fillStyle='#111';ctx.font='900 38px Arial';ctx.fillText(order.payment_status==='approved'?'PAGO APROBADO':'PEDIDO REGISTRADO',120,320);ctx.font='700 24px Arial';ctx.fillStyle='#555';ctx.fillText(new Date(order.created_at).toLocaleString('es-AR'),120,365);
   const line=(label,value,y)=>{ctx.fillStyle='#777';ctx.font='700 20px Arial';ctx.fillText(label,120,y);ctx.fillStyle='#111';ctx.font='700 25px Arial';ctx.fillText(String(value||'—'),390,y);ctx.strokeStyle='#e2e2e2';ctx.beginPath();ctx.moveTo(120,y+24);ctx.lineTo(1120,y+24);ctx.stroke();};
   line('CLIENTE',order.customer_name,455);line('TELÉFONO',order.customer_phone,530);line('MÉTODO',order.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago',605);line('ENTREGA',({pickup:'Retiro coordinado',local:'Envío local',national:'Envío nacional'})[order.shipping_method]||order.shipping_method,680);line('VENDEDOR',order.salesperson||'Sin asignar',755);
