@@ -138,3 +138,6 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 .order-action{display:inline-grid!important;place-items:center!important;min-width:34px!important;min-height:34px!important;padding:7px!important;color:#111!important;background:#fff!important;border:1px solid #999!important}.order-action svg{display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}.order-action:disabled{color:#999!important;background:#eee!important;border-color:#ddd!important;opacity:.6!important}.order-action.archive:not(:disabled):hover{color:#174ea6!important}.order-action.delete:not(:disabled):hover{color:#b42318!important}
 /* Escala global elegida por el administrador */
 #app{font-size:calc(14px * var(--admin-font-scale,1))}.orders-font-scope .table td:before{font-size:calc(8px * var(--admin-font-scale,1))!important}
+
+/* Acciones de comprobante y WhatsApp */
+.order-action.receipt:not(:disabled):hover{color:#174ea6!important;border-color:#174ea6!important}.order-action.whatsapp:not(:disabled):hover{color:#08783e!important;border-color:#08783e!important;background:#effcf5!important}.order-actions{flex-wrap:wrap}

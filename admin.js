@@ -275,6 +275,27 @@ function orderStatusLabel(s){
 function payStatusLabel(s){
   return ({pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',cancelled:'Cancelado',refunded:'Reembolsado'})[s]||s;
 }
+function normalizeWhatsAppPhone(phone){
+  let digits=String(phone||'').replace(/\D/g,'');if(digits.startsWith('0'))digits=digits.slice(1);if(digits.startsWith('549'))return digits;if(digits.startsWith('54'))return '549'+digits.slice(2);if(digits.length===10)return '549'+digits;return digits;
+}
+function openOrderWhatsApp(order){
+  const phone=normalizeWhatsAppPhone(order.customer_phone);if(!phone){alert('Este pedido no tiene un teléfono válido.');return;}
+  const status=order.payment_status==='approved'?'aprobado':'registrado';
+  const message=`Hola ${order.customer_name||''}, te contactamos de Doblevida por el pedido ${order.public_order_number||order.id}. Tu pedido está ${status}. Te enviamos el comprobante por este medio.`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`,'_blank','noopener');
+}
+async function downloadOrderReceipt(order){
+  const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1240,1754);ctx.strokeStyle='#ccc';ctx.lineWidth=3;ctx.strokeRect(70,70,1100,1614);
+  const logo=new Image();logo.src='assets/doblevida-header-horizontal.png';try{await logo.decode();ctx.drawImage(logo,120,120,390,120);}catch(_){}
+  ctx.textAlign='right';ctx.fillStyle='#111';ctx.font='900 42px Arial';ctx.fillText('COMPROBANTE DE COMPRA',1110,160);ctx.font='700 25px Arial';ctx.fillStyle='#666';ctx.fillText(order.public_order_number||('#'+order.id),1110,205);
+  ctx.textAlign='left';ctx.fillStyle='#111';ctx.font='900 38px Arial';ctx.fillText(order.payment_status==='approved'?'PAGO APROBADO':'PEDIDO REGISTRADO',120,320);ctx.font='700 24px Arial';ctx.fillStyle='#555';ctx.fillText(new Date(order.created_at).toLocaleString('es-AR'),120,365);
+  const line=(label,value,y)=>{ctx.fillStyle='#777';ctx.font='700 20px Arial';ctx.fillText(label,120,y);ctx.fillStyle='#111';ctx.font='700 25px Arial';ctx.fillText(String(value||'—'),390,y);ctx.strokeStyle='#e2e2e2';ctx.beginPath();ctx.moveTo(120,y+24);ctx.lineTo(1120,y+24);ctx.stroke();};
+  line('CLIENTE',order.customer_name,455);line('TELÉFONO',order.customer_phone,530);line('MÉTODO',order.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago',605);line('ENTREGA',({pickup:'Retiro coordinado',local:'Envío local',national:'Envío nacional'})[order.shipping_method]||order.shipping_method,680);line('VENDEDOR',order.salesperson||'Sin asignar',755);
+  ctx.fillStyle='#111';ctx.font='900 24px Arial';ctx.fillText('PRODUCTOS',120,845);let y=900;ctx.font='700 22px Arial';(order.items||[]).forEach(item=>{ctx.fillStyle='#111';ctx.fillText(`${item.name} · Talle ${item.size} × ${item.quantity}`,140,y);ctx.textAlign='right';ctx.fillText(money(Number(item.price)*Number(item.quantity)),1100,y);ctx.textAlign='left';y+=48;});
+  y=Math.max(y+25,1100);line('SUBTOTAL',money(order.subtotal),y);if(Number(order.promotion_discount)>0){line('PROMO 2 REMERAS','−'+money(order.promotion_discount),y+75);y+=75;}line('ENVÍO',Number(order.shipping_cost)?money(order.shipping_cost):'GRATIS',y+75);ctx.fillStyle='#111';ctx.fillRect(120,y+135,1000,105);ctx.fillStyle='#fff';ctx.font='900 30px Arial';ctx.fillText('TOTAL',155,y+200);ctx.textAlign='right';ctx.font='900 38px Arial';ctx.fillText(money(order.total),1085,y+202);ctx.textAlign='center';ctx.fillStyle='#555';ctx.font='22px Arial';ctx.fillText('Gracias por elegir Doblevida.',620,1580);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('NO_BLOB')),'image/png'));const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`DOBLEVIDA-COMPROBANTE-${order.public_order_number||order.id}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Comprobante descargado');
+}
+
 function orderTable(list,view='active'){
   if(!list.length) return `<div class="empty">${view==='trash'?'La papelera está vacía.':view==='archive'?'El archivo está vacío.':'Todavía no hay pedidos.'}</div>`;
   return `<div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>FECHA</th><th>CLIENTE</th><th>TOTAL</th><th>PAGO</th><th>VENDEDOR</th><th>ENTREGA</th><th>ESTADO</th><th>ACCIÓN</th></tr></thead><tbody>${list.map(o=>{
@@ -283,7 +304,7 @@ function orderTable(list,view='active'){
     let action='';
     if(view==='archive') action=`<button class="order-action restore" data-unarchive-order="${o.id}" title="Restaurar desde archivo" aria-label="Restaurar pedido"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
     else if(view==='trash') action=`<button class="order-action restore" data-restore-order="${o.id}" title="Restaurar pedido" aria-label="Restaurar pedido"><svg viewBox="0 0 24 24"><path d="M9 7H4v-5M4 7a9 9 0 1 1-1 7"/></svg></button>`;
-    else action=`<span class="order-actions"><button class="order-action archive" data-archive-order="${o.id}" title="Archivar pedido" aria-label="Archivar pedido"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Enviar a la papelera'}" aria-label="Enviar a la papelera" ${protectedOrder?'disabled':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
+    else action=`<span class="order-actions"><button class="order-action receipt" data-receipt-order="${o.id}" title="Descargar comprobante" aria-label="Descargar comprobante"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 19h14v2H5z"/></svg></button><button class="order-action whatsapp" data-whatsapp-order="${o.id}" title="Contactar por WhatsApp" aria-label="Contactar por WhatsApp" ${o.customer_phone?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M8.5 8.5c.6 3 2 4.4 5 5"/></svg></button><button class="order-action archive" data-archive-order="${o.id}" title="Archivar pedido" aria-label="Archivar pedido"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></button><button class="order-action delete" data-trash-order="${o.id}" title="${protectedOrder?'Los pagos aprobados solo pueden archivarse':'Enviar a la papelera'}" aria-label="Enviar a la papelera" ${protectedOrder?'disabled':''}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></span>`;
     return `<tr data-order="${o.id}" style="cursor:pointer"><td data-label="Pedido"><b>${o.public_order_number||('#'+o.id)}</b><br><small>${items}</small></td><td data-label="Fecha">${new Date(o.created_at).toLocaleDateString('es-AR')}</td><td data-label="Cliente">${o.customer_name||''}<br><small>${o.customer_phone||''}<br>${o.customer_email||''}</small></td><td data-label="Total" class="order-total">${money(o.total)}</td><td data-label="Pago"><span class="status ${o.payment_status==='approved'?'ok':o.payment_status==='rejected'||o.payment_status==='cancelled'?'bad':'warn'}">${payStatusLabel(o.payment_status)}</span>${o.mercado_pago_payment_id?`<br><small>MP: ${o.mercado_pago_payment_id}</small>`:''}</td><td data-label="Vendedor"><b>${o.salesperson||'—'}</b></td><td data-label="Entrega">${({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</td><td data-label="Estado"><span class="status ${o.status==='paid'||o.status==='delivered'?'ok':o.status==='cancelled'||o.status==='refunded'?'bad':'warn'}">${orderStatusLabel(o.status)}</span></td><td data-label="Acción">${action}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
@@ -323,6 +344,8 @@ function orders(){
   $('#exportOrdersPdf').onclick=exportProductionPdf;
   document.querySelectorAll('[data-order-view]').forEach(btn=>btn.onclick=()=>{orderView=btn.dataset.orderView;orders();});
   document.querySelectorAll('[data-order]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.order-action'))return;orderDetail(Number(tr.dataset.order));});
+  document.querySelectorAll('[data-receipt-order]').forEach(btn=>btn.onclick=()=>{const order=state.orders.find(o=>o.id===Number(btn.dataset.receiptOrder));if(order)downloadOrderReceipt(order);});
+  document.querySelectorAll('[data-whatsapp-order]').forEach(btn=>btn.onclick=()=>{const order=state.orders.find(o=>o.id===Number(btn.dataset.whatsappOrder));if(order)openOrderWhatsApp(order);});
   document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
   document.querySelectorAll('[data-restore-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.restoreOrder),true));
   document.querySelectorAll('[data-archive-order]').forEach(btn=>btn.onclick=()=>archiveOrder(Number(btn.dataset.archiveOrder)));
