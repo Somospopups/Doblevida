@@ -318,7 +318,7 @@ function orderDetail(id){
     <p><b>${o.customer_name||''}</b><br>${o.customer_phone||''} · ${o.customer_email||''}${o.customer_document?`<br>DNI: ${o.customer_document}`:''}</p>
     ${o.shipping_address&&o.shipping_address.line1?`<p><b>Dirección:</b> ${o.shipping_address.line1}</p>`:''}
     <table class="table"><thead><tr><th>PRODUCTO</th><th>TALLE</th><th>CTD</th><th>PRECIO</th><th>SUBTOTAL</th></tr></thead><tbody>${items}</tbody></table>
-    <p>Subtotal: ${money(o.subtotal)} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
+    <p>Subtotal: ${money(o.subtotal)}${Number(o.promotion_discount)>0?` · Promo: −${money(o.promotion_discount)}`:''} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
     <p>Vendedor: <b>${o.salesperson||'Sin asignar'}</b></p>
     <p>Método: <b>${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</b><br>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
     ${o.payment_method==='bank_transfer'?`<section class="transfer-admin"><h3>Comprobante de transferencia</h3><div id="transferReceiptAdmin">${o.transfer_receipt_submitted_at?'Cargando comprobante…':'Todavía no fue enviado.'}</div>${o.transfer_receipt_submitted_at&&o.payment_status==='pending'?`<div><button class="primary" id="approveTransfer">APROBAR TRANSFERENCIA</button><button class="secondary" id="rejectTransfer">RECHAZAR</button></div>`:''}</section>`:''}

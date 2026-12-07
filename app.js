@@ -117,6 +117,12 @@ function renderProducts(list=products){
   </article>`).join('');
 }
 
+function promoCalculation(){
+  const units=[];cartEntries().forEach(([id,q])=>{const product=products.find(p=>p.id==id);for(let i=0;i<q;i++)units.push(Number(product?.price||0));});
+  const subtotal=units.reduce((sum,price)=>sum+price,0),pairs=Math.floor(units.length/2),odd=units.length%2?Math.min(...units):0;
+  const promotional=pairs*50000+odd,discount=Math.max(0,subtotal-promotional);
+  return {quantity:units.length,pairs,subtotal,discount,total:subtotal-discount};
+}
 function persist(){localStorage.setItem('doblevida-cart-v3',JSON.stringify(cart));localStorage.setItem('doblevida-cart-sizes-v1',JSON.stringify(cartSizes));localStorage.setItem('doblevida-cart-variants-v1',JSON.stringify(cartVariants));renderCart();animateCartState();}
 function renderCart(){
   const entries=Object.entries(cart).filter(([id,q])=>validIds().has(id)&&q>0);
@@ -132,7 +138,7 @@ function renderCart(){
     return `<div class="cart-row"><img src="${p.img}" alt=""><div class="cart-product-data"><h4>${p.name}</h4><span>${money(p.price)}</span>${modeTag}<small>Talles: ${summary}</small><div class="qty"><button type="button" data-cart="minus" data-id="${id}" aria-label="Quitar una unidad">−</button><b>${q}</b><button type="button" data-cart="plus" data-id="${id}" aria-label="Agregar una unidad y elegir talle">+</button></div><div class="cart-size-picker add-picker"><span>ELEGÍ EL TALLE A AGREGAR</span><div>${addSizes}</div></div><div class="cart-size-picker remove-picker"><span>¿QUÉ TALLE QUERÉS QUITAR?</span><div>${removeSizes}</div></div></div><button class="trash-button" type="button" data-cart="remove" data-id="${id}" aria-label="Eliminar ${p.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`;
   }).join('');
   const total=entries.reduce((n,[id,q])=>{const p=products.find(x=>x.id==id);return n+(p?p.price*q:0);},0);
-  $('#subtotal').textContent=money(total); $('#cartEmpty').style.display=entries.length?'none':'block'; $('#cartBottom').style.display=entries.length?'block':'none';
+  $('#subtotal').textContent=money(total);const promo=promoCalculation();$('#cartPromo').classList.toggle('hidden',!promo.discount);$('#cartPromoDiscount').textContent='−'+money(promo.discount);$('#cartPromoHint').textContent=promo.quantity%2===1?'AGREGÁ UNA REMERA MÁS Y PAGÁ 2 POR $50.000':promo.pairs?'PROMO 2 × $50.000 APLICADA ✓':'';$('#cartEmpty').style.display=entries.length?'none':'block'; $('#cartBottom').style.display=entries.length?'block':'none';
 }
 function buttonConfirm(button,label='AGREGADO ✓'){if(!button)return;const original=button.dataset.originalText||button.textContent;button.dataset.originalText=original;button.textContent=label;button.classList.remove('action-confirm');void button.offsetWidth;button.classList.add('action-confirm');button.disabled=true;setTimeout(()=>{button.textContent=original;button.classList.remove('action-confirm');button.disabled=false;},900);}
 function animateCartState(){const count=$('#cartCount'),checkout=$('#checkout'),subtotal=$('#subtotal');[count,checkout,subtotal].forEach(el=>{if(!el)return;el.classList.remove('cart-change');void el.offsetWidth;el.classList.add('cart-change');setTimeout(()=>el.classList.remove('cart-change'),500);});}
@@ -233,7 +239,7 @@ function cartSubtotal(){
 }
 function shippingCostFor(method){
   if(method==='pickup') return 0;
-  const sub=cartSubtotal();
+  const sub=promoCalculation().total;
   const freeFrom=Number(storeShipping.freeFrom)||0;
   if(freeFrom>0 && sub>=freeFrom) return 0;
   if(method==='local') return Number(storeShipping.localPrice)||0;
@@ -252,11 +258,13 @@ function renderShippingOptions(){
   wrap.querySelectorAll('input[name=shipping]').forEach(r=>r.onchange=()=>{checkoutShippingMethod=r.value;updateCheckoutTotals();$('#addressWrap').classList.toggle('hidden',checkoutShippingMethod==='pickup');});
 }
 function updateCheckoutTotals(){
-  const sub=cartSubtotal();
+  const promo=promoCalculation(),sub=promo.subtotal;
   const ship=shippingCostFor(checkoutShippingMethod);
-  const base=sub+ship;
+  const base=promo.total+ship;
   const mpFee=checkoutPaymentMethod==='mp'?Math.round(base*MP_FEE_RATE):0;
   $('#checkoutSubtotal').textContent=money(sub);
+  $('#checkoutPromo').classList.toggle('hidden',!promo.discount);
+  $('#checkoutPromoDiscount').textContent='−'+money(promo.discount);
   $('#checkoutShipping').textContent=ship>0?money(ship):'GRATIS';
   $('#checkoutMpFee').classList.toggle('hidden',checkoutPaymentMethod!=='mp');
   $('#checkoutMpFeeAmount').textContent=money(mpFee);

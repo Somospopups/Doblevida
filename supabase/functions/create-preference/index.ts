@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
     // Lee el pedido recién creado para armar los items con precios de la base
     const { data: orderRow, error: fetchError } = await supabase
       .from('orders')
-      .select('items, subtotal, shipping_cost, total, public_order_number')
+      .select('items, subtotal, promotion_discount, shipping_cost, total, public_order_number')
       .eq('id', orderId)
       .single();
 
@@ -119,7 +119,14 @@ Deno.serve(async (req) => {
     const mercadoPagoFee = Number((baseTotal * mercadoPagoFeeRate).toFixed(2));
     const mercadoPagoTotal = Number((baseTotal + mercadoPagoFee).toFixed(2));
 
-    const mpItems = (orderRow.items || []).map((row) => ({
+    const promotionDiscount = Number(orderRow.promotion_discount || 0);
+    const merchandiseTotal = Number(orderRow.subtotal) - promotionDiscount;
+    const mpItems = promotionDiscount > 0 ? [{
+      title: 'Remeras Doblevida — Promo 2 por $50.000',
+      description: `Descuento promocional: $${promotionDiscount.toFixed(2)}`,
+      quantity: 1,
+      unit_price: merchandiseTotal.toFixed(2)
+    }] : (orderRow.items || []).map((row) => ({
       title: String(row.name || 'Merch Doblevida').slice(0, 200),
       description: `Talle ${row.size}`.slice(0, 200),
       quantity: Number(row.quantity),
