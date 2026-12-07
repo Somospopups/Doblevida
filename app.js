@@ -356,14 +356,17 @@ $('#submitTransferReceipt').addEventListener('click',async()=>{
     const form=$('#checkoutForm'),byKey={};
     cartEntries().forEach(([id,q])=>{const variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S');variants.slice(0,q).forEach(size=>{const key=id+'-'+size;if(!byKey[key])byKey[key]={product_id:Number(id),size,quantity:0};byKey[key].quantity++;});});
     const client=supabaseClient();if(!client)throw new Error('SIN_SUPABASE');
-    const {data,error}=await client.functions.invoke('create-transfer-order',{body:{items:Object.values(byKey),shipping_method:checkoutShippingMethod,customer:{name:form.name.value.trim(),email:form.email.value.trim(),phone:form.phone.value.trim(),document:form.document.value.trim()},shipping_address:form.address.value.trim()?{line1:form.address.value.trim()}:{},receipt_type:file.type}});
-    if(error||!data?.token)throw new Error(data?.error||error?.message||'ERROR_PEDIDO');
-    pendingTransfer=data;$('#transferOrderNumber').textContent=`PEDIDO ${data.public_order_number} · TOTAL ${money(data.total)}`;status.textContent='Subiendo comprobante…';
-    const {error:uploadError}=await client.storage.from('transfer-receipts').uploadToSignedUrl(data.path,data.token,file,{contentType:file.type});if(uploadError)throw uploadError;
-    const {error:submitError}=await client.functions.invoke('submit-transfer-receipt',{body:{ref:data.order_id,path:data.path}});if(submitError)throw submitError;
+    if(!pendingTransfer){
+      const {data,error}=await client.functions.invoke('create-transfer-order',{body:{items:Object.values(byKey),shipping_method:checkoutShippingMethod,customer:{name:form.name.value.trim(),email:form.email.value.trim(),phone:form.phone.value.trim(),document:form.document.value.trim()},shipping_address:form.address.value.trim()?{line1:form.address.value.trim()}:{},receipt_type:file.type}});
+      if(error||!data?.order_id)throw new Error(data?.error||error?.message||'ERROR_PEDIDO');
+      pendingTransfer=data;
+    }
+    $('#transferOrderNumber').textContent=`PEDIDO ${pendingTransfer.public_order_number} · TOTAL ${money(pendingTransfer.total)}`;status.textContent='Subiendo comprobante…';
+    const uploadBody=new FormData();uploadBody.append('ref',String(pendingTransfer.order_id));uploadBody.append('path',pendingTransfer.path);uploadBody.append('file',file,file.name);
+    const {data:uploadData,error:uploadError}=await client.functions.invoke('upload-transfer-receipt',{body:uploadBody});if(uploadError||!uploadData?.ok)throw new Error(uploadData?.error||uploadError?.message||'UPLOAD_FAILED');
     status.textContent='COMPROBANTE REGISTRADO ✓';button.textContent='COMPROBANTE ENVIADO ✓';document.querySelector('.transfer-upload').classList.add('completed');$('#transferSeller').classList.remove('hidden');
     cart={};cartSizes={};cartVariants={};persist();
-  }catch(ex){console.error(ex);const detail=String(ex?.message||'');status.textContent=detail.includes('STOCK')?'No hay disponibilidad para uno de los productos.':detail.includes('ARCHIVO')?'No pudimos validar el archivo seleccionado.':'No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
+  }catch(ex){console.error(ex);const detail=String(ex?.message||'');status.textContent=detail.includes('STOCK')?'No hay disponibilidad para uno de los productos.':(detail.includes('ARCHIVO')||detail.includes('FILE_'))?'No pudimos validar el archivo seleccionado.':detail.includes('UPLOAD')?'El pedido fue creado, pero no pudimos subir el archivo. Tocá nuevamente para reintentar.':'No pudimos registrar el comprobante. Intentá nuevamente.';button.disabled=false;button.textContent='REGISTRAR PEDIDO Y COMPROBANTE';}
 });
 const transferPhones={Juanma:'5493517714662',Javi:'5493518095748',Colo:'5493513289924',Seba:'5493516520788'};
 document.querySelectorAll('[data-transfer-seller]').forEach(button=>button.addEventListener('click',async()=>{
