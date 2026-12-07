@@ -5,7 +5,7 @@ const esc=(v:any)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 export async function sendOrderEmail(sb:SupabaseClient,orderId:number,event:string){
  const api=Deno.env.get('RESEND_API_KEY');if(!api){console.warn('RESEND_API_KEY missing');return;}
  const meta=labels[event]||['DOBLEVIDA','Actualización de pedido'];
- const {error:lockError}=await sb.from('order_email_log').insert({order_id:orderId,event});if(lockError){if(lockError.code==='23505')return;throw lockError;}
+ const {error:lockError}=await sb.from('order_email_log').insert({order_id:orderId,event});if(lockError){if(lockError.code!=='23505')console.error('EMAIL_LOG_UNAVAILABLE',lockError);return;}
  try{
   const {data:o,error}=await sb.from('orders').select('*').eq('id',orderId).single();if(error||!o)throw error||new Error('ORDER_NOT_FOUND');
   let receipt='';if(o.transfer_receipt_path){const {data}=await sb.storage.from('transfer-receipts').createSignedUrl(o.transfer_receipt_path,86400);if(data?.signedUrl)receipt=`<p><a style="display:inline-block;background:#111;color:#fff;padding:12px 16px;text-decoration:none;font-weight:700" href="${data.signedUrl}">VER COMPROBANTE PRIVADO</a><br><small>El enlace vence en 24 horas.</small></p>`;}
