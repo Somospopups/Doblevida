@@ -221,7 +221,7 @@ Deno.serve(async (req) => {
         items: mpItems.map(({ title, description, quantity, unit_price }) => ({
           title, description, quantity, unit_price: Number(unit_price), currency_id: 'ARS'
         })),
-        payer: { name: customerName, email: customerEmail, phone: { number: customerPhone } },
+        payer: { email: customerEmail },
         external_reference: externalReference,
         back_urls: {
           success: `${SITE_URL}/pago-exito.html?ref=${externalReference}`,
@@ -230,10 +230,6 @@ Deno.serve(async (req) => {
         },
         auto_return: 'approved',
         notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
-        payment_methods: {
-          excluded_payment_types: [{ id: 'account_money' }],
-          installments: 12
-        },
         statement_descriptor: 'DOBLEVIDA'
       };
       const preferenceRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
@@ -242,9 +238,12 @@ Deno.serve(async (req) => {
         body: JSON.stringify(preferencePayload)
       });
       if (!preferenceRes.ok) {
-        console.error('Mercado Pago Preferences fallback error:', preferenceRes.status, await preferenceRes.text());
+        const preferenceErrorText = await preferenceRes.text();
+        console.error('Mercado Pago Preferences fallback error:', preferenceRes.status, preferenceErrorText);
         await cancelOrder();
-        return json({ error: 'ERROR_MERCADO_PAGO' }, 502);
+        let mpCode = 'unknown';
+        try { const parsed = JSON.parse(preferenceErrorText); mpCode = String(parsed?.error || parsed?.cause?.[0]?.code || parsed?.message || 'unknown').slice(0, 80); } catch {}
+        return json({ error: 'ERROR_MERCADO_PAGO', mp_status: preferenceRes.status, mp_code: mpCode }, 502);
       }
       const preference = await preferenceRes.json();
       checkoutUrl = preference.init_point;
