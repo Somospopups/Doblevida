@@ -437,7 +437,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
     window.location.href=data.init_point;
   } catch(ex){
     console.error('checkout:',ex);
-    let msg='No pudimos iniciar la compra. Intentá de nuevo en unos segundos.';
+    let msg='Mercado Pago no pudo iniciar el cobro. No se realizó ningún cargo. Intentá nuevamente.';
     const s=String(ex.message||'');
     if(s.includes('STOCK_INSUFICIENTE')) msg='No hay stock suficiente para uno de los productos.';
     else if(s.includes('PRODUCTO_AGOTADO')) msg='Hay un producto agotado en tu carrito.';

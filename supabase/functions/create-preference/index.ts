@@ -126,12 +126,16 @@ Deno.serve(async (req) => {
       title: 'Remeras Doblevida — Promo 2 por $50.000',
       description: `Descuento promocional: $${promotionDiscount.toFixed(2)}`,
       quantity: 1,
-      unit_price: merchandiseTotal.toFixed(2)
+      unit_measure: 'unit',
+      unit_price: merchandiseTotal.toFixed(2),
+      total_amount: merchandiseTotal.toFixed(2)
     }] : (orderRow.items || []).map((row) => ({
       title: String(row.name || 'Merch Doblevida').slice(0, 200),
       description: `Talle ${row.size}`.slice(0, 200),
       quantity: Number(row.quantity),
-      unit_price: Number(row.price).toFixed(2)
+      unit_measure: 'unit',
+      unit_price: Number(row.price).toFixed(2),
+      total_amount: (Number(row.price) * Number(row.quantity)).toFixed(2)
     }));
 
     // El envío va como ítem aparte para que la suma coincida con total_amount
@@ -140,7 +144,9 @@ Deno.serve(async (req) => {
         title: 'Envío',
         description: 'Costo de envío',
         quantity: 1,
-        unit_price: Number(orderRow.shipping_cost).toFixed(2)
+        unit_measure: 'unit',
+        unit_price: Number(orderRow.shipping_cost).toFixed(2),
+        total_amount: Number(orderRow.shipping_cost).toFixed(2)
       });
     }
 
@@ -148,7 +154,9 @@ Deno.serve(async (req) => {
       title: 'Cargo de servicio Mercado Pago',
       description: '6,29% + IVA por procesamiento del pago',
       quantity: 1,
-      unit_price: mercadoPagoFee.toFixed(2)
+      unit_measure: 'unit',
+      unit_price: mercadoPagoFee.toFixed(2),
+      total_amount: mercadoPagoFee.toFixed(2)
     });
 
     // El total guardado debe coincidir con el cobrado y con confirm-payment.
@@ -197,25 +205,63 @@ Deno.serve(async (req) => {
       body: JSON.stringify(orderPayload)
     });
 
-    if (!mpRes.ok) {
-      const errText = await mpRes.text();
-      console.error('Mercado Pago order error:', mpRes.status, errText);
+    let checkoutUrl = null;
+    let mercadoPagoReference = null;
+
+    if (mpRes.ok) {
+      const mpOrder = await mpRes.json();
+      checkoutUrl = mpOrder.checkout_url;
+      mercadoPagoReference = mpOrder.id;
+    } else {
+      // Respaldo inmediato: si Orders API rechaza una configuración o cambia su
+      // validación, usamos Checkout Pro Preferences para no bloquear las ventas.
+      const orderErrorText = await mpRes.text();
+      console.error('Mercado Pago Orders error; trying Preferences fallback:', mpRes.status, orderErrorText);
+      const preferencePayload = {
+        items: mpItems.map(({ title, description, quantity, unit_price }) => ({
+          title, description, quantity, unit_price: Number(unit_price), currency_id: 'ARS'
+        })),
+        payer: { name: customerName, email: customerEmail, phone: { number: customerPhone } },
+        external_reference: externalReference,
+        back_urls: {
+          success: `${SITE_URL}/pago-exito.html?ref=${externalReference}`,
+          failure: `${SITE_URL}/pago-rechazado.html?ref=${externalReference}`,
+          pending: `${SITE_URL}/pago-pendiente.html?ref=${externalReference}`
+        },
+        auto_return: 'approved',
+        notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
+        payment_methods: {
+          excluded_payment_types: [{ id: 'account_money' }],
+          installments: 12
+        },
+        statement_descriptor: 'DOBLEVIDA'
+      };
+      const preferenceRes = await fetch('https://api.mercadopago.com/checkout/preferences', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(preferencePayload)
+      });
+      if (!preferenceRes.ok) {
+        console.error('Mercado Pago Preferences fallback error:', preferenceRes.status, await preferenceRes.text());
+        await cancelOrder();
+        return json({ error: 'ERROR_MERCADO_PAGO' }, 502);
+      }
+      const preference = await preferenceRes.json();
+      checkoutUrl = preference.init_point;
+      mercadoPagoReference = preference.id;
+    }
+
+    if (!checkoutUrl || !mercadoPagoReference) {
       await cancelOrder();
       return json({ error: 'ERROR_MERCADO_PAGO' }, 502);
     }
 
-    const mpOrder = await mpRes.json();
-
-    await supabase
-      .from('orders')
-      .update({ mercado_pago_preference_id: mpOrder.id })
-      .eq('id', orderId);
-
+    await supabase.from('orders').update({ mercado_pago_preference_id: mercadoPagoReference }).eq('id', orderId);
     await sendOrderEmail(supabase, orderId, 'created_mp');
 
     return json({
-      init_point: mpOrder.checkout_url,
-      sandbox_init_point: mpOrder.checkout_url,
+      init_point: checkoutUrl,
+      sandbox_init_point: checkoutUrl,
       order_id: orderId,
       public_order_number: orderRow.public_order_number,
       total: mercadoPagoTotal,
