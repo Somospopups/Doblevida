@@ -27,7 +27,7 @@ Object.entries(cart).forEach(([id,q])=>{if(!Array.isArray(cartVariants[id]))cart
 
 const $ = s => document.querySelector(s);
 const analyticsVisitor=(()=>{let id=localStorage.getItem('dv-visitor-id');if(!id){id=crypto.randomUUID().replace(/-/g,'');localStorage.setItem('dv-visitor-id',id)}return id})();
-function trackEvent(event_name,product_id=null,metadata={}){try{const client=supabaseClient();if(!client)return;client.functions.invoke('track-event',{body:{event_name,visitor_id:analyticsVisitor,product_id,metadata:{...metadata,device:innerWidth<760?'mobile':'desktop'}}}).catch(()=>{});}catch(_){}}
+function trackEvent(event_name,product_id=null,metadata={}){try{const client=supabaseClient();if(!client)return;client.from('analytics_events').insert({event_name,visitor_id:analyticsVisitor,product_id,metadata:{...metadata,device:innerWidth<760?'mobile':'desktop'}}).then(({error})=>{if(error)console.warn('monitor:',error.code);});}catch(_){}}
 const $$ = s => [...document.querySelectorAll(s)];
 const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 const SIZES = ['S','M','L','XL','2XL','3XL'];
