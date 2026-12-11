@@ -26,6 +26,8 @@ Object.keys(cart).forEach(id=>{ if(!(Number(cart[id])>0)) delete cart[id]; else 
 Object.entries(cart).forEach(([id,q])=>{if(!Array.isArray(cartVariants[id]))cartVariants[id]=Array.from({length:q},()=>cartSizes[id]||'S');while(cartVariants[id].length<q)cartVariants[id].push(cartSizes[id]||'S');cartVariants[id]=cartVariants[id].slice(0,q);});
 
 const $ = s => document.querySelector(s);
+const analyticsVisitor=(()=>{let id=localStorage.getItem('dv-visitor-id');if(!id){id=crypto.randomUUID().replace(/-/g,'');localStorage.setItem('dv-visitor-id',id)}return id})();
+function trackEvent(event_name,product_id=null,metadata={}){try{const client=supabaseClient();if(!client)return;client.functions.invoke('track-event',{body:{event_name,visitor_id:analyticsVisitor,product_id,metadata:{...metadata,device:innerWidth<760?'mobile':'desktop'}}}).catch(()=>{});}catch(_){}}
 const $$ = s => [...document.querySelectorAll(s)];
 const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 const SIZES = ['S','M','L','XL','2XL','3XL'];
@@ -154,11 +156,12 @@ function add(id,size){
       return;
     }
   }
-  cart[id]=next; cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);persist();
+  cart[id]=next; cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);persist();trackEvent('add_to_cart',Number(id));
 }
 function openCart(){$('#nav').classList.remove('open');drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
 function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');$('#checkoutModal').classList.remove('open');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';}
 function openProduct(id){
+  trackEvent('product_view',Number(id));
   const p=products.find(x=>x.id===id); if(!p)return; selectedProduct=p;
   $('#modalProductImage').src=p.img; $('#modalProductImage').alt=p.name; $('#modalTitle').textContent=p.name.split(' — ')[0];
   $('#modalPrice').textContent=money(p.price);
@@ -415,6 +418,7 @@ $('#checkoutForm').addEventListener('submit',async e=>{
   });
   const payloadItems=Object.values(byKey).map(x=>({product_id:x.product_id,size:x.size,quantity:x.quantity}));
 
+  trackEvent('checkout_start',null,{payment:'mercado_pago'});
   payBtn.disabled=true;
   payBtn.querySelector('strong').innerHTML='PROCESANDO…';
 
@@ -434,9 +438,10 @@ $('#checkoutForm').addEventListener('submit',async e=>{
       throw new Error(msg);
     }
     if(!data||!data.init_point) throw new Error('SIN_INIT_POINT');
+    trackEvent('mp_redirect',null,{payment:'mercado_pago'});
     window.location.href=data.init_point;
   } catch(ex){
-    console.error('checkout:',ex);
+    console.error('checkout:',ex);trackEvent('checkout_error',null,{payment:'mercado_pago',code:String(ex.message||'error').slice(0,80)});
     let msg='Mercado Pago no pudo iniciar el cobro. No se realizó ningún cargo. Intentá nuevamente.';
     const s=String(ex.message||'');
     if(s.includes('STOCK_INSUFICIENTE')) msg='No hay stock suficiente para uno de los productos.';
@@ -544,3 +549,5 @@ if(mobilePopupsTrigger){
     if(window.matchMedia('(max-width:850px)').matches)e.preventDefault();
   });
 }
+
+window.addEventListener('load',()=>trackEvent('page_view'),{once:true});
