@@ -205,7 +205,7 @@ grid.addEventListener('click',activateCard);
 grid.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
-$('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',closeLayers); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
+$('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',requestCartClose); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',()=>{if(drawer.classList.contains('open'))requestCartClose();else closeLayers();});
 $('#modalAdd').addEventListener('click',e=>{
   if(!selectedProduct)return;
   add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');
@@ -298,28 +298,36 @@ function openCheckout(){
   document.body.style.overflow='hidden';
 }
 $('#checkout').addEventListener('click',openCheckout);
-function openCheckoutCancelConfirm(){
+let cancelPopupContext='checkout';
+function openCheckoutCancelConfirm(context='checkout'){
   const confirm=$('#cancelCheckoutConfirm');
   if(!confirm||confirm.classList.contains('open'))return;
+  cancelPopupContext=context;
+  $('#cancelCheckoutTitle').textContent=context==='cart'?'¿VACIAR EL CARRITO?':'¿CANCELAR ESTA COMPRA?';
+  $('#cancelCheckoutMessage').textContent=context==='cart'?'Si lo cerrás, podés vaciar los productos y talles guardados para comenzar nuevamente.':'Si salís ahora, podés vaciar el carrito para empezar nuevamente sin productos anteriores.';
+  $('#confirmClearCart').textContent=context==='cart'?'VACIAR CARRITO Y CERRAR':'CANCELAR Y VACIAR CARRITO';
+  $('#continueCheckout').textContent='SEGUIR COMPRANDO';
   confirm.classList.add('open');confirm.setAttribute('aria-hidden','false');
   setTimeout(()=>$('#continueCheckout')?.focus(),60);
 }
 function closeCheckoutCancelConfirm(){const confirm=$('#cancelCheckoutConfirm');confirm.classList.remove('open');confirm.setAttribute('aria-hidden','true');}
 function clearCheckoutAndClose(){
+  const wasCart=cancelPopupContext==='cart';
   cart={};cartSizes={};cartVariants={};persist();
   const form=$('#checkoutForm');if(form)form.reset();
-  checkoutShippingMethod='pickup';
+  checkoutShippingMethod='pickup';checkoutPaymentMethod='';pendingTransfer=null;
   $('#checkoutError')?.classList.add('hidden');
   closeCheckoutCancelConfirm();closeLayers();
-  const toast=$('#toast');toast.textContent='Compra cancelada. El carrito quedó vacío.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);
+  const toast=$('#toast');toast.textContent=wasCart?'El carrito quedó vacío.':'Compra cancelada. El carrito quedó vacío.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);
 }
-function requestCheckoutClose(){if($('#checkoutModal').classList.contains('open'))openCheckoutCancelConfirm();}
+function requestCheckoutClose(){if($('#checkoutModal').classList.contains('open'))openCheckoutCancelConfirm('checkout');}
+function requestCartClose(){if(!drawer.classList.contains('open'))return;if(cartEntries().length)openCheckoutCancelConfirm('cart');else closeLayers();}
 $('#checkoutClose').addEventListener('click',requestCheckoutClose);
 $('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)requestCheckoutClose();});
 $('#continueCheckout').addEventListener('click',closeCheckoutCancelConfirm);
 $('#confirmClearCart').addEventListener('click',clearCheckoutAndClose);
 $('#cancelCheckoutConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCheckoutCancelConfirm();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();else if(drawer.classList.contains('open'))requestCartClose();});
 
 function validateCheckoutCustomer(){
   const form=$('#checkoutForm'),err=$('#checkoutError');
