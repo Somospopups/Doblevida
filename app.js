@@ -298,9 +298,28 @@ function openCheckout(){
   document.body.style.overflow='hidden';
 }
 $('#checkout').addEventListener('click',openCheckout);
-$('#checkoutClose').addEventListener('click',closeLayers);
-$('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLayers();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#checkoutModal').classList.contains('open'))closeLayers();});
+function openCheckoutCancelConfirm(){
+  const confirm=$('#cancelCheckoutConfirm');
+  if(!confirm||confirm.classList.contains('open'))return;
+  confirm.classList.add('open');confirm.setAttribute('aria-hidden','false');
+  setTimeout(()=>$('#continueCheckout')?.focus(),60);
+}
+function closeCheckoutCancelConfirm(){const confirm=$('#cancelCheckoutConfirm');confirm.classList.remove('open');confirm.setAttribute('aria-hidden','true');}
+function clearCheckoutAndClose(){
+  cart={};cartSizes={};cartVariants={};persist();
+  const form=$('#checkoutForm');if(form)form.reset();
+  checkoutShippingMethod='pickup';
+  $('#checkoutError')?.classList.add('hidden');
+  closeCheckoutCancelConfirm();closeLayers();
+  const toast=$('#toast');toast.textContent='Compra cancelada. El carrito quedó vacío.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);
+}
+function requestCheckoutClose(){if($('#checkoutModal').classList.contains('open'))openCheckoutCancelConfirm();}
+$('#checkoutClose').addEventListener('click',requestCheckoutClose);
+$('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)requestCheckoutClose();});
+$('#continueCheckout').addEventListener('click',closeCheckoutCancelConfirm);
+$('#confirmClearCart').addEventListener('click',clearCheckoutAndClose);
+$('#cancelCheckoutConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCheckoutCancelConfirm();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();});
 
 function validateCheckoutCustomer(){
   const form=$('#checkoutForm'),err=$('#checkoutError');
