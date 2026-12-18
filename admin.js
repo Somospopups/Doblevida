@@ -16,6 +16,28 @@ function applyAdminFontScale(value=ordersFontScale){const scale=Number(value)/10
 function toast(t){const e=$('#adminToast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function openDialog(html){$('#dialogBody').innerHTML=html;$('#dialog').classList.remove('hidden')}
 function closeDialog(){$('#dialog').classList.add('hidden');$('#dialog').classList.remove('order-detail-dialog')}
+let dvPopupResolver=null;
+function dvPopup({title='DOBLEVIDA',message='',type='info',confirmText='ACEPTAR',cancelText='',input=false,inputValue='',placeholder=''}){
+  return new Promise(resolve=>{
+    const modal=$('#dvPopup'),field=$('#dvPopupInput');dvPopupResolver=resolve;
+    $('#dvPopupTitle').textContent=title;$('#dvPopupMessage').textContent=String(message||'');
+    $('#dvPopupConfirm').textContent=confirmText;$('#dvPopupCancel').textContent=cancelText||'CANCELAR';
+    $('#dvPopupCancel').classList.toggle('hidden',!cancelText);field.classList.toggle('hidden',!input);field.value=inputValue||'';field.placeholder=placeholder||'';
+    modal.dataset.type=type;modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+    setTimeout(()=>input?field.focus():$('#dvPopupConfirm').focus(),40);
+  });
+}
+function dvPopupFinish(value){const modal=$('#dvPopup');modal.classList.remove('open');modal.setAttribute('aria-hidden','true');const done=dvPopupResolver;dvPopupResolver=null;if(done)done(value);}
+function dvAlert(message,title='DOBLEVIDA'){return dvPopup({title,message,type:'info',confirmText:'ACEPTAR'});}
+function dvConfirm(message,title='CONFIRMAR ACCIÓN'){return dvPopup({title,message,type:'confirm',confirmText:'CONFIRMAR',cancelText:'CANCELAR'});}
+function dvPrompt(message,inputValue='',title='COMPLETAR DATO'){return dvPopup({title,message,type:'prompt',confirmText:'CONTINUAR',cancelText:'CANCELAR',input:true,inputValue});}
+function bindDvPopup(){
+  $('#dvPopupConfirm').onclick=()=>dvPopupFinish($('#dvPopupInput').classList.contains('hidden')?true:$('#dvPopupInput').value.trim());
+  $('#dvPopupCancel').onclick=()=>dvPopupFinish(false);
+  $('#dvPopup').onclick=e=>{if(e.target.id==='dvPopup'&&$('#dvPopupCancel').classList.contains('hidden'))dvPopupFinish(true);};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dvPopup').classList.contains('open')&&!$('#dvPopupCancel').classList.contains('hidden'))dvPopupFinish(false);});
+}
+
 
 function getClient(){
   if(sb) return sb;
@@ -210,7 +232,7 @@ function products(){
     toast(next==='preorder'?'Preventa activada':next==='soldout'?'Producto marcado como agotado':requested===next?'Venta con stock activada':requested==='preorder'?'Preventa desactivada':'Agotado desactivado');
   });
   document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')) return;
+    if(!await dvConfirm('¿Eliminar este producto? Esta acción no se puede deshacer.')) return;
     const client=getClient();
     const {error}=await client.from('products').delete().eq('id',Number(b.dataset.delete));
     if(error){toast('No se pudo eliminar: '+error.message);return;}
@@ -238,7 +260,7 @@ async function productForm(id){
 
   $('#productImage').onchange=async e=>{
     const file=e.target.files[0]; if(!file) return;
-    if(file.size>8*1024*1024){alert('La imagen supera 8MB.');return;}
+    if(file.size>8*1024*1024){await dvAlert('La imagen supera 8MB.');return;}
     const hint=$('#uploadHint'); hint.textContent='Subiendo…';
     try {
       const path=`${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
@@ -282,7 +304,7 @@ async function productForm(id){
       }
       await loadAll(); closeDialog(); render(); toast('Producto guardado');
     } catch(err){
-      alert('Error: '+err.message);
+      await dvAlert('Error: '+err.message);
       btn.disabled=false; btn.textContent='GUARDAR PRODUCTO';
     }
   };
@@ -298,8 +320,8 @@ function payStatusLabel(s){
 function normalizeWhatsAppPhone(phone){
   let digits=String(phone||'').replace(/\D/g,'');if(digits.startsWith('0'))digits=digits.slice(1);if(digits.startsWith('549'))return digits;if(digits.startsWith('54'))return '549'+digits.slice(2);if(digits.length===10)return '549'+digits;return digits;
 }
-function openOrderWhatsApp(order){
-  const phone=normalizeWhatsAppPhone(order.customer_phone);if(!phone){alert('Este pedido no tiene un teléfono válido.');return;}
+async function openOrderWhatsApp(order){
+  const phone=normalizeWhatsAppPhone(order.customer_phone);if(!phone){await dvAlert('Este pedido no tiene un teléfono válido.');return;}
   const status=order.payment_status==='approved'?'aprobado':'registrado';
   const message=`Hola ${order.customer_name||''}, te contactamos de Doblevida por el pedido ${order.public_order_number||order.id}. Tu pedido está ${status}. Te enviamos el comprobante por este medio.`;
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`,'_blank','noopener');
@@ -318,20 +340,20 @@ async function downloadOrderReceipt(order){
 
 async function verifyMercadoPagoOrder(id,quiet=false){
   const order=[...state.orders,...state.archivedOrders,...state.trashedOrders].find(o=>o.id===id);if(!order)return null;
-  if(order.payment_method==='bank_transfer'){if(!quiet)alert('Este pedido es una transferencia bancaria y se verifica manualmente.');return null;}
+  if(order.payment_method==='bank_transfer'){if(!quiet)await dvAlert('Este pedido es una transferencia bancaria y se verifica manualmente.');return null;}
   const button=document.querySelector(`[data-verify-mp="${id}"]`);if(button){button.disabled=true;button.textContent='VERIFICANDO…';}
   const {data,error}=await getClient().functions.invoke('verify-mp-payment',{body:{order_id:id}});
-  if(error||!data){if(!quiet)alert('No se pudo consultar Mercado Pago. Intentá nuevamente.');if(button){button.disabled=false;button.textContent='VERIFICAR EN MERCADO PAGO';}return null;}
+  if(error||!data){if(!quiet)await dvAlert('No se pudo consultar Mercado Pago. Intentá nuevamente.');if(button){button.disabled=false;button.textContent='VERIFICAR EN MERCADO PAGO';}return null;}
   await loadAll();
-  if(!quiet){alert(data.verified?`PAGO VERIFICADO EN MERCADO PAGO\nTransacción: ${data.payment_id}\nImporte: ${money(data.amount)}`:data.status==='amount_mismatch'?`REQUIERE REVISIÓN\nMercado Pago informa ${money(data.amount)}, pero el pedido espera ${money(data.expected)}.`:`SIN PAGO ACREDITADO\nEstado real: ${data.status||'no encontrado'}.`);render();}
+  if(!quiet){await dvAlert(data.verified?`PAGO VERIFICADO EN MERCADO PAGO\nTransacción: ${data.payment_id}\nImporte: ${money(data.amount)}`:data.status==='amount_mismatch'?`REQUIERE REVISIÓN\nMercado Pago informa ${money(data.amount)}, pero el pedido espera ${money(data.expected)}.`:`SIN PAGO ACREDITADO\nEstado real: ${data.status||'no encontrado'}.`);render();}
   return data;
 }
 async function auditMercadoPagoPayments(){
   const candidates=state.orders.filter(o=>o.payment_method!=='bank_transfer'&&(o.payment_status==='approved'||o.status==='paid'));
-  if(!candidates.length){alert('No hay pagos activos de Mercado Pago marcados como pagados para auditar.');return;}
-  if(!confirm(`Se verificarán ${candidates.length} pagos directamente en Mercado Pago. ¿Continuar?`))return;
+  if(!candidates.length){await dvAlert('No hay pagos activos de Mercado Pago marcados como pagados para auditar.');return;}
+  if(!await dvConfirm(`Se verificarán ${candidates.length} pagos directamente en Mercado Pago. ¿Continuar?`))return;
   let verified=0,review=0;for(const order of candidates){const result=await verifyMercadoPagoOrder(order.id,true);if(result?.verified)verified++;else review++;}
-  render();alert(`AUDITORÍA TERMINADA\nVerificados: ${verified}\nSin acreditación o para revisar: ${review}`);
+  render();await dvAlert(`AUDITORÍA TERMINADA\nVerificados: ${verified}\nSin acreditación o para revisar: ${review}`);
 }
 function orderExpandedDetail(o){
   const products=(o.items||[]).map(item=>`<div><b>${item.name}</b><span>Talle ${item.size} × ${item.quantity} · ${money(Number(item.price)*Number(item.quantity))}</span></div>`).join('');
@@ -363,61 +385,61 @@ function bindOrderTableInteractions(){
 async function moveOrderToTrash(id,restore=false){
   const source=restore?state.trashedOrders:[...state.orders,...state.archivedOrders];
   const order=source.find(item=>item.id===id); if(!order)return;
-  if(!restore&&!confirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
+  if(!restore&&!await dvConfirm(`¿Enviar ${order.public_order_number||'este pedido'} a la papelera?`))return;
   const payload=restore?{deleted_at:null}:{deleted_at:new Date().toISOString(),archived_at:null,archive_folder_id:null};
   const {error}=await getClient().from('orders').update(payload).eq('id',id);
-  if(error){alert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
+  if(error){await dvAlert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado':'Pedido enviado a la papelera');
 }
 async function createArchiveFolder(name){
   const clean=String(name||'').trim();if(!clean)return null;
   const {data,error}=await getClient().from('order_archive_folders').insert({name:clean}).select('*').single();
-  if(error){alert(error.message);return null;}state.archiveFolders.unshift(data);return data;
+  if(error){await dvAlert(error.message);return null;}state.archiveFolders.unshift(data);return data;
 }
 async function chooseArchiveFolder(){
-  if(!state.archiveFolders.length){const name=prompt('Nombre de la carpeta de archivo (ej.: Preventa diciembre 2026):');return name?await createArchiveFolder(name):null;}
+  if(!state.archiveFolders.length){const name=await dvPrompt('Nombre de la carpeta de archivo (ej.: Preventa diciembre 2026):');return name?await createArchiveFolder(name):null;}
   const options=state.archiveFolders.map((f,i)=>`${i+1}. ${f.name}`).join('\n');
-  const answer=prompt(`Elegí la carpeta escribiendo su número, o escribí un nombre nuevo:\n\n${options}`);if(!answer)return null;
+  const answer=await dvPrompt(`Elegí la carpeta escribiendo su número, o escribí un nombre nuevo:\n\n${options}`);if(!answer)return null;
   const index=Number(answer)-1;if(Number.isInteger(index)&&state.archiveFolders[index])return state.archiveFolders[index];
   return await createArchiveFolder(answer);
 }
 async function archiveOrder(id,restore=false){
   const source=restore?state.archivedOrders:state.orders;
   const order=source.find(item=>item.id===id); if(!order)return;
-  let folder=null;if(!restore){folder=await chooseArchiveFolder();if(!folder)return;if(!confirm(`¿Archivar ${order.public_order_number||'este pedido'} en “${folder.name}”?`))return;}
+  let folder=null;if(!restore){folder=await chooseArchiveFolder();if(!folder)return;if(!await dvConfirm(`¿Archivar ${order.public_order_number||'este pedido'} en “${folder.name}”?`))return;}
   const payload=restore?{archived_at:null,archive_folder_id:null,deleted_at:null}:{archived_at:new Date().toISOString(),archive_folder_id:folder.id,deleted_at:null};
   const {error}=await getClient().from('orders').update(payload).eq('id',id);
-  if(error){alert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
+  if(error){await dvAlert(error.message);return;} await loadAll(); render(); toast(restore?'Pedido restaurado desde archivo':'Pedido archivado');
 }
 async function closePresale(){
-  if(!state.orders.length){alert('No hay pedidos activos para archivar.');return;}
+  if(!state.orders.length){await dvAlert('No hay pedidos activos para archivar.');return;}
   const suggested='Preventa '+new Date().toLocaleDateString('es-AR',{month:'long',year:'numeric'});
-  const name=prompt('Nombre para la preventa que vas a cerrar:',suggested);if(!name)return;
+  const name=await dvPrompt('Nombre para la preventa que vas a cerrar:',suggested);if(!name)return;
   const folder=await createArchiveFolder(name);if(!folder)return;
-  if(!confirm(`Se archivarán ${state.orders.length} pedidos activos en “${folder.name}”. ¿Continuar?`))return;
+  if(!await dvConfirm(`Se archivarán ${state.orders.length} pedidos activos en “${folder.name}”. ¿Continuar?`))return;
   const ids=state.orders.map(o=>o.id),{error}=await getClient().from('orders').update({archived_at:new Date().toISOString(),archive_folder_id:folder.id,deleted_at:null}).in('id',ids);
-  if(error){alert(error.message);return;}await loadAll();orderView='archive';archiveFolderFilter=String(folder.id);orders();toast('Preventa cerrada y archivada');
+  if(error){await dvAlert(error.message);return;}await loadAll();orderView='archive';archiveFolderFilter=String(folder.id);orders();toast('Preventa cerrada y archivada');
 }
 async function permanentlyDeleteOrder(id){
   const order=state.trashedOrders.find(o=>o.id===id);if(!order)return;
-  if(!confirm(`ELIMINACIÓN DEFINITIVA\n\n¿Eliminar ${order.public_order_number||'este pedido'}? Esta acción no se puede deshacer.`))return;
-  const {error}=await getClient().from('orders').delete().eq('id',id);if(error){alert(error.message);return;}await loadAll();render();toast('Pedido eliminado definitivamente');
+  if(!await dvConfirm(`ELIMINACIÓN DEFINITIVA\n\n¿Eliminar ${order.public_order_number||'este pedido'}? Esta acción no se puede deshacer.`))return;
+  const {error}=await getClient().from('orders').delete().eq('id',id);if(error){await dvAlert(error.message);return;}await loadAll();render();toast('Pedido eliminado definitivamente');
 }
 async function emptyTrash(){
   if(!state.trashedOrders.length)return;
-  const text=prompt(`Se eliminarán definitivamente ${state.trashedOrders.length} pedidos.\nEscribí VACIAR para confirmar:`);if(text!=='VACIAR')return;
-  const {error}=await getClient().from('orders').delete().not('deleted_at','is',null);if(error){alert(error.message);return;}await loadAll();render();toast('Papelera vaciada');
+  const text=await dvPrompt(`Se eliminarán definitivamente ${state.trashedOrders.length} pedidos.\nEscribí VACIAR para confirmar:`);if(text!=='VACIAR')return;
+  const {error}=await getClient().from('orders').delete().not('deleted_at','is',null);if(error){await dvAlert(error.message);return;}await loadAll();render();toast('Papelera vaciada');
 }
-function exportArchivePdf(list,title){
-  if(!list.length){alert('No hay pedidos para exportar.');return;}
+async function exportArchivePdf(list,title){
+  if(!list.length){await dvAlert('No hay pedidos para exportar.');return;}
   const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rows=list.flatMap(o=>(o.items||[]).map(i=>`<tr><td>${esc(o.public_order_number||o.id)}</td><td>${esc(o.customer_name)}</td><td>${esc(i.name)}</td><td>${esc(i.size)}</td><td>${Number(i.quantity||0)}</td><td>${esc(o.salesperson)}</td><td>${money(o.total)}</td></tr>`)).join('');
-  const win=window.open('','_blank');if(!win){alert('Permití ventanas emergentes para exportar.');return;}
+  const win=window.open('','_blank');if(!win){await dvAlert('Permití ventanas emergentes para exportar.');return;}
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial;color:#111}header{border-bottom:3px solid #111;padding-bottom:12px}h1{margin:0;font-size:22px}p{font-size:10px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:9px}th{background:#111;color:#fff;padding:7px;text-align:left}td{border:1px solid #bbb;padding:6px}</style></head><body><header><h1>DOBLEVIDA · ${esc(title)}</h1><p>${list.length} pedidos archivados · Generado ${new Date().toLocaleString('es-AR')}</p></header><table><thead><tr><th>PEDIDO</th><th>CLIENTE</th><th>PRODUCTO</th><th>TALLE</th><th>CANT.</th><th>VENDEDOR</th><th>TOTAL</th></tr></thead><tbody>${rows}</tbody></table><script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`);win.document.close();
 }
 
-function exportProductionPdf(){
+async function exportProductionPdf(){
   const approved=state.orders.filter(order=>order.payment_status==='approved');
-  if(!approved.length){alert('No hay pedidos pagados activos para exportar.');return;}
+  if(!approved.length){await dvAlert('No hay pedidos pagados activos para exportar.');return;}
   const sizes=['S','M','L','XL','2XL','3XL'],products=new Map();
   approved.forEach(order=>(order.items||[]).forEach(item=>{const name=String(item.name||'Producto');if(!products.has(name))products.set(name,Object.fromEntries(sizes.map(size=>[size,0])));const row=products.get(name);row[item.size]=(row[item.size]||0)+Number(item.quantity||0);}));
   const totalUnits=[...products.values()].reduce((sum,row)=>sum+sizes.reduce((n,size)=>n+Number(row[size]||0),0),0);
@@ -425,7 +447,7 @@ function exportProductionPdf(){
   const summary=[...products.entries()].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([name,row])=>`<tr><td>${esc(name)}</td>${sizes.map(size=>`<td>${row[size]||'—'}</td>`).join('')}<td><b>${sizes.reduce((n,size)=>n+Number(row[size]||0),0)}</b></td></tr>`).join('');
   const detail=approved.flatMap(order=>(order.items||[]).map(item=>`<tr><td>${esc(order.public_order_number||order.id)}</td><td>${esc(item.name)}</td><td>${esc(item.size)}</td><td>${Number(item.quantity||0)}</td><td>${esc(order.customer_name)}</td><td>${esc(order.customer_phone)}</td><td>${esc(order.salesperson||'—')}</td><td>${esc(({pickup:'Retiro',local:'Envío local',national:'Envío nacional'})[order.shipping_method]||order.shipping_method)}</td></tr>`)).join('');
   const generated=new Date().toLocaleString('es-AR');
-  const win=window.open('','_blank');if(!win){alert('El navegador bloqueó la ventana de exportación. Permití ventanas emergentes e intentá nuevamente.');return;}
+  const win=window.open('','_blank');if(!win){await dvAlert('El navegador bloqueó la ventana de exportación. Permití ventanas emergentes e intentá nuevamente.');return;}
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Doblevida — Producción</title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #111;padding-bottom:10px;margin-bottom:18px}.production-logo{width:210px;height:60px;object-fit:contain;object-position:left center}h1{font-size:20px;margin:0}.header-copy{text-align:right}.header-copy p{margin:4px 0 0;font-size:9px}.header-copy strong{display:block;margin-top:6px;font-size:25px}h2{font-size:15px;margin:22px 0 8px}.meta{display:flex;gap:22px;font-size:11px}.meta b{font-size:16px}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#111;color:#fff;padding:7px;text-align:left}td{border:1px solid #bbb;padding:6px}th:not(:first-child),td:not(:first-child){text-align:center}.detail td:nth-child(2),.detail td:nth-child(5),.detail td:nth-child(6){text-align:left}.page-break{break-before:page}footer{margin-top:14px;font-size:8px;color:#666}@media print{button{display:none}}</style></head><body><header><img class="production-logo" src="${new URL('assets/doblevida-header-horizontal.png',location.href).href}" alt="Doblevida"><div class="header-copy"><h1>LISTADO DE PRODUCCIÓN</h1><p>PEDIDOS PAGADOS ACTIVOS · GENERADO ${esc(generated)}</p><strong>${totalUnits} <small style="font-size:9px">UNIDADES</small></strong></div></header><div class="meta"><span>Pedidos: <b>${approved.length}</b></span><span>Modelos: <b>${products.size}</b></span><span>Unidades: <b>${totalUnits}</b></span></div><h2>RESUMEN POR MODELO Y TALLE</h2><table><thead><tr><th>PRODUCTO</th>${sizes.map(size=>`<th>${size}</th>`).join('')}<th>TOTAL</th></tr></thead><tbody>${summary}</tbody></table><section class="page-break"><h2>DETALLE DE PEDIDOS</h2><table class="detail"><thead><tr><th>PEDIDO</th><th>PRODUCTO</th><th>TALLE</th><th>CANT.</th><th>CLIENTE</th><th>TELÉFONO</th><th>VENDEDOR</th><th>ENTREGA</th></tr></thead><tbody>${detail}</tbody></table></section><footer>Documento generado desde la administración de Doblevida. Solo incluye pagos aprobados que permanecen activos.</footer><script>onload=()=>setTimeout(()=>print(),700)<\/script></body></html>`);win.document.close();
 }
 
@@ -468,7 +490,7 @@ function orderDetail(id){
   if($('#dialogBody [data-verify-mp]'))$('#dialogBody [data-verify-mp]').onclick=()=>verifyMercadoPagoOrder(id);
   if(o.payment_method==='bank_transfer'&&o.transfer_receipt_submitted_at){
     getClient().functions.invoke('get-transfer-receipt',{body:{ref:id}}).then(({data,error})=>{const box=$('#transferReceiptAdmin');if(!box)return;box.innerHTML=!error&&data?.url?`<a class="receipt-link" href="${data.url}" target="_blank" rel="noopener">VER COMPROBANTE ↗</a>`:'No se pudo abrir el comprobante.';});
-    const review=async approved=>{if(!confirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const {error}=await getClient().functions.invoke('review-transfer',{body:{ref:id,approved}});if(error){alert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
+    const review=async approved=>{if(!await dvConfirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const {error}=await getClient().functions.invoke('review-transfer',{body:{ref:id,approved}});if(error){await dvAlert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
     if($('#approveTransfer'))$('#approveTransfer').onclick=()=>review(true);if($('#rejectTransfer'))$('#rejectTransfer').onclick=()=>review(false);
   }
   $('#saveOrder').onclick=async()=>{
@@ -478,13 +500,13 @@ function orderDetail(id){
     const payload={status:newStatus};
     if(newStatus==='paid'&&o.payment_method==='bank_transfer') payload.payment_status='approved';
     if(newStatus==='cancelled'&&o.payment_status==='approved'){
-      if(!confirm('El pago estaba aprobado. ¿Devolver stock y marcar como cancelado?')) return;
+      if(!await dvConfirm('El pago estaba aprobado. ¿Devolver stock y marcar como cancelado?')) return;
       await client.rpc('restore_order_stock',{p_order_id:id,p_reason:'cancellation'});
     } else if(newStatus==='refunded'){
       await client.rpc('restore_order_stock',{p_order_id:id,p_reason:'refund'});
     }
     const {error}=await client.from('orders').update(payload).eq('id',id);
-    if(error){alert(error.message);return;}
+    if(error){await dvAlert(error.message);return;}
     await loadAll(); closeDialog(); render(); toast('Pedido actualizado');
   };
 }
@@ -501,7 +523,7 @@ function inventory(){
       p_new_stock:Math.max(0,Number(i.value)||0),
       p_note:'Ajuste manual desde panel'
     });
-    if(error){alert(error.message);return;}
+    if(error){await dvAlert(error.message);return;}
     await loadAll(); toast('Stock actualizado');
   });
 }
@@ -554,7 +576,7 @@ function data(){
     <section class="settings-card legal-settings"><div class="settings-heading"><div>${icon('legal')}<span><small>INFORMACIÓN</small><h3>Texto legal</h3></span></div></div><textarea name="legal" rows="4" placeholder="Información legal y condiciones de la tienda">${d.legal||''}</textarea></section>
     <div class="data-save"><span>Revisá los datos antes de publicarlos.</span><button class="primary">GUARDAR CAMBIOS</button></div>
   </form>`;
-  $('#dataForm').onsubmit=async e=>{e.preventDefault();const client=getClient();const value=Object.fromEntries(new FormData(e.target));const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){alert(error.message);return;}await loadAll();toast('Datos guardados');};
+  $('#dataForm').onsubmit=async e=>{e.preventDefault();const client=getClient();const value=Object.fromEntries(new FormData(e.target));const {error}=await client.from('store_settings').upsert({key:'store_data',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){await dvAlert(error.message);return;}await loadAll();toast('Datos guardados');};
 }
 
 // ---------- PAYMENTS ----------
@@ -576,7 +598,7 @@ function payments(){
     const client=getClient();
     const value=Object.fromEntries(new FormData(e.target));
     const {error}=await client.from('store_settings').upsert({key:'payments',value,updated_at:new Date().toISOString()},{onConflict:'key'});
-    if(error){alert(error.message);return;}
+    if(error){await dvAlert(error.message);return;}
     await loadAll(); toast('Configuración guardada');
   };
 }
@@ -595,9 +617,10 @@ function shipping(){
       freeFrom:Number(f.freeFrom.value)||0, message:f.message.value
     };
     const {error}=await client.from('store_settings').upsert({key:'shipping',value,updated_at:new Date().toISOString()},{onConflict:'key'});
-    if(error){alert(error.message);return;}
+    if(error){await dvAlert(error.message);return;}
     await loadAll(); toast('Envíos guardados');
   };
 }
 
+bindDvPopup();
 initAuth();
