@@ -316,10 +316,27 @@ async function downloadOrderReceipt(order){
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('NO_BLOB')),'image/png'));const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`DOBLEVIDA-COMPROBANTE-${order.public_order_number||order.id}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Comprobante descargado');
 }
 
+async function verifyMercadoPagoOrder(id,quiet=false){
+  const order=[...state.orders,...state.archivedOrders,...state.trashedOrders].find(o=>o.id===id);if(!order)return null;
+  if(order.payment_method==='bank_transfer'){if(!quiet)alert('Este pedido es una transferencia bancaria y se verifica manualmente.');return null;}
+  const button=document.querySelector(`[data-verify-mp="${id}"]`);if(button){button.disabled=true;button.textContent='VERIFICANDO…';}
+  const {data,error}=await getClient().functions.invoke('verify-mp-payment',{body:{order_id:id}});
+  if(error||!data){if(!quiet)alert('No se pudo consultar Mercado Pago. Intentá nuevamente.');if(button){button.disabled=false;button.textContent='VERIFICAR EN MERCADO PAGO';}return null;}
+  await loadAll();
+  if(!quiet){alert(data.verified?`PAGO VERIFICADO EN MERCADO PAGO\nTransacción: ${data.payment_id}\nImporte: ${money(data.amount)}`:data.status==='amount_mismatch'?`REQUIERE REVISIÓN\nMercado Pago informa ${money(data.amount)}, pero el pedido espera ${money(data.expected)}.`:`SIN PAGO ACREDITADO\nEstado real: ${data.status||'no encontrado'}.`);render();}
+  return data;
+}
+async function auditMercadoPagoPayments(){
+  const candidates=state.orders.filter(o=>o.payment_method!=='bank_transfer'&&(o.payment_status==='approved'||o.status==='paid'));
+  if(!candidates.length){alert('No hay pagos activos de Mercado Pago marcados como pagados para auditar.');return;}
+  if(!confirm(`Se verificarán ${candidates.length} pagos directamente en Mercado Pago. ¿Continuar?`))return;
+  let verified=0,review=0;for(const order of candidates){const result=await verifyMercadoPagoOrder(order.id,true);if(result?.verified)verified++;else review++;}
+  render();alert(`AUDITORÍA TERMINADA\nVerificados: ${verified}\nSin acreditación o para revisar: ${review}`);
+}
 function orderExpandedDetail(o){
   const products=(o.items||[]).map(item=>`<div><b>${item.name}</b><span>Talle ${item.size} × ${item.quantity} · ${money(Number(item.price)*Number(item.quantity))}</span></div>`).join('');
   const address=o.shipping_address?.line1?`<span><b>Dirección:</b> ${o.shipping_address.line1}</span>`:'';
-  return `<div class="order-inline-detail"><section><small>CONTACTO</small><span>${o.customer_phone||'Sin teléfono'}</span><span>${o.customer_email||'Sin correo'}</span>${o.customer_document?`<span>DNI ${o.customer_document}</span>`:''}</section><section><small>PRODUCTOS</small>${products}</section><section><small>PAGO Y ENTREGA</small><span><b>Método:</b> ${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</span><span><b>Pago:</b> ${payStatusLabel(o.payment_status)}</span><span><b>Entrega:</b> ${({pickup:'Retiro coordinado',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</span>${address}</section><section><small>TOTALES</small><span>Subtotal ${money(o.subtotal)}</span>${Number(o.promotion_discount)>0?`<span>Promo −${money(o.promotion_discount)}</span>`:''}<span>Envío ${Number(o.shipping_cost)?money(o.shipping_cost):'GRATIS'}</span><strong>Total ${money(o.total)}</strong></section><button class="secondary manage-order" data-manage-order="${o.id}">GESTIONAR PEDIDO</button></div>`;
+  return `<div class="order-inline-detail"><section><small>CONTACTO</small><span>${o.customer_phone||'Sin teléfono'}</span><span>${o.customer_email||'Sin correo'}</span>${o.customer_document?`<span>DNI ${o.customer_document}</span>`:''}</section><section><small>PRODUCTOS</small>${products}</section><section><small>PAGO Y ENTREGA</small><span><b>Método:</b> ${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</span><span><b>Pago:</b> ${payStatusLabel(o.payment_status)}</span>${o.payment_method!=='bank_transfer'?`<span class="mp-proof ${o.mercado_pago_verified_status==='approved'?'verified':'pending'}"><b>Verificación MP:</b> ${o.mercado_pago_verified_status==='approved'?'VERIFICADO':o.mercado_pago_verified_status||'Sin verificar'}${o.mercado_pago_payment_id?`<br>Transacción ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_verified_at?`<br>${new Date(o.mercado_pago_verified_at).toLocaleString('es-AR')}`:''}</span><button class="secondary verify-mp" data-verify-mp="${o.id}">VERIFICAR EN MERCADO PAGO</button>`:''}<span><b>Entrega:</b> ${({pickup:'Retiro coordinado',local:'Envío local',national:'Envío nacional'})[o.shipping_method]||o.shipping_method}</span>${address}</section><section><small>TOTALES</small><span>Subtotal ${money(o.subtotal)}</span>${Number(o.promotion_discount)>0?`<span>Promo −${money(o.promotion_discount)}</span>`:''}<span>Envío ${Number(o.shipping_cost)?money(o.shipping_cost):'GRATIS'}</span><strong>Total ${money(o.total)}</strong></section><button class="secondary manage-order" data-manage-order="${o.id}">GESTIONAR PEDIDO</button></div>`;
 }
 function orderTable(list,view='active'){
   if(!list.length)return `<div class="empty">${view==='trash'?'La papelera está vacía.':view==='archive'?'El archivo está vacío.':'Todavía no hay pedidos.'}</div>`;
@@ -334,6 +351,7 @@ function orderTable(list,view='active'){
 function bindOrderTableInteractions(){
   document.querySelectorAll('[data-expand-order]').forEach(row=>{const toggle=e=>{if(e?.target?.closest('.order-action'))return;const detail=document.querySelector(`[data-detail-order="${row.dataset.expandOrder}"]`);if(!detail)return;const open=detail.classList.toggle('open');row.classList.toggle('expanded',open);};row.onclick=toggle;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(e);}};});
   document.querySelectorAll('[data-manage-order]').forEach(btn=>btn.onclick=()=>orderDetail(Number(btn.dataset.manageOrder)));
+  document.querySelectorAll('[data-verify-mp]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();verifyMercadoPagoOrder(Number(btn.dataset.verifyMp));});
   document.querySelectorAll('[data-receipt-order]').forEach(btn=>btn.onclick=()=>{const order=state.orders.find(o=>o.id===Number(btn.dataset.receiptOrder));if(order)downloadOrderReceipt(order);});
   document.querySelectorAll('[data-whatsapp-order]').forEach(btn=>btn.onclick=()=>{const order=[...state.orders,...state.archivedOrders,...state.trashedOrders].find(o=>o.id===Number(btn.dataset.whatsappOrder));if(order)openOrderWhatsApp(order);});
   document.querySelectorAll('[data-trash-order]').forEach(btn=>btn.onclick=()=>moveOrderToTrash(Number(btn.dataset.trashOrder)));
@@ -416,11 +434,11 @@ function orders(){
   const lists={active:state.orders,trash:state.trashedOrders,archive:filteredArchive};
   const titles={active:'GESTIÓN DE VENTAS',trash:'PAPELERA DE PEDIDOS',archive:'ARCHIVO DE PREVENTAS'};
   const folderBar=orderView==='archive'?`<div class="archive-folders"><button class="secondary ${archiveFolderFilter==='all'?'selected':''}" data-archive-folder="all">TODO EL ARCHIVO (${state.archivedOrders.length})</button>${state.archiveFolders.map(f=>`<button class="secondary ${archiveFolderFilter===String(f.id)?'selected':''}" data-archive-folder="${f.id}">${f.name} (${state.archivedOrders.filter(o=>o.archive_folder_id===f.id).length})</button>`).join('')}</div>`:'';
-  const special=orderView==='active'?`<button class="secondary" id="closePresale">CERRAR PREVENTA</button>`:orderView==='trash'&&state.trashedOrders.length?`<button class="secondary danger" id="emptyTrash">VACIAR PAPELERA</button>`:'';
+  const special=orderView==='active'?`<button class="secondary audit-mp" id="auditMpPayments">AUDITAR PAGOS MP</button><button class="secondary" id="closePresale">CERRAR PREVENTA</button>`:orderView==='trash'&&state.trashedOrders.length?`<button class="secondary danger" id="emptyTrash">VACIAR PAPELERA</button>`:'';
   const exportLabel=orderView==='archive'?'EXPORTAR ARCHIVO PDF':'EXPORTAR PDF';
   $('#content').innerHTML=`<div class="toolbar orders-toolbar"><span class="eyebrow">${titles[orderView]} · SOLO LOS ACTIVOS SUMAN EN LOS CONTADORES</span><div class="order-view-buttons"><button class="primary export-orders" id="exportOrdersPdf">${exportLabel}</button>${special}<button class="secondary" data-order-view="active">PEDIDOS (${state.orders.length})</button><button class="secondary" data-order-view="archive">ARCHIVO (${state.archivedOrders.length})</button><button class="secondary" data-order-view="trash">PAPELERA (${state.trashedOrders.length})</button></div></div>${folderBar}<section class="panel">${orderTable(lists[orderView],orderView)}</section>`;
   $('#exportOrdersPdf').onclick=()=>orderView==='archive'?exportArchivePdf(filteredArchive,archiveFolderFilter==='all'?'Archivo general':(state.archiveFolders.find(f=>String(f.id)===archiveFolderFilter)?.name||'Archivo')):exportProductionPdf();
-  if($('#closePresale'))$('#closePresale').onclick=closePresale;if($('#emptyTrash'))$('#emptyTrash').onclick=emptyTrash;
+  if($('#auditMpPayments'))$('#auditMpPayments').onclick=auditMercadoPagoPayments;if($('#closePresale'))$('#closePresale').onclick=closePresale;if($('#emptyTrash'))$('#emptyTrash').onclick=emptyTrash;
   document.querySelectorAll('[data-order-view]').forEach(btn=>btn.onclick=()=>{orderView=btn.dataset.orderView;orders();});
   document.querySelectorAll('[data-archive-folder]').forEach(btn=>btn.onclick=()=>{archiveFolderFilter=btn.dataset.archiveFolder;orders();});
   bindOrderTableInteractions();
@@ -441,12 +459,13 @@ function orderDetail(id){
     <table class="table"><thead><tr><th>PRODUCTO</th><th>TALLE</th><th>CTD</th><th>PRECIO</th><th>SUBTOTAL</th></tr></thead><tbody>${items}</tbody></table>
     <p>Subtotal: ${money(o.subtotal)}${Number(o.promotion_discount)>0?` · Promo: −${money(o.promotion_discount)}`:''} · Envío: ${money(o.shipping_cost)} · <b>Total: ${money(o.total)}</b></p>
     <p>Vendedor: <b>${o.salesperson||'Sin asignar'}</b></p>
-    <p>Método: <b>${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</b><br>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>MP payment: ${o.mercado_pago_payment_id}`:''}${o.mercado_pago_preference_id?`<br>MP preference: ${o.mercado_pago_preference_id}`:''}</p>
+    <p>Método: <b>${o.payment_method==='bank_transfer'?'Transferencia bancaria':'Mercado Pago'}</b><br>Pago: <b>${payStatusLabel(o.payment_status)}</b> · Estado: <b>${orderStatusLabel(o.status)}</b>${o.mercado_pago_payment_id?`<br>ID de transacción: <b>${o.mercado_pago_payment_id}</b>`:''}${o.mercado_pago_preference_id?`<br>ID de orden/preferencia: ${o.mercado_pago_preference_id}`:''}${o.mercado_pago_verified_at?`<br>Última verificación: ${new Date(o.mercado_pago_verified_at).toLocaleString('es-AR')} · ${o.mercado_pago_verified_status||'—'} · ${money(o.mercado_pago_verified_amount)}`:''}</p>${o.payment_method!=='bank_transfer'?`<button class="secondary verify-mp" data-verify-mp="${o.id}">VERIFICAR EN MERCADO PAGO</button>`:''}
     ${o.payment_method==='bank_transfer'?`<section class="transfer-admin"><h3>Comprobante de transferencia</h3><div id="transferReceiptAdmin">${o.transfer_receipt_submitted_at?'Cargando comprobante…':'Todavía no fue enviado.'}</div>${o.transfer_receipt_submitted_at&&o.payment_status==='pending'?`<div><button class="primary" id="approveTransfer">APROBAR TRANSFERENCIA</button><button class="secondary" id="rejectTransfer">RECHAZAR</button></div>`:''}</section>`:''}
     <div class="form-grid">
       <label>Cambiar estado<select id="orderStatus">${['pending_payment','paid','preparing','ready_for_pickup','shipped','delivered','cancelled','refunded'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${orderStatusLabel(s)}</option>`).join('')}</select></label>
       <button class="primary wide" id="saveOrder">GUARDAR ESTADO</button>
     </div>`);
+  if($('#dialogBody [data-verify-mp]'))$('#dialogBody [data-verify-mp]').onclick=()=>verifyMercadoPagoOrder(id);
   if(o.payment_method==='bank_transfer'&&o.transfer_receipt_submitted_at){
     getClient().functions.invoke('get-transfer-receipt',{body:{ref:id}}).then(({data,error})=>{const box=$('#transferReceiptAdmin');if(!box)return;box.innerHTML=!error&&data?.url?`<a class="receipt-link" href="${data.url}" target="_blank" rel="noopener">VER COMPROBANTE ↗</a>`:'No se pudo abrir el comprobante.';});
     const review=async approved=>{if(!confirm(approved?'¿Confirmás que el dinero ingresó correctamente?':'¿Rechazar este comprobante?'))return;const {error}=await getClient().functions.invoke('review-transfer',{body:{ref:id,approved}});if(error){alert(error.message);return;}await loadAll();closeDialog();render();toast(approved?'Transferencia aprobada':'Transferencia rechazada');};
@@ -455,8 +474,9 @@ function orderDetail(id){
   $('#saveOrder').onclick=async()=>{
     const client=getClient();
     const newStatus=$('#orderStatus').value;
+    if(newStatus==='paid'&&o.payment_method!=='bank_transfer'){closeDialog();await verifyMercadoPagoOrder(id);return;}
     const payload={status:newStatus};
-    if(newStatus==='paid') payload.payment_status='approved';
+    if(newStatus==='paid'&&o.payment_method==='bank_transfer') payload.payment_status='approved';
     if(newStatus==='cancelled'&&o.payment_status==='approved'){
       if(!confirm('El pago estaba aprobado. ¿Devolver stock y marcar como cancelado?')) return;
       await client.rpc('restore_order_stock',{p_order_id:id,p_reason:'cancellation'});
