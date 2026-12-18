@@ -160,21 +160,22 @@ function add(id,size){
   }
   cart[id]=next; cartSizes[id]=chosen;(cartVariants[id]||(cartVariants[id]=[])).push(chosen);setLastCartProduct(id);persist();trackEvent('add_to_cart',Number(id));
 }
+function hideCartReminder(animated=false){const box=$('#cartReminder');if(!box)return;if(animated&&box.classList.contains('show')){box.classList.add('closing');setTimeout(()=>{box.classList.remove('show','closing');box.setAttribute('aria-hidden','true');},380);}else{box.classList.remove('show','closing');box.setAttribute('aria-hidden','true');}}
 function setLastCartProduct(id){lastCartProductId=String(id);localStorage.setItem('dv-last-cart-product',lastCartProductId);cartReminderDismissed=false;}
 function updateCartReminder(){
   const box=$('#cartReminder');if(!box)return;
   const entries=cartEntries(),units=entries.reduce((sum,[,q])=>sum+Number(q),0);
   const blocked=drawer.classList.contains('open')||modal.classList.contains('open')||$('#checkoutModal').classList.contains('open')||$('#nav').classList.contains('open')||$('#cancelCheckoutConfirm').classList.contains('open');
-  if(!entries.length||blocked||cartReminderDismissed){box.classList.remove('show');box.setAttribute('aria-hidden','true');return;}
+  if(!entries.length||blocked||cartReminderDismissed){hideCartReminder(false);return;}
   let id=lastCartProductId&&cart[lastCartProductId]?lastCartProductId:entries[entries.length-1][0];
   const product=products.find(p=>String(p.id)===String(id))||products.find(p=>String(p.id)===entries[0][0]);
   if(!product){box.classList.remove('show');return;}
   $('#cartReminderImage').src=product.img;$('#cartReminderImage').alt=product.name;
   $('#cartReminderText').textContent=`${units} ${units===1?'unidad guardada':'unidades y sus talles siguen guardados'}.`;
   const extra=Math.max(0,entries.length-1),badge=$('#cartReminderExtra');badge.textContent='+'+extra;badge.classList.toggle('hidden',extra<1);
-  box.classList.add('show');box.setAttribute('aria-hidden','false');
+  box.classList.remove('closing');box.classList.add('show');box.setAttribute('aria-hidden','false');
 }
-function openCart(){cartReminderDismissed=false;$('#cartReminder')?.classList.remove('show');$('#nav').classList.remove('open');drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
+function openCart(){cartReminderDismissed=false;hideCartReminder(false);$('#nav').classList.remove('open');drawer.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';}
 
 function closeLayers(){drawer.classList.remove('open');modal.classList.remove('open','design-mode');$('#checkoutModal').classList.remove('open');overlay.classList.remove('open');$('#nav').classList.remove('open');document.body.style.overflow='';setTimeout(updateCartReminder,180);}
 function openProduct(id){
@@ -222,7 +223,7 @@ grid.addEventListener('click',activateCard);
 grid.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
-$('#cartBtn').addEventListener('click',openCart); $('#cartReminderOpen').addEventListener('click',openCart); $('#cartReminderImageButton').addEventListener('click',openCart); $('#cartReminderClose').addEventListener('click',e=>{e.stopPropagation();cartReminderDismissed=true;$('#cartReminder').classList.remove('show');}); $('#closeCart').addEventListener('click',requestCartClose); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
+$('#cartBtn').addEventListener('click',openCart); $('#cartReminderOpen').addEventListener('click',openCart); $('#cartReminderImageButton').addEventListener('click',openCart); $('#cartReminderClose').addEventListener('click',e=>{e.stopPropagation();cartReminderDismissed=true;hideCartReminder(true);}); $('#closeCart').addEventListener('click',requestCartClose); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
 $('#modalAdd').addEventListener('click',e=>{
   if(!selectedProduct)return;
   add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');
