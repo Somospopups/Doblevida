@@ -170,7 +170,7 @@ function updateCartReminder(){
   let id=lastCartProductId&&cart[lastCartProductId]?lastCartProductId:entries[entries.length-1][0];
   const product=products.find(p=>String(p.id)===String(id))||products.find(p=>String(p.id)===entries[0][0]);
   if(!product){box.classList.remove('show');return;}
-  $('#cartReminderImage').src=product.img;$('#cartReminderImage').alt=product.name;
+  $('#cartReminderImage').src=product.img;$('#cartReminderImage').alt=product.name;box.classList.toggle('white-product',/blanca|white/i.test(product.name||''));
   $('#cartReminderText').textContent=`${units} ${units===1?'unidad guardada':'unidades y sus talles siguen guardados'}.`;
   const extra=Math.max(0,entries.length-1),badge=$('#cartReminderExtra');badge.textContent='+'+extra;badge.classList.toggle('hidden',extra<1);
   box.classList.remove('closing');box.classList.add('show');box.setAttribute('aria-hidden','false');
