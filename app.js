@@ -205,7 +205,7 @@ grid.addEventListener('click',activateCard);
 grid.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.closest('.card')){e.preventDefault();activateCard(e);}
 });
-$('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',requestCartClose); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',()=>{if(drawer.classList.contains('open'))requestCartClose();else closeLayers();});
+$('#cartBtn').addEventListener('click',openCart); $('#closeCart').addEventListener('click',requestCartClose); $('#modalClose').addEventListener('click',closeLayers); overlay.addEventListener('click',closeLayers);
 $('#modalAdd').addEventListener('click',e=>{
   if(!selectedProduct)return;
   add(selectedProduct.id,$('.modal-sizes .selected')?.textContent||'S');
@@ -327,7 +327,7 @@ $('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)r
 $('#continueCheckout').addEventListener('click',closeCheckoutCancelConfirm);
 $('#confirmClearCart').addEventListener('click',clearCheckoutAndClose);
 $('#cancelCheckoutConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCheckoutCancelConfirm();});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();else if(drawer.classList.contains('open'))requestCartClose();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();else if(drawer.classList.contains('open'))closeLayers();});
 
 function validateCheckoutCustomer(){
   const form=$('#checkoutForm'),err=$('#checkoutError');
