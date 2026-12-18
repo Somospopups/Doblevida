@@ -323,7 +323,7 @@ function openCheckoutCancelConfirm(context='checkout'){
   $('#cancelCheckoutTitle').textContent=context==='cart'?'¿VACIAR EL CARRITO?':'¿CANCELAR ESTA COMPRA?';
   $('#cancelCheckoutMessage').textContent=context==='cart'?'Si lo cerrás, podés vaciar los productos y talles guardados para comenzar nuevamente.':'Si salís ahora, podés vaciar el carrito para empezar nuevamente sin productos anteriores.';
   $('#confirmClearCart').textContent=context==='cart'?'VACIAR CARRITO Y CERRAR':'CANCELAR Y VACIAR CARRITO';
-  $('#continueCheckout').textContent='SEGUIR COMPRANDO';
+  $('#continueCheckout').textContent=context==='cart'?'SEGUIR VIENDO PRODUCTOS':'SEGUIR CON LA COMPRA';
   confirm.classList.add('open');confirm.setAttribute('aria-hidden','false');
   setTimeout(()=>$('#continueCheckout')?.focus(),60);
 }
@@ -341,7 +341,7 @@ function requestCheckoutClose(){if($('#checkoutModal').classList.contains('open'
 function requestCartClose(){if(!drawer.classList.contains('open'))return;if(cartEntries().length)openCheckoutCancelConfirm('cart');else closeLayers();}
 $('#checkoutClose').addEventListener('click',requestCheckoutClose);
 $('#checkoutModal').addEventListener('click',e=>{if(e.target===e.currentTarget)requestCheckoutClose();});
-$('#continueCheckout').addEventListener('click',closeCheckoutCancelConfirm);
+$('#continueCheckout').addEventListener('click',()=>{const fromCart=cancelPopupContext==='cart';closeCheckoutCancelConfirm();if(fromCart){closeLayers();document.querySelector('#productos')?.scrollIntoView({behavior:'smooth',block:'start'});}});
 $('#confirmClearCart').addEventListener('click',clearCheckoutAndClose);
 $('#cancelCheckoutConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCheckoutCancelConfirm();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cancelCheckoutConfirm').classList.contains('open'))closeCheckoutCancelConfirm();else if($('#checkoutModal').classList.contains('open'))requestCheckoutClose();else if(drawer.classList.contains('open'))closeLayers();});
