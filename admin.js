@@ -6,7 +6,7 @@ const money = n => '$' + Number(n||0).toLocaleString('es-AR');
 
 let sb = null;
 let session = null;
-let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], archiveFolders: [], data: {}, shipping: {}, payments: {}, movements: [] };
+let state = { products: [], orders: [], trashedOrders: [], archivedOrders: [], archiveFolders: [], interests: [], saleCycle: {closed:false,minimum:10,message:'La producción de esta preventa ya fue cerrada. Podés realizar una nueva consulta, que quedará en espera hasta la apertura de la próxima tanda.'}, data: {}, shipping: {}, payments: {}, movements: [] };
 let orderView = 'active';
 let archiveFolderFilter = 'all';
 let page = 'dashboard';
@@ -117,13 +117,14 @@ $('#sideNav').onclick = e => { const b = e.target.closest('[data-page]'); if(!b)
 async function loadAll(){
   const client = getClient();
   if(!client) return;
-  const [prods, ords, inv, movs, sets, folders] = await Promise.all([
+  const [prods, ords, inv, movs, sets, folders, interests] = await Promise.all([
     client.from('products').select('*').order('position'),
     client.from('orders').select('*').order('created_at', {ascending:false}).limit(200),
     client.from('inventory').select('*'),
     client.from('inventory_movements').select('*').order('created_at', {ascending:false}).limit(100),
     client.from('store_settings').select('*'),
-    client.from('order_archive_folders').select('*').order('created_at', {ascending:false})
+    client.from('order_archive_folders').select('*').order('created_at', {ascending:false}),
+    client.from('preorder_interests').select('*').order('created_at',{ascending:false}).limit(500)
   ]);
   state.products = prods.data || [];
   const allOrders = ords.data || [];
@@ -133,6 +134,7 @@ async function loadAll(){
   state.inventory = inv.data || [];
   state.movements = movs.data || [];
   state.archiveFolders = folders.data || [];
+  state.interests = interests.data || [];
   state.data = {};
   state.shipping = {};
   state.payments = {};
@@ -140,6 +142,7 @@ async function loadAll(){
     if(r.key==='store_data') state.data = r.value || {};
     if(r.key==='shipping') state.shipping = r.value || {};
     if(r.key==='payments') state.payments = r.value || {};
+    if(r.key==='sale_cycle') state.saleCycle = {...state.saleCycle,...(r.value||{})};
   });
   if(!Object.keys(state.shipping).length){
     state.shipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
@@ -156,9 +159,9 @@ function invReserved(productId, size){
 }
 
 // ---------- NAV ----------
-const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',analytics:'Analíticas',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos',settings:'Configuración'};
+const titles={dashboard:'Resumen',products:'Productos',orders:'Pedidos',notifications:'Notificaciones',analytics:'Analíticas',inventory:'Inventario',data:'Datos',payments:'Cobros',shipping:'Envíos',settings:'Configuración'};
 function openPage(p){page=p;$('#content').classList.toggle('orders-font-scope',p==='orders');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#pageTitle').textContent=titles[p];$('#crumb').textContent='PANEL / '+titles[p].toUpperCase();$('.side').classList.remove('open');render()}
-function render(){({dashboard,products,orders,analytics,inventory,data,payments,shipping,settings})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length;requestAnimationFrame(()=>applyAdminFontScale())}
+function render(){({dashboard,products,orders,notifications,analytics,inventory,data,payments,shipping,settings})[page]();$('#pendingBadge').textContent=state.orders.filter(o=>o.status==='pending_payment'||o.payment_status==='pending').length;requestAnimationFrame(()=>applyAdminFontScale())}
 function bindCommon(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));document.querySelectorAll('[data-action="new-product"]').forEach(b=>b.onclick=()=>productForm())}
 
 // ---------- DASHBOARD ----------
@@ -180,6 +183,14 @@ function dashboard(){
   const pending = state.orders.filter(o=>o.payment_status==='pending'||o.status==='pending_payment').length;
   $('#content').innerHTML=`<section class="stats"><article class="stat"><small>FACTURACIÓN</small><strong>${money(sales)}</strong><span>Pedidos pagados</span></article><article class="stat"><small>PEDIDOS</small><strong>${state.orders.length}</strong><span>${pending} pendientes</span></article><article class="stat"><small>PRODUCTOS</small><strong>${state.products.filter(p=>p.active).length}</strong><span>${state.products.length} cargados</span></article><article class="stat"><small>UNIDADES EN STOCK</small><strong>${stock}</strong><span>Todos los talles</span></article></section><section class="split"><article class="panel"><div class="panel-head"><h3>Pedidos recientes</h3><button class="secondary" data-go="orders">VER TODOS</button></div>${orderTable(state.orders.slice(0,5))}</article><div class="dashboard-side">${salespersonChart()}<article class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="quick"><button data-action="new-product">＋ Agregar producto</button><button data-go="orders">Ver pedidos pendientes</button><button data-go="products">Actualizar stock por producto</button><button data-go="payments">Configurar cobros</button></div></article></div></section>`;
   bindCommon();bindOrderTableInteractions();
+}
+
+// ---------- NOTIFICACIONES / CICLO DE VENTA ----------
+function notifications(){
+  const cycle=state.saleCycle,totalUnits=state.interests.reduce((n,i)=>n+Number(i.units||0),0),minimum=Math.max(1,Number(cycle.minimum)||10),remaining=Math.max(0,minimum-totalUnits);
+  $('#content').innerHTML=`<section class="sale-cycle-admin ${cycle.closed?'closed':''}"><div class="sale-cycle-status"><span class="eyebrow">ESTADO DE VENTA</span><h2>${cycle.closed?'PREVENTA FINALIZADA':'VENTA ABIERTA'}</h2><p>${cycle.closed?'La tienda no cobra pedidos nuevos. Los clientes eligen con quién coordinar y realizan una consulta.':'La tienda funciona normalmente con carrito, checkout y medios de pago.'}</p></div><label class="sale-cycle-switch"><input id="saleCycleClosed" type="checkbox" ${cycle.closed?'checked':''}><span></span><b>${cycle.closed?'CERRADA':'ABIERTA'}</b></label></section><section class="sale-cycle-grid"><article class="panel"><div class="panel-head"><div><span class="eyebrow">CONFIGURACIÓN PRIVADA</span><h3>Próxima tanda</h3></div></div><form id="saleCycleForm" class="form-grid"><label>Mínimo de remeras<input name="minimum" type="number" min="1" max="500" value="${minimum}"></label><label class="wide">Mensaje público<textarea name="message" rows="4">${cycle.message||''}</textarea></label><button class="primary wide">GUARDAR CONFIGURACIÓN</button></form></article><article class="panel batch-private"><span class="eyebrow">SOLO ADMINISTRADORES</span><h3>Interés registrado</h3><strong>${totalUnits}</strong><p>unidades consultadas</p><div class="batch-progress"><i style="width:${Math.min(100,totalUnits/minimum*100)}%"></i></div><b>${remaining?`Faltan ${remaining} para llegar a ${minimum}`:`Mínimo de ${minimum} alcanzado`}</b></article></section><section class="panel" style="margin-top:14px"><div class="panel-head"><h3>Consultas recientes</h3><span class="eyebrow">${state.interests.length} REGISTROS</span></div>${state.interests.length?`<div class="table-wrap"><table class="table"><thead><tr><th>FECHA</th><th>COORDINA</th><th>PRODUCTOS</th><th>UNIDADES</th></tr></thead><tbody>${state.interests.map(i=>`<tr><td>${new Date(i.created_at).toLocaleString('es-AR')}</td><td><b>${i.coordinator}</b></td><td>${(i.items||[]).map(x=>`${x.name.split(' — ')[0]} · ${x.size} × ${x.quantity}`).join(' / ')||'Consulta general'}</td><td>${i.units||0}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Todavía no hay consultas para la próxima tanda.</div>'}</section>`;
+  $('#saleCycleClosed').onchange=async e=>{const closed=e.target.checked,title=closed?'FINALIZAR PREVENTA':'ABRIR NUEVAMENTE LA VENTA',message=closed?'Se mostrará el banner público, se desactivarán los pagos nuevos y las compras pasarán a consulta.':'Se ocultará el banner y volverán a funcionar checkout y pagos.';if(!await dvConfirm(message,title)){e.target.checked=!closed;return;}const value={...state.saleCycle,closed};const {error}=await getClient().from('store_settings').upsert({key:'sale_cycle',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){await dvAlert(error.message);return;}await loadAll();notifications();toast(closed?'Preventa finalizada':'Venta abierta nuevamente');};
+  $('#saleCycleForm').onsubmit=async e=>{e.preventDefault();const f=e.target,value={...state.saleCycle,minimum:Math.max(1,Number(f.minimum.value)||10),message:f.message.value.trim()};const {error}=await getClient().from('store_settings').upsert({key:'sale_cycle',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(error){await dvAlert(error.message);return;}await loadAll();notifications();toast('Configuración guardada');};
 }
 
 // ---------- ANALÍTICAS ----------

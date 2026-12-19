@@ -13,6 +13,7 @@ const FALLBACK_PRODUCTS = [
 let products = FALLBACK_PRODUCTS.slice();
 let stockMap = {}; // product_id -> {size: available}
 let storeShipping = {pickup:true,local:false,national:false,localPrice:0,nationalPrice:0,freeFrom:0,message:'Coordinaremos la entrega después de tu compra.'};
+let saleCycle={closed:false,minimum:10,message:'La producción de esta preventa ya fue cerrada. Podés realizar una nueva consulta, que quedará en espera hasta la apertura de la próxima tanda.'};
 let storeData = {transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
 let usingSupabase = false;
 
@@ -80,6 +81,7 @@ async function loadCatalog(){
     if(ship && ship.value) storeShipping = {...storeShipping, ...ship.value};
     const publicData=(settings||[]).find(s=>s.key==='store_data');
     if(publicData&&publicData.value) storeData={...storeData,...publicData.value};
+    const cycle=(settings||[]).find(s=>s.key==='sale_cycle');if(cycle?.value)saleCycle={...saleCycle,...cycle.value};applySaleCycle();
     const bankFields={transferAlias:'doblevida.merch',transferHolder:'Juan Manuel Córdoba',transferVerifyHolder:'Juan Manuel Córdoba',transferBank:'Banco Macro',transferAccountType:'Caja de ahorro',transferCbu:'2850320040095531034408'};
     Object.entries(bankFields).forEach(([id,fallback])=>{const el=$('#'+id);if(!el)return;const key=id==='transferVerifyHolder'?'transferHolder':id;el.textContent=storeData[key]||fallback;});
 
@@ -140,7 +142,7 @@ function renderCart(){
     const removeSizes=[...new Set(variants)].map(size=>`<button type="button" data-cart="size-remove" data-id="${id}" data-size="${size}">${size}${variants.filter(x=>x===size).length>1?' ×'+variants.filter(x=>x===size).length:''}</button>`).join('');
     const modeTag = p.sale_mode==='preorder' ? '<small class="cart-mode">PREVENTA</small>' : p.sale_mode==='soldout' ? '<small class="cart-mode">AGOTADO</small>' : '';
     return `<div class="cart-row"><img src="${p.img}" alt=""><div class="cart-product-data"><h4>${p.name}</h4><span>${money(p.price)}</span>${modeTag}<small>Talles: ${summary}</small><div class="qty"><button type="button" data-cart="minus" data-id="${id}" aria-label="Quitar una unidad">−</button><b>${q}</b><button type="button" data-cart="plus" data-id="${id}" aria-label="Agregar una unidad y elegir talle">+</button></div><div class="cart-size-picker add-picker"><span>ELEGÍ EL TALLE A AGREGAR</span><div>${addSizes}</div></div><div class="cart-size-picker remove-picker"><span>¿QUÉ TALLE QUERÉS QUITAR?</span><div>${removeSizes}</div></div></div><button class="trash-button" type="button" data-cart="remove" data-id="${id}" aria-label="Eliminar ${p.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>`;
-  }).join('');
+  }).join('')+(saleCycle.closed&&entries.length?'<div class="sale-closed-note">PREVENTA FINALIZADA · ESTA SELECCIÓN SE ENVIARÁ COMO CONSULTA PARA LA PRÓXIMA TANDA.</div>':'');
   const total=entries.reduce((n,[id,q])=>{const p=products.find(x=>x.id==id);return n+(p?p.price*q:0);},0);
   $('#subtotal').textContent=money(total);const promo=promoCalculation();$('#cartPromo').classList.toggle('hidden',!promo.discount);$('#cartPromoDiscount').textContent='−'+money(promo.discount);$('#cartPromoHint').textContent=promo.quantity%2===1?'AGREGÁ UNA REMERA MÁS Y PAGÁ 2 POR $50.000':promo.pairs?'PROMO 2 × $50.000 APLICADA ✓':'';$('#cartEmpty').style.display=entries.length?'none':'block'; $('#cartBottom').style.display=entries.length?'block':'none';
 }
@@ -246,6 +248,27 @@ $('.modal-sizes').addEventListener('click',e=>{const b=e.target.closest('button'
 $('#openSizeGuide').addEventListener('click',e=>{const guide=$('#inlineSizeGuide'),button=e.currentTarget,show=!guide.classList.contains('open');button.classList.add('label-changing');setTimeout(()=>{button.textContent=show?'VOLVER A LA REMERA':'¿CÓMO MEDIR?';button.classList.remove('label-changing');},140);guide.classList.toggle('open',show);guide.setAttribute('aria-hidden',String(!show));$('#modalPreview').classList.toggle('showing-size-guide',show);});
 $('#menuBtn').addEventListener('click',()=>{const nav=$('#nav'),willOpen=!nav.classList.contains('open');drawer.classList.remove('open');nav.classList.toggle('open',willOpen);overlay.classList.toggle('open',willOpen);document.body.style.overflow=willOpen?'hidden':'';});
 
+// ---------- PREVENTA FINALIZADA ----------
+function applySaleCycle(){
+  const banner=$('#saleClosedBanner');if(!banner)return;
+  banner.classList.toggle('hidden',!saleCycle.closed);$('#saleClosedMessage').textContent=saleCycle.message;
+  const checkout=$('#checkout');if(checkout)checkout.textContent=saleCycle.closed?'CONSULTAR PRÓXIMA TANDA':'INICIAR COMPRA';
+  document.body.classList.toggle('sale-cycle-closed',!!saleCycle.closed);renderCart();
+}
+function openClosedContact(){const box=$('#closedContactPopup');box.classList.add('open');box.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeClosedContact(){const box=$('#closedContactPopup');box.classList.remove('open');box.setAttribute('aria-hidden','true');if(!drawer.classList.contains('open')&&!modal.classList.contains('open'))document.body.style.overflow='';}
+function interestItems(){const out=[];cartEntries().forEach(([id,q])=>{const p=products.find(x=>x.id==id),variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S'),counts={};variants.slice(0,q).forEach(size=>counts[size]=(counts[size]||0)+1);Object.entries(counts).forEach(([size,quantity])=>out.push({product_id:Number(id),name:p?.name||'Remera Doblevida',size,quantity}));});return out;}
+async function chooseClosedCoordinator(name){
+  const buttons=[...document.querySelectorAll('[data-closed-contact]')];buttons.forEach(b=>b.disabled=true);
+  const items=interestItems(),client=supabaseClient();
+  try{if(client){const {error}=await client.functions.invoke('register-preorder-interest',{body:{coordinator:name,items,visitor_id:analyticsVisitor}});if(error)throw error;}}
+  catch(_){buttons.forEach(b=>b.disabled=false);const toast=$('#toast');toast.textContent='No pudimos registrar la consulta. Intentá nuevamente.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);return;}
+  const detail=items.length?' Me interesa: '+items.map(x=>`${x.name.split(' — ')[0]}, talle ${x.size} × ${x.quantity}`).join('; ')+'.':'';
+  const text=encodeURIComponent(`Hola ${name}, quiero comprar merchandising de Doblevida. Vi que la preventa anterior ya finalizó y quería consultar por la próxima tanda.${detail}`);
+  closeClosedContact();buttons.forEach(b=>b.disabled=false);location.href=`https://wa.me/${transferPhones[name]}?text=${text}`;
+}
+$('#saleClosedContact').addEventListener('click',openClosedContact);$('#closedContactClose').addEventListener('click',closeClosedContact);$('#closedContactPopup').addEventListener('click',e=>{if(e.target===e.currentTarget)closeClosedContact();});document.querySelectorAll('[data-closed-contact]').forEach(b=>b.addEventListener('click',()=>chooseClosedCoordinator(b.dataset.closedContact)));
+
 // ---------- CHECKOUT ----------
 let checkoutShippingMethod='pickup';
 let checkoutPaymentMethod='';
@@ -292,6 +315,7 @@ function updateCheckoutTotals(){
   $('#checkoutTotal').textContent=money(base+mpFee);
 }
 function openCheckout(){
+  if(saleCycle.closed){closeLayers();openClosedContact();return;}
   const entries=cartEntries();
   if(!entries.length) return;
   for(const [id] of entries){
