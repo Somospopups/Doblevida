@@ -258,15 +258,20 @@ function applySaleCycle(){
 function openClosedContact(){const box=$('#closedContactPopup');box.classList.add('open');box.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeClosedContact(){const box=$('#closedContactPopup');box.classList.remove('open');box.setAttribute('aria-hidden','true');if(!drawer.classList.contains('open')&&!modal.classList.contains('open'))document.body.style.overflow='';}
 function interestItems(){const out=[];cartEntries().forEach(([id,q])=>{const p=products.find(x=>x.id==id),variants=cartVariants[id]||Array.from({length:q},()=>cartSizes[id]||'S'),counts={};variants.slice(0,q).forEach(size=>counts[size]=(counts[size]||0)+1);Object.entries(counts).forEach(([size,quantity])=>out.push({product_id:Number(id),name:p?.name||'Remera Doblevida',size,quantity}));});return out;}
-async function chooseClosedCoordinator(name){
-  const buttons=[...document.querySelectorAll('[data-closed-contact]')];buttons.forEach(b=>b.disabled=true);
-  const items=interestItems(),client=supabaseClient();
-  try{if(client){const {error}=await client.functions.invoke('register-preorder-interest',{body:{coordinator:name,items,visitor_id:analyticsVisitor}});if(error)throw error;}}
-  catch(_){buttons.forEach(b=>b.disabled=false);const toast=$('#toast');toast.textContent='No pudimos registrar la consulta. Intentá nuevamente.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200);return;}
+function chooseClosedCoordinator(name){
+  const button=document.querySelector(`[data-closed-contact="${name}"]`),items=interestItems(),client=supabaseClient();
+  if(button)button.disabled=true;
+  // El registro administrativo es complementario: nunca debe bloquear la apertura del chat.
+  if(client)client.functions.invoke('register-preorder-interest',{body:{coordinator:name,items,visitor_id:analyticsVisitor}}).catch(()=>{});
   const detail=items.length?' Me interesa: '+items.map(x=>`${x.name.split(' — ')[0]}, talle ${x.size} × ${x.quantity}`).join('; ')+'.':'';
   const text=encodeURIComponent(`Hola ${name}, quiero comprar merchandising de Doblevida. Vi que la preventa anterior ya finalizó y quería consultar por la próxima tanda.${detail}`);
-  closeClosedContact();buttons.forEach(b=>b.disabled=false);location.href=`https://wa.me/${transferPhones[name]}?text=${text}`;
+  const url=`https://wa.me/${transferPhones[name]}?text=${text}`;
+  closeClosedContact();
+  // Navegación sin espera: conserva el gesto del clic y evita el bloqueo del navegador.
+  window.location.assign(url);
+  setTimeout(()=>{if(button)button.disabled=false;},800);
 }
+
 $('#saleClosedContact').addEventListener('click',openClosedContact);$('#closedContactClose').addEventListener('click',closeClosedContact);$('#closedContactPopup').addEventListener('click',e=>{if(e.target===e.currentTarget)closeClosedContact();});document.querySelectorAll('[data-closed-contact]').forEach(b=>b.addEventListener('click',()=>chooseClosedCoordinator(b.dataset.closedContact)));
 
 // ---------- CHECKOUT ----------
